@@ -739,6 +739,333 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* Minimal / Zen Mode Transitions (keep .player-dock mounted offscreen so YouTube iframe playback never pauses) */
+  .top-bar, .player-dock {
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  body.zen-mode .top-bar {
+    opacity: 0;
+    transform: translateY(-22px);
+    pointer-events: none;
+  }
+  body.zen-mode .top-bar .interactive { pointer-events: none; }
+  body.zen-mode #legend-row {
+    opacity: 0;
+    transform: translateY(18px);
+    pointer-events: none;
+  }
+  body.zen-mode #legend-row .interactive { pointer-events: none; }
+  body.zen-mode .player-dock {
+    opacity: 0;
+    transform: translateY(145%);
+    pointer-events: none;
+  }
+
+  /* Compact Bottom-Right Mini Player (Minimal UI Mode) */
+  .mini-player {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    width: min(280px, calc(100vw - 32px));
+    z-index: 26;
+    background: var(--panel-strong);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--accent-border);
+    border-radius: 14px;
+    padding: 9px 11px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.58), 0 0 22px -10px var(--accent-glow);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  body.zen-mode .mini-player {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .mini-top-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .mini-track-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mini-full-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  .mini-full-btn:hover { color: #fff; border-color: var(--accent-border); background: var(--accent-soft); }
+  .mini-progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(148, 163, 184, 0.22);
+    border-radius: 999px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .mini-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    transition: width 0.1s linear;
+  }
+  .mini-controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .mini-realms {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .mini-realm-dot {
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    opacity: 0.52;
+    transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+  }
+  .mini-realm-dot:hover { opacity: 0.9; transform: scale(1.18); }
+  .mini-realm-dot.active { opacity: 1; border-color: #fff; transform: scale(1.22); }
+  .mini-transport {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mini-icon-btn {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .mini-icon-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--accent-border); }
+  .mini-play-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 14px -2px var(--accent-glow);
+  }
+  .mini-play-btn .spin { width: 12px; height: 12px; }
+  .mini-timer-chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+  }
+  .mini-timer-chip:hover { color: #fff; border-color: var(--accent-border); }
+  .mini-timer-chip.running {
+    color: #fff;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    box-shadow: 0 0 12px -4px var(--accent-glow);
+  }
+
+  /* Focus Timer Popover */
+  .focus-panel {
+    position: fixed;
+    top: 68px;
+    right: 16px;
+    width: min(296px, calc(100vw - 32px));
+    z-index: 29;
+    background: var(--panel-strong);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--accent-border);
+    border-radius: 16px;
+    padding: 13px 14px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.62), 0 0 26px -10px var(--accent-glow);
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .focus-panel.open { display: flex; }
+  body.zen-mode .focus-panel {
+    top: auto;
+    bottom: 116px;
+    right: 16px;
+    width: min(280px, calc(100vw - 32px));
+  }
+  .focus-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .focus-ring-wrap {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    margin: 2px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .focus-ring-svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+  .focus-ring-bg {
+    fill: none;
+    stroke: rgba(148, 163, 184, 0.16);
+    stroke-width: 6;
+  }
+  .focus-ring-fg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s linear, stroke 0.35s ease;
+    filter: drop-shadow(0 0 6px var(--accent-glow));
+  }
+  .focus-center {
+    text-align: center;
+    z-index: 1;
+  }
+  .focus-time {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    color: #fff;
+  }
+  .focus-phase {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .focus-presets {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .focus-preset-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 5px 2px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .focus-preset-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+  .focus-preset-btn.active {
+    color: #fff;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+  .focus-custom-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .focus-custom-row input {
+    width: 72px;
+    background: rgba(6, 9, 19, 0.85);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    padding: 5px 7px;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .focus-custom-row input:focus { border-color: var(--accent); }
+  .focus-actions {
+    display: flex;
+    gap: 7px;
+  }
+  .focus-opts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--muted);
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .focus-opt-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .focus-opt-lbl input { accent-color: var(--accent); cursor: pointer; }
+  .focus-sessions {
+    font-size: 10.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .focus-sessions strong { color: #e2e8f0; }
+
   @media (max-width: 780px) {
     .hud { padding: 10px; }
     .playlist-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -788,6 +1115,17 @@
           <input type="range" id="orbit-speed" min="0" max="2" step="0.05" value="0.45" style="width:64px;" />
         </div>
         <button class="btn" id="reset-cam" title="Reset camera angle">Reset</button>
+      </div>
+
+      <div class="ctrl-group">
+        <button class="btn" id="focus-timer-btn" title="Open Focus Timer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+          <span id="focus-btn-label">Focus</span>
+        </button>
+        <button class="btn" id="toggle-zen-btn" title="Minimal UI mode — hide full HUD (shortcut: H)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          Minimal UI
+        </button>
       </div>
 
       <div class="ctrl-group">
@@ -902,6 +1240,97 @@
   </div>
   <div class="queue-list" id="queue-list">
     <div class="note-text" style="text-align:center;padding:14px;">Press Play to load tracks from this playlist.</div>
+  </div>
+</div>
+
+<!-- COMPACT BOTTOM-RIGHT MINI PLAYER (MINIMAL UI MODE) -->
+<div class="mini-player" id="mini-player" aria-label="Compact Music Player">
+  <div class="mini-top-row">
+    <span class="brand-dot" style="width:7px;height:7px;flex-shrink:0;"></span>
+    <span class="mini-track-title" id="mini-track-title">Sounds of Xephestian Mobion</span>
+    <button class="mini-full-btn" id="mini-exit-zen" title="Switch back to Full UI (shortcut: H)">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      Full UI
+    </button>
+  </div>
+  <div class="mini-progress-bar" id="mini-progress-bar" title="Seek track">
+    <div class="mini-progress-fill" id="mini-progress-fill"></div>
+  </div>
+  <div class="mini-controls-row">
+    <div class="mini-realms" title="Switch Mobion realm">
+      <button class="mini-realm-dot active" data-mini-pl="0" style="background:#e11d48;" title="Xephestian Mobion"></button>
+      <button class="mini-realm-dot" data-mini-pl="1" style="background:#0ea5e9;" title="Trichonic Mobion"></button>
+      <button class="mini-realm-dot" data-mini-pl="2" style="background:#9333ea;" title="Xenophanic Mobion"></button>
+      <button class="mini-realm-dot" data-mini-pl="3" style="background:#f97316;" title="Asmodeiach Mobion"></button>
+    </div>
+    <div class="mini-transport">
+      <button class="mini-icon-btn" id="mini-prev-btn" title="Previous Track" aria-label="Previous">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
+      <button class="mini-icon-btn mini-play-btn" id="mini-play-btn" title="Play / Pause" aria-label="Play or Pause">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="mini-icon-btn" id="mini-next-btn" title="Next Track" aria-label="Next">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+      </button>
+    </div>
+    <div style="display:inline-flex;align-items:center;gap:4px;">
+      <button class="mini-icon-btn" id="mini-mute-btn" title="Mute / Unmute" aria-label="Mute">
+        <svg id="mini-vol-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button class="mini-timer-chip" id="mini-timer-btn" title="Open Focus Timer">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+        <span id="mini-timer-label">Focus</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- FOCUS TIMER POPOVER -->
+<div class="focus-panel" id="focus-panel" aria-label="Focus Timer">
+  <div class="focus-head">
+    <span style="display:inline-flex;align-items:center;gap:7px;"><span class="brand-dot" style="width:7px;height:7px;"></span>Focus Timer</span>
+    <button class="btn" id="close-focus" style="padding:2px 6px;font-size:11px;">✕</button>
+  </div>
+
+  <div class="focus-ring-wrap">
+    <svg class="focus-ring-svg" width="124" height="124" viewBox="0 0 124 124">
+      <circle class="focus-ring-bg" cx="62" cy="62" r="54" />
+      <circle class="focus-ring-fg" id="focus-ring-progress" cx="62" cy="62" r="54" stroke-dasharray="339.292" stroke-dashoffset="0" />
+    </svg>
+    <div class="focus-center">
+      <div class="focus-time" id="focus-display">25:00</div>
+      <div class="focus-phase" id="focus-phase">Focus Session</div>
+    </div>
+  </div>
+
+  <div class="focus-presets" id="focus-presets">
+    <button class="focus-preset-btn" data-mins="15" data-phase="Focus Session">15m</button>
+    <button class="focus-preset-btn active" data-mins="25" data-phase="Focus Session">25m</button>
+    <button class="focus-preset-btn" data-mins="45" data-phase="Focus Session">45m</button>
+    <button class="focus-preset-btn" data-mins="60" data-phase="Focus Session">60m</button>
+    <button class="focus-preset-btn" data-mins="5" data-phase="Short Break">5m</button>
+  </div>
+
+  <div class="focus-custom-row">
+    <span style="font-size:10.5px;color:var(--muted);">Custom (min):</span>
+    <input type="number" id="focus-custom-input" min="1" max="180" value="25" aria-label="Custom focus minutes" />
+    <button class="btn" id="focus-custom-set" style="border-color:var(--line);padding:4px 9px;">Set</button>
+  </div>
+
+  <div class="focus-actions">
+    <button class="btn btn-solid" id="focus-start-btn" style="flex:1;justify-content:center;">Start Focus</button>
+    <button class="btn" id="focus-reset-btn" style="border-color:var(--line);">Reset</button>
+  </div>
+
+  <div class="focus-opts">
+    <label class="focus-opt-lbl"><input type="checkbox" id="focus-chime-opt" checked /> End chime</label>
+    <label class="focus-opt-lbl"><input type="checkbox" id="focus-pause-music-opt" /> Pause music</label>
+  </div>
+
+  <div class="focus-sessions">
+    <span>Completed sessions</span>
+    <strong id="focus-sessions-count">0</strong>
   </div>
 </div>
 
@@ -2755,6 +3184,7 @@
     setUITheme(pl);
     applyWorldTier(pl.tier);
     document.querySelectorAll('.pl-pill').forEach((el, i) => el.classList.toggle('active', i === idx));
+    document.querySelectorAll('[data-mini-pl]').forEach((el, i) => el.classList.toggle('active', i === idx));
     document.getElementById('active-playlist-label').textContent = pl.name;
     const vibeEl = document.getElementById('realm-vibe-pill');
     if (vibeEl && pl.vibe) vibeEl.textContent = pl.vibe;
@@ -2890,24 +3320,42 @@
 
   function setPlayButtonState(state) {
     const btn = document.getElementById('play-btn');
-    if (!btn) return;
+    const miniBtn = document.getElementById('mini-play-btn');
     if (state === 'loading') {
-      btn.innerHTML = '<span class="spin"></span>';
+      if (btn) btn.innerHTML = '<span class="spin"></span>';
+      if (miniBtn) miniBtn.innerHTML = '<span class="spin"></span>';
     } else if (state === 'playing') {
-      btn.innerHTML = '<svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+      if (btn) btn.innerHTML = '<svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+      if (miniBtn) miniBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
     } else {
-      btn.innerHTML = '<svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      if (btn) btn.innerHTML = '<svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      if (miniBtn) miniBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
     }
   }
 
   function updateVolumeIcon() {
+    const mutedSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+    const loudSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+    const html = (ytMuted || ytVolume === 0) ? mutedSvg : loudSvg;
     const icon = document.getElementById('vol-icon');
-    if (!icon) return;
-    if (ytMuted || ytVolume === 0) {
-      icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
-    } else {
-      icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
-    }
+    const miniIcon = document.getElementById('mini-vol-icon');
+    if (icon) icon.innerHTML = html;
+    if (miniIcon) miniIcon.innerHTML = html;
+  }
+
+  function setProgressPercent(pct) {
+    const clamped = `${Math.max(0, Math.min(100, pct))}%`;
+    const mainFill = document.getElementById('progress-fill');
+    const miniFill = document.getElementById('mini-progress-fill');
+    if (mainFill) mainFill.style.width = clamped;
+    if (miniFill) miniFill.style.width = clamped;
+  }
+
+  function setTrackTitleText(text) {
+    const mainTitle = document.getElementById('track-title');
+    const miniTitle = document.getElementById('mini-track-title');
+    if (mainTitle) mainTitle.textContent = text;
+    if (miniTitle) miniTitle.textContent = text;
   }
 
   function formatTime(sec) {
@@ -3028,16 +3476,15 @@
     if (!ytReady || !ytPlayer || usingLocalAudio) return;
     const pl = PLAYLISTS[currentPlaylistIdx];
     const data = (typeof ytPlayer.getVideoData === 'function') ? ytPlayer.getVideoData() : null;
-    const titleEl = document.getElementById('track-title');
     const artistEl = document.getElementById('track-artist');
     const tagEl = document.getElementById('source-tag');
     if (data && data.title) {
-      titleEl.textContent = data.title;
+      setTrackTitleText(data.title);
       artistEl.textContent = (data.author ? data.author + ' · ' : '') + pl.shortName;
       tagEl.textContent = 'YouTube Music';
       if (data.video_id) queueTitleCache[data.video_id] = data.title;
     } else if (lastYtError === null) {
-      titleEl.textContent = pl.name;
+      setTrackTitleText(pl.name);
       artistEl.textContent = 'YouTube Music Playlist';
       tagEl.textContent = 'YouTube Music';
     }
@@ -3140,7 +3587,7 @@
       document.getElementById('cur-time').textContent = formatTime(cur);
       if (dur > 0) {
         document.getElementById('dur-time').textContent = formatTime(dur);
-        document.getElementById('progress-fill').style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+        setProgressPercent((cur / dur) * 100);
       }
     }, 500);
   }
@@ -3383,7 +3830,7 @@
     consecutiveErrorSkips = 0;
     document.getElementById('cur-time').textContent = '0:00';
     document.getElementById('dur-time').textContent = '0:00';
-    document.getElementById('progress-fill').style.width = '0%';
+    setProgressPercent(0);
     loadYouTubeApiIfNeeded(pid);
   }
 
@@ -3434,7 +3881,6 @@
   function loadTrackDisplay() {
     const pl = PLAYLISTS[currentPlaylistIdx];
     const locals = localTracks[currentPlaylistIdx];
-    const titleEl = document.getElementById('track-title');
     const artistEl = document.getElementById('track-artist');
     const tagEl = document.getElementById('source-tag');
     const durEl = document.getElementById('dur-time');
@@ -3442,7 +3888,7 @@
 
     if (locals.length > 0 && usingLocalAudio) {
       const t = locals[currentTrackIdx % locals.length];
-      titleEl.textContent = t.name;
+      setTrackTitleText(t.name);
       artistEl.textContent = `${pl.shortName} · Local ${(currentTrackIdx % locals.length) + 1}/${locals.length}`;
       tagEl.textContent = 'Web Audio Live';
       audioEl.src = t.url;
@@ -3457,18 +3903,18 @@
       }
     } else if (ytReady || ytPlayer) {
       const pid = getActivePlaylistId();
-      titleEl.textContent = pl.name;
+      setTrackTitleText(pl.name);
       artistEl.textContent = 'Loading YouTube Music playlist…';
       tagEl.textContent = 'YouTube Music';
       switchToYtPlaylist(pid);
     } else {
       pendingLoadPlaylistId = getActivePlaylistId();
-      titleEl.textContent = pl.name;
+      setTrackTitleText(pl.name);
       artistEl.textContent = ytApiLoading ? 'Connecting YouTube Music…' : 'Press Play to stream playlist';
       tagEl.textContent = 'YouTube Music';
       document.getElementById('cur-time').textContent = '0:00';
       durEl.textContent = '0:00';
-      document.getElementById('progress-fill').style.width = '0%';
+      setProgressPercent(0);
       setPlayButtonState(ytApiLoading ? 'loading' : (isPlaying ? 'playing' : 'paused'));
     }
     renderLocalTrackList();
@@ -3732,6 +4178,284 @@
   }
 
   /* =========================================================
+     10B. MINIMAL UI MODE (ZEN) + COMPACT PLAYER + FOCUS TIMER
+     ========================================================= */
+  let zenMode = false;
+  function setZenMode(enabled) {
+    zenMode = !!enabled;
+    document.body.classList.toggle('zen-mode', zenMode);
+    const toggleZenBtn = document.getElementById('toggle-zen-btn');
+    if (toggleZenBtn) toggleZenBtn.classList.toggle('active', zenMode);
+    if (zenMode) {
+      queuePanel.classList.remove('open');
+      document.getElementById('queue-btn').classList.remove('active-ctrl');
+      openDrawer(false);
+      if (activeRegionKey !== null) {
+        activeRegionKey = null;
+        updateRegionUI();
+        applyCameraDefaults(currentTier);
+      }
+      setAutoRotate(true);
+      showToast('Minimal UI · Press H or Full UI to restore');
+    } else {
+      showToast('Full UI restored');
+    }
+  }
+
+  document.getElementById('toggle-zen-btn').addEventListener('click', () => setZenMode(!zenMode));
+  document.getElementById('mini-exit-zen').addEventListener('click', () => setZenMode(false));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    if (e.key === 'h' || e.key === 'H') {
+      setZenMode(!zenMode);
+    }
+  });
+
+  // Compact bottom-right mini-player controls
+  document.getElementById('mini-play-btn').addEventListener('click', () => document.getElementById('play-btn').click());
+  document.getElementById('mini-prev-btn').addEventListener('click', () => document.getElementById('prev-btn').click());
+  document.getElementById('mini-next-btn').addEventListener('click', () => document.getElementById('next-btn').click());
+  document.getElementById('mini-mute-btn').addEventListener('click', () => document.getElementById('mute-btn').click());
+  document.querySelectorAll('[data-mini-pl]').forEach(btn => {
+    btn.addEventListener('click', () => selectPlaylist(parseInt(btn.dataset.miniPl, 10)));
+  });
+  document.getElementById('mini-progress-bar').addEventListener('click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    if (usingLocalAudio && audioEl.duration) {
+      audioEl.currentTime = frac * audioEl.duration;
+      setProgressPercent(frac * 100);
+    } else if (ytReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+      const dur = ytPlayer.getDuration();
+      if (dur > 0) {
+        ytPlayer.seekTo(frac * dur, true);
+        setProgressPercent(frac * 100);
+      }
+    }
+  });
+
+  // Focus Timer engine (accessible in both Full UI and Minimal UI modes)
+  const FOCUS_RING_CIRC = 2 * Math.PI * 54;
+  const FOCUS_STORE_KEY = 'mobion_focus_sessions_v1';
+  let focusTotalSec = 25 * 60;
+  let focusRemainingSec = 25 * 60;
+  let focusPhaseLabel = 'Focus Session';
+  let focusRunning = false;
+  let focusEndTimeMs = 0;
+  let focusTickTimer = null;
+  let focusSessions = 0;
+  let focusChimeCtx = null;
+  try {
+    const savedSessions = parseInt(localStorage.getItem(FOCUS_STORE_KEY), 10);
+    if (isFinite(savedSessions) && savedSessions > 0) focusSessions = savedSessions;
+  } catch (_) {}
+
+  const focusPanel = document.getElementById('focus-panel');
+  const focusTimerBtn = document.getElementById('focus-timer-btn');
+  const miniTimerBtn = document.getElementById('mini-timer-btn');
+  const focusBtnLabel = document.getElementById('focus-btn-label');
+  const miniTimerLabel = document.getElementById('mini-timer-label');
+  const focusDisplay = document.getElementById('focus-display');
+  const focusPhaseEl = document.getElementById('focus-phase');
+  const focusRingProgress = document.getElementById('focus-ring-progress');
+  const focusStartBtn = document.getElementById('focus-start-btn');
+  const focusResetBtn = document.getElementById('focus-reset-btn');
+  const focusCustomInput = document.getElementById('focus-custom-input');
+  const focusCustomSet = document.getElementById('focus-custom-set');
+  const focusChimeOpt = document.getElementById('focus-chime-opt');
+  const focusPauseMusicOpt = document.getElementById('focus-pause-music-opt');
+  const focusSessionsCount = document.getElementById('focus-sessions-count');
+
+  function formatFocusClock(sec) {
+    const clamped = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(clamped / 60);
+    const s = clamped % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function playFocusChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!focusChimeCtx) focusChimeCtx = new AC();
+      if (focusChimeCtx.state === 'suspended') focusChimeCtx.resume();
+      const now = focusChimeCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = focusChimeCtx.createOscillator();
+        const gain = focusChimeCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.65);
+        osc.connect(gain);
+        gain.connect(focusChimeCtx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.68);
+      });
+    } catch (_) {}
+  }
+
+  function renderFocusUI() {
+    const clockStr = formatFocusClock(focusRemainingSec);
+    focusDisplay.textContent = clockStr;
+    if (focusRunning) {
+      focusPhaseEl.textContent = focusPhaseLabel;
+    } else if (focusRemainingSec === 0) {
+      focusPhaseEl.textContent = 'Session Complete';
+    } else if (focusRemainingSec < focusTotalSec) {
+      focusPhaseEl.textContent = `${focusPhaseLabel} · Paused`;
+    } else {
+      focusPhaseEl.textContent = focusPhaseLabel;
+    }
+
+    const frac = focusTotalSec > 0 ? Math.max(0, Math.min(1, focusRemainingSec / focusTotalSec)) : 0;
+    focusRingProgress.style.strokeDasharray = FOCUS_RING_CIRC.toFixed(3);
+    focusRingProgress.style.strokeDashoffset = (FOCUS_RING_CIRC * (1 - frac)).toFixed(3);
+
+    focusStartBtn.textContent = focusRunning
+      ? 'Pause'
+      : (focusRemainingSec < focusTotalSec && focusRemainingSec > 0 ? 'Resume' : 'Start Focus');
+
+    const showClock = focusRunning || (focusRemainingSec < focusTotalSec && focusRemainingSec > 0);
+    const badgeText = showClock ? clockStr : 'Focus';
+    focusBtnLabel.textContent = badgeText;
+    miniTimerLabel.textContent = badgeText;
+
+    const panelOpen = focusPanel.classList.contains('open');
+    focusTimerBtn.classList.toggle('active', panelOpen || focusRunning);
+    miniTimerBtn.classList.toggle('running', panelOpen || focusRunning);
+
+    focusSessionsCount.textContent = String(focusSessions);
+    document.title = focusRunning ? `(${clockStr}) Mobion World Visualizer` : 'Mobion World Visualizer';
+  }
+
+  function setFocusOpen(open) {
+    focusPanel.classList.toggle('open', open);
+    renderFocusUI();
+  }
+
+  function stopFocusInterval() {
+    if (focusTickTimer) {
+      clearInterval(focusTickTimer);
+      focusTickTimer = null;
+    }
+  }
+
+  function completeFocusSession() {
+    stopFocusInterval();
+    focusRunning = false;
+    focusRemainingSec = 0;
+    if (focusPhaseLabel !== 'Short Break') {
+      focusSessions++;
+      try { localStorage.setItem(FOCUS_STORE_KEY, String(focusSessions)); } catch (_) {}
+    }
+    if (focusChimeOpt && focusChimeOpt.checked) playFocusChime();
+    if (focusPauseMusicOpt && focusPauseMusicOpt.checked) {
+      if (usingLocalAudio) {
+        audioEl.pause();
+        isPlaying = false;
+        setPlayButtonState('paused');
+      } else if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        try { ytPlayer.pauseVideo(); } catch (_) {}
+        ytPlayingState = false;
+        isPlaying = false;
+        setPlayButtonState('paused');
+      }
+    }
+    renderFocusUI();
+    showToast(focusPhaseLabel === 'Short Break' ? 'Break finished — ready to focus!' : 'Focus session complete!');
+  }
+
+  function tickFocusTimer() {
+    if (!focusRunning) return;
+    const remMs = focusEndTimeMs - Date.now();
+    if (remMs <= 0) {
+      completeFocusSession();
+      return;
+    }
+    focusRemainingSec = remMs / 1000;
+    renderFocusUI();
+  }
+
+  function startFocusTimer() {
+    if (focusRemainingSec <= 0) focusRemainingSec = focusTotalSec;
+    focusRunning = true;
+    focusEndTimeMs = Date.now() + focusRemainingSec * 1000;
+    stopFocusInterval();
+    focusTickTimer = setInterval(tickFocusTimer, 250);
+    renderFocusUI();
+  }
+
+  function pauseFocusTimer() {
+    if (!focusRunning) return;
+    focusRemainingSec = Math.max(0, (focusEndTimeMs - Date.now()) / 1000);
+    focusRunning = false;
+    stopFocusInterval();
+    renderFocusUI();
+  }
+
+  function resetFocusTimer() {
+    stopFocusInterval();
+    focusRunning = false;
+    focusRemainingSec = focusTotalSec;
+    renderFocusUI();
+  }
+
+  function applyFocusMinutes(mins, phaseLabel) {
+    const clampedMins = Math.max(1, Math.min(180, Math.round(mins)));
+    stopFocusInterval();
+    focusRunning = false;
+    focusTotalSec = clampedMins * 60;
+    focusRemainingSec = focusTotalSec;
+    focusPhaseLabel = phaseLabel || 'Focus Session';
+    if (focusCustomInput) focusCustomInput.value = String(clampedMins);
+    document.querySelectorAll('#focus-presets .focus-preset-btn').forEach(btn => {
+      const bm = parseInt(btn.dataset.mins, 10);
+      const bp = btn.dataset.phase || 'Focus Session';
+      btn.classList.toggle('active', bm === clampedMins && bp === focusPhaseLabel);
+    });
+    renderFocusUI();
+  }
+
+  focusTimerBtn.addEventListener('click', () => setFocusOpen(!focusPanel.classList.contains('open')));
+  miniTimerBtn.addEventListener('click', () => setFocusOpen(!focusPanel.classList.contains('open')));
+  document.getElementById('close-focus').addEventListener('click', () => setFocusOpen(false));
+
+  document.querySelectorAll('#focus-presets .focus-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = parseInt(btn.dataset.mins, 10);
+      const phase = btn.dataset.phase || 'Focus Session';
+      if (isFinite(m)) applyFocusMinutes(m, phase);
+    });
+  });
+
+  function applyCustomFocusInput() {
+    const val = parseInt(focusCustomInput.value, 10);
+    if (!isFinite(val) || val < 1) {
+      focusCustomInput.value = String(Math.round(focusTotalSec / 60));
+      return;
+    }
+    const clamped = Math.max(1, Math.min(180, val));
+    applyFocusMinutes(clamped, 'Custom Focus');
+    showToast(`Focus timer set to ${clamped} min`);
+  }
+  focusCustomSet.addEventListener('click', applyCustomFocusInput);
+  focusCustomInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyCustomFocusInput(); });
+
+  focusStartBtn.addEventListener('click', () => {
+    if (focusRunning) pauseFocusTimer();
+    else startFocusTimer();
+  });
+  focusResetBtn.addEventListener('click', resetFocusTimer);
+
+  renderFocusUI();
+
+  /* =========================================================
      11. ANIMATION LOOP
      ========================================================= */
   const clock = new THREE.Clock();
@@ -3752,7 +4476,7 @@
       if (audioEl.duration) {
         document.getElementById('cur-time').textContent = formatTime(audioEl.currentTime);
         document.getElementById('dur-time').textContent = formatTime(audioEl.duration);
-        document.getElementById('progress-fill').style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
+        setProgressPercent((audioEl.currentTime / audioEl.duration) * 100);
       }
     } else if (isPlaying) {
       bassEnergy = 0.22 + 0.16 * Math.abs(Math.sin(t * 2.2));
