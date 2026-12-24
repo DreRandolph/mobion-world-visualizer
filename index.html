@@ -2418,11 +2418,23 @@
   oceanGeo.rotateX(-Math.PI / 2);
 
   let weatherOceanChop = 0;
+  let sinisterOceanLevel = 0;    // 0 = normal, 0.35 = calmer storm, 1.0 = violent flooding waves
+  let sinisterWaveBarPhase = 0;  // 0..1 repeating every 4 beats at 111 BPM
   function sampleOceanY(ox, oz, tVal, bassE, midE) {
     const d = Math.hypot(ox, oz);
     const waveAmp = 0.24 + bassE * 0.45 + weatherOceanChop * 0.42;
-    return Math.sin(ox * 0.095 + tVal * (1.15 + weatherOceanChop * 0.5)) * Math.cos(oz * 0.095 + tVal * 0.9) * waveAmp
+    let y = Math.sin(ox * 0.095 + tVal * (1.15 + weatherOceanChop * 0.5)) * Math.cos(oz * 0.095 + tVal * 0.9) * waveAmp
       + Math.sin(d * 0.18 - tVal * 1.6) * (0.09 + midE * 0.15 + weatherOceanChop * 0.16);
+    if (sinisterOceanLevel > 0.005) {
+      const s = sinisterOceanLevel;
+      const barRad = sinisterWaveBarPhase * Math.PI * 2;
+      // Massive 4-beat rolling tsunami crest sweeping across the entire map (can flood shorelines!)
+      const sweepCrest = Math.pow(0.5 + 0.5 * Math.cos((ox * 0.042 + oz * 0.030) - barRad), 2.1);
+      const ringSurge = Math.sin(d * 0.068 - barRad);
+      const chaoticChop = Math.sin(ox * 0.115 + tVal * 2.9) * Math.cos(oz * 0.105 - tVal * 2.4);
+      y += s * (sweepCrest * 6.8 + ringSurge * 2.4 + chaoticChop * 1.9 - 0.6);
+    }
+    return y;
   }
 
   function makeLineBatch(pts, color, opacity = 0.85) {
@@ -5308,9 +5320,9 @@
   }
   let partySpawnTimer = 8.0;
 
-  // --- C. City Unrest / Riot Rigs (Up to 2 cities — STRICTLY NEVER on Trichonic Mobion!) ---
+  // --- C. City Unrest / Riot Rigs (8 rigs so every city can riot simultaneously during Sinister; random riots never on Trichonic!) ---
   const riotRigs = [];
-  for (let r = 0; r < 2; r++) {
+  for (let r = 0; r < 8; r++) {
     const grp = new THREE.Group();
     grp.visible = false;
     const flames = [];
@@ -5390,7 +5402,7 @@
     mainlandGroup.add(grp);
     riotRigs.push({
       group: grp, flames, strobes, embers, emberGeo, emberMat, emberMeta,
-      active: false, cityKey: null, age: 0, duration: 34, alpha: 0
+      active: false, forced: false, cityKey: null, age: 0, duration: 34, alpha: 0
     });
   }
   let riotSpawnTimer = 24.0;
@@ -5398,6 +5410,7 @@
   function clearAllRiots(immediate) {
     riotRigs.forEach(rg => {
       rg.active = false;
+      rg.forced = false;
       rg.cityKey = null;
       if (immediate) {
         rg.alpha = 0;
@@ -5578,29 +5591,323 @@
 
   // --- E. Song-Specific World Choreography (Sinister Minds & future tracks) ---
   const worldTintOverlayEl = document.getElementById('world-tint-overlay');
+  const SINISTER_BAR_SEC = 240 / 111; // 4 beats at 111 BPM (~2.16216s)
+
+  // E1. Per-City Thunderclouds + Individual City Lightning Bolts (Sinister)
+  const sinisterStormGroup = new THREE.Group();
+  sinisterStormGroup.visible = false;
+  worldEventsGroup.add(sinisterStormGroup);
+
+  const sinisterCityClouds = [];
+  function createCityThundercloud(x, groundY, z, isAngel) {
+    const grp = new THREE.Group();
+    const cloudY = isAngel ? 34.0 : (groundY + 25.0);
+    grp.position.set(x, cloudY, z);
+
+    const puffs = [];
+    const puffOffsets = isAngel
+      ? [[0, 0, 0, 6.2], [-4.8, -0.6, 2.2, 4.6], [4.6, -0.4, -2.0, 4.8], [1.2, 1.0, 4.0, 4.0], [-2.5, 0.8, -3.6, 4.2]]
+      : [[0, 0, 0, 7.2], [-5.8, -0.7, 2.6, 5.4], [5.6, -0.5, -2.4, 5.6], [1.8, 1.1, 4.8, 4.8], [-3.2, 0.9, -4.4, 5.0]];
+    puffOffsets.forEach(([px, py, pz, pr]) => {
+      const geo = new THREE.IcosahedronGeometry(pr, 1);
+      geo.scale(1.35, 0.46, 1.15);
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0x060610, transparent: true, opacity: 0.86, depthWrite: false });
+      const core = new THREE.Mesh(geo, coreMat);
+      core.position.set(px, py, pz);
+      core.renderOrder = 18;
+      const wireMat = new THREE.LineBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.56, depthWrite: false });
+      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 12), wireMat);
+      wire.position.set(px, py, pz);
+      wire.renderOrder = 19;
+      grp.add(core, wire);
+      puffs.push({ core, wire, wireMat, bx: px, by: py, bz: pz, phase: Math.random() * 6.28 });
+    });
+
+    const bellyMat = new THREE.MeshBasicMaterial({
+      color: 0xc4b5fd, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false
+    });
+    const bellyGlow = new THREE.Mesh(new THREE.CircleGeometry(isAngel ? 7.5 : 9.2, 20).rotateX(Math.PI / 2), bellyMat);
+    bellyGlow.position.y = -2.2;
+    bellyGlow.renderOrder = 19;
+    grp.add(bellyGlow);
+
+    // Per-city lightning bolt from cloud down to city
+    const segs = 10;
+    const boltPos = new Float32Array((segs + 4) * 2 * 3);
+    const boltGeo = new THREE.BufferGeometry();
+    boltGeo.setAttribute('position', new THREE.BufferAttribute(boltPos, 3));
+    const boltMat = new THREE.LineBasicMaterial({
+      color: 0xe9d5ff, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+    });
+    const bolt = new THREE.LineSegments(boltGeo, boltMat);
+    bolt.visible = false;
+    bolt.renderOrder = 24;
+    grp.add(bolt);
+
+    sinisterStormGroup.add(grp);
+    return {
+      group: grp, puffs, bellyMat, bolt, boltGeo, boltMat, boltPos, segs,
+      isAngel, baseX: x, baseY: cloudY, baseZ: z, dropH: cloudY - (isAngel ? 12.0 : groundY + 0.6),
+      cooldown: 0.4 + Math.random() * 1.9, flashLife: 0
+    };
+  }
+
+  Object.keys(cityEventHubs).forEach(ck => {
+    const h = cityEventHubs[ck];
+    sinisterCityClouds.push(createCityThundercloud(h.x, h.y, h.z, false));
+  });
+  sinisterCityClouds.push(createCityThundercloud(0, 12, 0, true));
+
+  function strikeCityCloudBolt(cc) {
+    let cx = (Math.random() - 0.5) * 4.5, cy = -2.0, cz = (Math.random() - 0.5) * 4.5;
+    const stepY = (cc.dropH - 2.0) / cc.segs;
+    let ptr = 0;
+    let bx = cx, by = cy, bz = cz;
+    for (let s = 0; s < cc.segs; s++) {
+      const nx = cx + (Math.random() - 0.5) * 3.8;
+      const nz = cz + (Math.random() - 0.5) * 3.8;
+      const ny = cy - stepY;
+      cc.boltPos[ptr++] = cx; cc.boltPos[ptr++] = cy; cc.boltPos[ptr++] = cz;
+      cc.boltPos[ptr++] = nx; cc.boltPos[ptr++] = ny; cc.boltPos[ptr++] = nz;
+      if (s === 4) { bx = nx; by = ny; bz = nz; }
+      cx = nx; cy = ny; cz = nz;
+    }
+    for (let b = 0; b < 4; b++) {
+      const nbx = bx + (Math.random() - 0.5) * 4.6 + 1.2;
+      const nbz = bz + (Math.random() - 0.5) * 4.6;
+      const nby = by - stepY * 0.8;
+      cc.boltPos[ptr++] = bx; cc.boltPos[ptr++] = by; cc.boltPos[ptr++] = bz;
+      cc.boltPos[ptr++] = nbx; cc.boltPos[ptr++] = nby; cc.boltPos[ptr++] = nbz;
+      bx = nbx; by = nby; bz = nbz;
+    }
+    cc.boltGeo.attributes.position.needsUpdate = true;
+    cc.bolt.visible = true;
+    cc.flashLife = 0.24;
+  }
+
+  // E2. Giant Black Dreadnought Battleship (rises from the sea & circles the island 1:52–2:35)
+  const sinisterBattleshipGroup = new THREE.Group();
+  sinisterBattleshipGroup.visible = false;
+  worldEventsGroup.add(sinisterBattleshipGroup);
+
+  const blackCoreMat = new THREE.MeshBasicMaterial({ color: 0x030307, transparent: false, depthWrite: true });
+  const blackEdgeMat = new THREE.LineBasicMaterial({ color: 0x52525b, transparent: true, opacity: 0.88 });
+  const crimsonEdgeMat = new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.92 });
+  function addBlackArmorPart(geo, edgeMat, x, y, z, rx = 0, ry = 0, rz = 0) {
+    const m = new THREE.Mesh(geo, blackCoreMat);
+    m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 16), edgeMat || blackEdgeMat);
+    e.position.set(x, y, z); e.rotation.set(rx, ry, rz);
+    sinisterBattleshipGroup.add(m, e);
+  }
+  // Massive main hull + sharpened bow ram + broadside wing sponsons
+  addBlackArmorPart(new THREE.BoxGeometry(7.2, 3.6, 24.0), blackEdgeMat, 0, 0, 0);
+  addBlackArmorPart(new THREE.ConeGeometry(4.9, 10.5, 4), crimsonEdgeMat, 0, -0.1, 17.2, Math.PI / 2, Math.PI / 4, 0);
+  addBlackArmorPart(new THREE.BoxGeometry(17.5, 1.8, 12.0), blackEdgeMat, 0, -0.2, -1.5);
+  addBlackArmorPart(new THREE.BoxGeometry(22.0, 0.9, 5.2), crimsonEdgeMat, 0, 0.1, -5.0);
+  // Multi-tiered command citadel & bridge
+  addBlackArmorPart(new THREE.BoxGeometry(5.2, 3.4, 9.6), blackEdgeMat, 0, 3.2, -2.2);
+  addBlackArmorPart(new THREE.BoxGeometry(3.8, 2.4, 5.4), crimsonEdgeMat, 0, 5.8, -3.2);
+  addBlackArmorPart(new THREE.BoxGeometry(0.6, 4.8, 0.6), crimsonEdgeMat, 0, 9.0, -3.8);
+  // 3 heavy deck turrets
+  [7.8, 3.2, -9.0].forEach(tz => {
+    addBlackArmorPart(new THREE.BoxGeometry(2.6, 1.3, 2.8), blackEdgeMat, 0, 2.4, tz);
+    addBlackArmorPart(new THREE.CylinderGeometry(0.24, 0.28, 3.6, 6), crimsonEdgeMat, -0.55, 2.55, tz + 2.2, Math.PI / 2, 0, 0);
+    addBlackArmorPart(new THREE.CylinderGeometry(0.24, 0.28, 3.6, 6), crimsonEdgeMat, 0.55, 2.55, tz + 2.2, Math.PI / 2, 0, 0);
+  });
+  // Twin rear thruster pods + glowing crimson afterburners
+  const sinisterThrusters = [];
+  [-4.8, 4.8].forEach(tx => {
+    addBlackArmorPart(new THREE.CylinderGeometry(1.9, 2.2, 8.0, 8), blackEdgeMat, tx, -0.2, -12.8, Math.PI / 2, 0, 0);
+    const tMat = new THREE.MeshBasicMaterial({
+      color: 0xef4444, transparent: true, opacity: 0.78,
+      blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false
+    });
+    const tCone = new THREE.Mesh(new THREE.ConeGeometry(1.75, 7.5, 8, 1, true), tMat);
+    tCone.rotation.x = -Math.PI / 2;
+    tCone.position.set(tx, -0.2, -20.2);
+    tCone.renderOrder = 22;
+    sinisterBattleshipGroup.add(tCone);
+    sinisterThrusters.push({ mesh: tCone, mat: tMat });
+  });
+  // Glowing red bridge visor & underbelly bomb bay
+  const visorMat = new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, fog: false });
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.55, 0.4), visorMat);
+  visor.position.set(0, 6.0, -0.45);
+  sinisterBattleshipGroup.add(visor);
+  const bombBayMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+  const bombBayRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 2.2, 16).rotateX(Math.PI / 2), bombBayMat);
+  bombBayRing.position.set(0, -1.9, 1.0);
+  sinisterBattleshipGroup.add(bombBayRing);
+
+  // Sea-breach splash ring when battleship rises out of the ocean
+  const breachRingMat = new THREE.MeshBasicMaterial({
+    color: 0xbae6fd, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false
+  });
+  const sinisterBreachRing = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.0, 48).rotateX(-Math.PI / 2), breachRingMat);
+  sinisterBreachRing.position.y = 0.8;
+  sinisterBreachRing.visible = false;
+  sinisterBreachRing.renderOrder = 21;
+  worldEventsGroup.add(sinisterBreachRing);
+
+  // E3. 4-Beat Ordinance Bombs & Decently Sized Multi-Layer City Explosions (2:18–2:35)
+  const sinisterBombs = [];
+  for (let i = 0; i < 4; i++) {
+    const bg = new THREE.Group();
+    bg.visible = false;
+    const bodyGeo = new THREE.SphereGeometry(1.15, 8, 8);
+    bodyGeo.scale(0.85, 1.45, 0.85);
+    const body = new THREE.Mesh(bodyGeo, new THREE.MeshBasicMaterial({ color: 0x050509 }));
+    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo, 10), new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.95 }));
+    const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.9, 3.6, 6, 1, true), tailMat);
+    tail.position.y = 2.6;
+    bg.add(body, wire, tail);
+    worldEventsGroup.add(bg);
+    sinisterBombs.push({ group: bg, active: false, age: 0, dur: 0.62, sx: 0, sy: 0, sz: 0, tx: 0, ty: 0, tz: 0 });
+  }
+
+  const sinisterExplosions = [];
+  for (let i = 0; i < 6; i++) {
+    const eg = new THREE.Group();
+    eg.visible = false;
+    const domeGeo = new THREE.IcosahedronGeometry(1.0, 2);
+    const domeMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const dome = new THREE.Mesh(domeGeo, domeMat);
+    dome.renderOrder = 25;
+    const domeWireMat = new THREE.LineBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const domeWire = new THREE.LineSegments(new THREE.EdgesGeometry(domeGeo, 10), domeWireMat);
+    domeWire.renderOrder = 26;
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1), coreMat);
+    core.renderOrder = 26;
+    const waveMat = new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const waveRing = new THREE.Mesh(new THREE.RingGeometry(0.76, 1.0, 36).rotateX(-Math.PI / 2), waveMat);
+    waveRing.position.y = 0.5;
+    waveRing.renderOrder = 25;
+
+    const spN = 36;
+    const spGeo = new THREE.BufferGeometry();
+    const spPos = new Float32Array(spN * 3);
+    const spCol = new Float32Array(spN * 3);
+    const spVel = [];
+    const expPal = [0xfef08a, 0xf97316, 0xef4444, 0xffffff];
+    for (let k = 0; k < spN; k++) {
+      const c = new THREE.Color(expPal[k % expPal.length]);
+      spCol[k * 3] = c.r; spCol[k * 3 + 1] = c.g; spCol[k * 3 + 2] = c.b;
+      spVel.push({ vx: 0, vy: 0, vz: 0 });
+    }
+    spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+    spGeo.setAttribute('color', new THREE.BufferAttribute(spCol, 3));
+    const spMat = new THREE.PointsMaterial({ vertexColors: true, size: 1.05, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const sparks = new THREE.Points(spGeo, spMat);
+    sparks.renderOrder = 27;
+
+    eg.add(dome, domeWire, core, waveRing, sparks);
+    worldEventsGroup.add(eg);
+    sinisterExplosions.push({ group: eg, dome, domeMat, domeWire, domeWireMat, core, coreMat, waveRing, waveMat, sparks, spGeo, spMat, spVel, active: false, age: 0, maxAge: 1.65 });
+  }
+
+  function triggerSinisterExplosion(x, y, z) {
+    const ex = sinisterExplosions.find(e => !e.active) || sinisterExplosions[0];
+    ex.active = true;
+    ex.age = 0;
+    ex.group.position.set(x, y, z);
+    ex.group.visible = true;
+    const pArr = ex.spGeo.attributes.position.array;
+    for (let k = 0; k < ex.spVel.length; k++) {
+      pArr[k * 3] = 0; pArr[k * 3 + 1] = 0.6; pArr[k * 3 + 2] = 0;
+      const a = Math.random() * Math.PI * 2;
+      const spd = 6.0 + Math.random() * 14.0;
+      ex.spVel[k].vx = Math.cos(a) * spd;
+      ex.spVel[k].vy = 7.0 + Math.random() * 14.5;
+      ex.spVel[k].vz = Math.sin(a) * spd;
+    }
+    ex.spGeo.attributes.position.needsUpdate = true;
+    weatherState.flashBoost = Math.max(weatherState.flashBoost, 0.36);
+  }
+
+  function getSinisterShipPos(sec) {
+    const shipElapsed = Math.max(0, sec - 112.0);
+    const orbitR = currentTier === 1 ? 26.0 : 58.0;
+    const angle = -0.8 + shipElapsed * 0.195;
+    const riseFrac = Math.min(1, shipElapsed / 4.2);
+    const easeRise = 1 - Math.pow(1 - riseFrac, 3);
+    const cruiseY = currentTier === 1 ? 26.5 : 30.0;
+    const y = -18.0 + (cruiseY + 18.0) * easeRise;
+    return { x: Math.cos(angle) * orbitR, y, z: Math.sin(angle) * orbitR, angle, orbitR, riseFrac };
+  }
+
+  const sinisterState = {
+    active: false,
+    lastBeatIdx: -999,
+    lastSec: 0,
+    breachTriggered: false,
+    breachAge: 99,
+    breachX: 0,
+    breachZ: 0
+  };
+
+  function resetSinisterFX() {
+    sinisterStormGroup.visible = false;
+    sinisterBattleshipGroup.visible = false;
+    sinisterBreachRing.visible = false;
+    sinisterCityClouds.forEach(cc => { cc.bolt.visible = false; cc.flashLife = 0; cc.bellyMat.opacity = 0; });
+    sinisterBombs.forEach(b => { b.active = false; b.group.visible = false; });
+    sinisterExplosions.forEach(e => { e.active = false; e.group.visible = false; });
+    sinisterState.active = false;
+    sinisterState.lastBeatIdx = -999;
+    sinisterState.breachTriggered = false;
+    sinisterState.breachAge = 99;
+  }
+
   const songChoreo = {
     rainOverride: null,
     overlayMode: 'none',
     lastOverlayMode: 'none',
     allCityParty: false,
-    wasAllCityParty: false
+    wasAllCityParty: false,
+    allCityRiot: false,
+    wasAllCityRiot: false,
+    seaViolence: 0,
+    sinisterActive: false,
+    sinisterSec: 0,
+    sinisterClouds: false,
+    sinisterShip: false,
+    sinisterBombs: false
   };
 
-  function applyWorldTintOverlay(mode) {
+  function applyWorldTintOverlay(mode, smooth) {
     if (!worldTintOverlayEl || mode === songChoreo.lastOverlayMode) return;
     songChoreo.lastOverlayMode = mode;
+    if (smooth) {
+      worldTintOverlayEl.style.transition = 'background 0.36s ease-out, backdrop-filter 0.36s ease-out, -webkit-backdrop-filter 0.36s ease-out';
+    } else {
+      worldTintOverlayEl.style.transition = 'none';
+    }
     if (mode === 'blue5') {
       worldTintOverlayEl.style.background = 'rgba(37, 115, 255, 0.05)';
-      worldTintOverlayEl.style.backdropFilter = 'none';
-      worldTintOverlayEl.style.webkitBackdropFilter = 'none';
+      worldTintOverlayEl.style.backdropFilter = 'grayscale(0%)';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'grayscale(0%)';
     } else if (mode === 'blue20') {
       worldTintOverlayEl.style.background = 'rgba(37, 115, 255, 0.20)';
-      worldTintOverlayEl.style.backdropFilter = 'none';
-      worldTintOverlayEl.style.webkitBackdropFilter = 'none';
+      worldTintOverlayEl.style.backdropFilter = 'grayscale(0%)';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'grayscale(0%)';
     } else if (mode === 'gray50') {
       worldTintOverlayEl.style.background = 'transparent';
       worldTintOverlayEl.style.backdropFilter = 'grayscale(50%)';
       worldTintOverlayEl.style.webkitBackdropFilter = 'grayscale(50%)';
+    } else if (mode === 'gray75') {
+      worldTintOverlayEl.style.background = 'transparent';
+      worldTintOverlayEl.style.backdropFilter = 'grayscale(75%)';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'grayscale(75%)';
+    } else if (mode === 'violet40') {
+      worldTintOverlayEl.style.background = 'rgba(124, 58, 237, 0.40)';
+      worldTintOverlayEl.style.backdropFilter = 'grayscale(0%)';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'grayscale(0%)';
     } else {
       worldTintOverlayEl.style.background = 'transparent';
       worldTintOverlayEl.style.backdropFilter = 'none';
@@ -5612,10 +5919,16 @@
     songChoreo.rainOverride = null;
     songChoreo.overlayMode = 'none';
     songChoreo.allCityParty = false;
+    songChoreo.allCityRiot = false;
+    songChoreo.seaViolence = 0;
+    songChoreo.sinisterActive = false;
+    songChoreo.sinisterClouds = false;
+    songChoreo.sinisterShip = false;
+    songChoreo.sinisterBombs = false;
 
     const playing = usingLocalAudio ? (isPlaying && !audioEl.paused) : ytPlayingState;
     if (!playing) {
-      applyWorldTintOverlay('none');
+      applyWorldTintOverlay('none', false);
       return;
     }
 
@@ -5626,22 +5939,22 @@
     }
     const title = String(rawTitle || '').toLowerCase();
 
+    let sec = 0;
+    if (usingLocalAudio) {
+      sec = audioEl.currentTime || 0;
+    } else if (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+      sec = ytPlayer.getCurrentTime() || 0;
+    }
+
     // 1. "Welcome Home" — steady ~25% rain intensity
     if (/\bwelcome\s+home\b/.test(title)) {
       songChoreo.rainOverride = 0.25;
-      applyWorldTintOverlay('none');
+      applyWorldTintOverlay('none', false);
       return;
     }
 
-    // 2. "I Miss The Quiet" — 5% blue tint baseline, 20% blue + all-city party windows, sharp cutoffs into 50% grayscale
+    // 2. "I Miss The Quiet" — 5% blue baseline, smooth (<0.5s) transitions into 20% blue & out of grayscale, sharp grayscale cuts
     if (/\bi\s+miss\s+the\s+quiet\b/.test(title)) {
-      let sec = 0;
-      if (usingLocalAudio) {
-        sec = audioEl.currentTime || 0;
-      } else if (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
-        sec = ytPlayer.getCurrentTime() || 0;
-      }
-
       const inIntenseBlue =
         (sec >= 54 && sec < 68) ||    // 0:54 - 1:08 (sharp cutoff at 1:08)
         (sec >= 94 && sec < 124) ||   // 1:34 - 2:04 (sharp cutoff at 2:04)
@@ -5654,23 +5967,248 @@
         (sec >= 189 && sec < 190) ||  // 3:09 - 3:10 (1s grayscale only)
         (sec >= 220 && sec < 222);    // 3:40 - 3:42 (2s grayscale)
 
+      const prevMode = songChoreo.lastOverlayMode;
       if (inIntenseBlue) {
         songChoreo.overlayMode = 'blue20';
         songChoreo.allCityParty = true;
+        // Smooth transition from 5% blue or grayscale into 20% deep blue (<0.5s)
+        const smooth = (prevMode === 'blue5' || prevMode === 'gray50');
+        applyWorldTintOverlay('blue20', smooth);
       } else if (inGrayscale) {
         songChoreo.overlayMode = 'gray50';
+        // Sharp instant cut into 50% grayscale
+        applyWorldTintOverlay('gray50', false);
       } else {
         songChoreo.overlayMode = 'blue5';
+        // Smooth transition from 50% grayscale back to 5% blue (<0.5s)
+        const smooth = (prevMode === 'gray50');
+        applyWorldTintOverlay('blue5', smooth);
       }
-      applyWorldTintOverlay(songChoreo.overlayMode);
       return;
     }
 
-    applyWorldTintOverlay('none');
+    // 3. "Sinister" (exclude album title "Sinister Minds") — 111 BPM storm, massive waves, thunderclouds, black battleship & bombings
+    if (/\bsinister\b/.test(title) && !/\bsinister\s+minds\b/.test(title)) {
+      songChoreo.sinisterActive = true;
+      songChoreo.sinisterSec = sec;
+      songChoreo.rainOverride = 0.80; // At least 75% heavy rain throughout
+      songChoreo.sinisterClouds = true;
+
+      if (sec < 8.5) {
+        // 0:00 - 0:08.5: 75% grayscale + violent waves
+        songChoreo.overlayMode = 'gray75';
+        songChoreo.seaViolence = 1.0;
+        applyWorldTintOverlay('gray75', false);
+      } else if (sec < 110.5) {
+        // 0:08.5 - 1:50.5: 40% violet + violent waves + per-city thunderclouds
+        songChoreo.overlayMode = 'violet40';
+        songChoreo.seaViolence = 1.0;
+        applyWorldTintOverlay('violet40', songChoreo.lastOverlayMode === 'gray75');
+      } else if (sec < 112.0) {
+        // 1:50.5 - 1:52: 75% grayscale sharp cut
+        songChoreo.overlayMode = 'gray75';
+        songChoreo.seaViolence = 1.0;
+        applyWorldTintOverlay('gray75', false);
+      } else if (sec < 155.0) {
+        // 1:52 - 2:35: calmer seas, 50% grayscale, giant black battleship rises & circles, all cities riot, 4-beat bombs 2:18–2:35
+        songChoreo.overlayMode = 'gray50';
+        songChoreo.seaViolence = 0.35;
+        songChoreo.allCityRiot = true;
+        songChoreo.sinisterShip = true;
+        songChoreo.sinisterBombs = (sec >= 137.3 && sec <= 155.1);
+        applyWorldTintOverlay('gray50', false);
+      } else {
+        // 2:35+: finish out with 40% violet + violent seas
+        songChoreo.overlayMode = 'violet40';
+        songChoreo.seaViolence = 1.0;
+        applyWorldTintOverlay('violet40', songChoreo.lastOverlayMode === 'gray50');
+      }
+      return;
+    }
+
+    applyWorldTintOverlay('none', false);
+  }
+
+  function updateSinisterFX(dt, t) {
+    // Smooth ocean violence & 111 BPM 4-beat wave phase
+    sinisterOceanLevel += (songChoreo.seaViolence - sinisterOceanLevel) * Math.min(1, dt * 2.2);
+    if (songChoreo.sinisterActive) {
+      sinisterWaveBarPhase = (songChoreo.sinisterSec / SINISTER_BAR_SEC) % 1;
+    }
+
+    if (!songChoreo.sinisterActive) {
+      if (sinisterState.active) resetSinisterFX();
+      return;
+    }
+    sinisterState.active = true;
+    const sec = songChoreo.sinisterSec;
+
+    // Reset beat tracker if user scrubbed backwards or jumped far
+    if (Math.abs(sec - sinisterState.lastSec) > 3.0) {
+      sinisterState.lastBeatIdx = -999;
+      if (sec < 112.0) sinisterState.breachTriggered = false;
+    }
+    sinisterState.lastSec = sec;
+
+    // A. Per-city thunderclouds + per-city lightning strikes
+    sinisterStormGroup.visible = songChoreo.sinisterClouds;
+    if (songChoreo.sinisterClouds) {
+      sinisterCityClouds.forEach(cc => {
+        const showThis = cc.isAngel ? true : (currentTier > 1);
+        cc.group.visible = showThis;
+        if (!showThis) return;
+        cc.group.position.x = cc.baseX + Math.sin(t * 0.45 + cc.baseZ) * 1.1;
+        cc.group.position.z = cc.baseZ + Math.cos(t * 0.38 + cc.baseX) * 1.1;
+        cc.puffs.forEach(pf => {
+          pf.core.position.y = pf.by + Math.sin(t * 1.4 + pf.phase) * 0.32;
+          pf.wire.position.y = pf.core.position.y;
+        });
+        cc.cooldown -= dt;
+        if (cc.cooldown <= 0) {
+          strikeCityCloudBolt(cc);
+          cc.cooldown = 0.85 + Math.random() * 1.75;
+        }
+        if (cc.flashLife > 0) {
+          cc.flashLife -= dt;
+          const k = Math.max(0, Math.min(1, cc.flashLife / 0.24));
+          cc.boltMat.opacity = k;
+          cc.bellyMat.opacity = k * 0.65;
+          if (cc.flashLife <= 0) {
+            cc.bolt.visible = false;
+            cc.bellyMat.opacity = 0;
+          }
+        }
+      });
+    }
+
+    // B. Giant Black Battleship rising from the sea & circling the island (1:52–2:35)
+    if (songChoreo.sinisterShip) {
+      const sp = getSinisterShipPos(sec);
+      const ahead = getSinisterShipPos(sec + 0.35);
+      sinisterBattleshipGroup.visible = true;
+      sinisterBattleshipGroup.position.set(sp.x, sp.y, sp.z);
+      sinisterBattleshipGroup.lookAt(ahead.x, ahead.y, ahead.z);
+      // Slight menacing inward bank once airborne
+      sinisterBattleshipGroup.rotation.z += 0.14 * sp.riseFrac;
+      sinisterThrusters.forEach((th, idx) => {
+        const pulse = 0.85 + Math.sin(t * 22 + idx * 1.7) * 0.22;
+        th.mesh.scale.set(1, pulse, 1);
+        th.mat.opacity = 0.65 + pulse * 0.22;
+      });
+      bombBayMat.opacity = songChoreo.sinisterBombs ? (0.55 + Math.sin(t * 14) * 0.3) : 0.25;
+
+      // Trigger ocean breach shockwave ring as it breaks the surface
+      if (!sinisterState.breachTriggered && sp.y > -2.0) {
+        sinisterState.breachTriggered = true;
+        sinisterState.breachAge = 0;
+        sinisterState.breachX = sp.x;
+        sinisterState.breachZ = sp.z;
+        sinisterBreachRing.position.set(sp.x, 1.0, sp.z);
+        sinisterBreachRing.visible = true;
+      }
+    } else {
+      sinisterBattleshipGroup.visible = false;
+    }
+
+    if (sinisterState.breachAge < 2.6) {
+      sinisterState.breachAge += dt;
+      const p = sinisterState.breachAge / 2.6;
+      sinisterBreachRing.scale.setScalar(6 + p * 34);
+      breachRingMat.opacity = Math.max(0, (1 - p) * 0.78);
+      if (p >= 1) sinisterBreachRing.visible = false;
+    }
+
+    // C. 4-Beat Bomb Drops (2:18–2:35) — timed so each bomb lands & explodes ON every 4-beat mark
+    const FALL_DUR = 0.62;
+    const BOMB_START = 138.0;
+    const BOMB_END = 155.0;
+    if (songChoreo.sinisterBombs && sinisterBattleshipGroup.visible) {
+      const beatIdx = Math.floor((sec + FALL_DUR - BOMB_START) / SINISTER_BAR_SEC);
+      const tImpact = BOMB_START + beatIdx * SINISTER_BAR_SEC;
+      if (beatIdx >= 0 && beatIdx !== sinisterState.lastBeatIdx && tImpact <= BOMB_END + 0.15) {
+        sinisterState.lastBeatIdx = beatIdx;
+        const bomb = sinisterBombs.find(b => !b.active) || sinisterBombs[0];
+        const shipNow = getSinisterShipPos(sec);
+        const shipAtHit = getSinisterShipPos(tImpact);
+        let tx = shipAtHit.x, ty = 1.5, tz = shipAtHit.z;
+        if (currentTier > 1) {
+          // Pick the closest mainland city hub to the battleship's impact position
+          let bestDist = Infinity;
+          Object.keys(cityEventHubs).forEach(ck => {
+            const h = cityEventHubs[ck];
+            const dist = Math.hypot(h.x - shipAtHit.x, h.z - shipAtHit.z);
+            if (dist < bestDist) { bestDist = dist; tx = h.x; ty = h.y + 0.6; tz = h.z; }
+          });
+        } else {
+          // Tier 1: hit Angel Island
+          const a = shipAtHit.angle;
+          tx = Math.cos(a) * 6.5; ty = 13.5; tz = Math.sin(a) * 6.5;
+        }
+        bomb.active = true;
+        bomb.age = 0;
+        bomb.dur = Math.max(0.16, tImpact - sec);
+        bomb.sx = shipNow.x; bomb.sy = shipNow.y - 2.2; bomb.sz = shipNow.z;
+        bomb.tx = tx; bomb.ty = ty; bomb.tz = tz;
+        bomb.group.position.set(bomb.sx, bomb.sy, bomb.sz);
+        bomb.group.visible = true;
+      }
+    }
+
+    // Update falling bombs
+    sinisterBombs.forEach(b => {
+      if (!b.active) return;
+      b.age += dt;
+      const p = Math.min(1, b.age / b.dur);
+      const bx = b.sx + (b.tx - b.sx) * p;
+      const bz = b.sz + (b.tz - b.sz) * p;
+      const by = b.sy + (b.ty - b.sy) * (p * p); // Gravity-accelerated fall
+      b.group.position.set(bx, by, bz);
+      b.group.rotation.y += dt * 6.0;
+      if (p >= 1) {
+        b.active = false;
+        b.group.visible = false;
+        triggerSinisterExplosion(b.tx, b.ty, b.tz);
+      }
+    });
+
+    // Update decently sized multi-layer explosions
+    sinisterExplosions.forEach(ex => {
+      if (!ex.active) return;
+      ex.age += dt;
+      const p = ex.age / ex.maxAge;
+      if (p >= 1) {
+        ex.active = false;
+        ex.group.visible = false;
+        return;
+      }
+      const easeOut = 1 - Math.pow(1 - p, 2.6);
+      const fade = Math.max(0, 1 - Math.pow(p, 1.4));
+      const domeScale = 1.6 + easeOut * 11.8;
+      ex.dome.scale.setScalar(domeScale);
+      ex.domeWire.scale.setScalar(domeScale * 1.04);
+      ex.domeMat.opacity = fade * 0.54;
+      ex.domeWireMat.opacity = fade * 0.92;
+      const coreFade = Math.max(0, 1 - p * 2.4);
+      ex.core.scale.setScalar(1.2 + easeOut * 6.2);
+      ex.coreMat.opacity = coreFade * 0.92;
+      ex.waveRing.scale.setScalar(2.0 + easeOut * 18.5);
+      ex.waveMat.opacity = fade * 0.78;
+      const pArr = ex.spGeo.attributes.position.array;
+      for (let k = 0; k < ex.spVel.length; k++) {
+        const v = ex.spVel[k];
+        pArr[k * 3] += v.vx * dt;
+        pArr[k * 3 + 1] += v.vy * dt;
+        pArr[k * 3 + 2] += v.vz * dt;
+        v.vy -= 18.0 * dt;
+      }
+      ex.spGeo.attributes.position.needsUpdate = true;
+      ex.spMat.opacity = fade * 0.95;
+    });
   }
 
   function updateWorldEvents(dt, t) {
     evaluateSongChoreography();
+    updateSinisterFX(dt, t);
     const enabled = !!(vizConfig && vizConfig.randomEvents);
 
     // 1. MULTI-LEVEL RAIN & THUNDERSTORM UPDATE (All 4 stages + Song Choreography override)
@@ -5897,41 +6435,84 @@
       }
     });
 
-    // 3. CITY RIOTS / UNREST UPDATE (STRICTLY NEVER on Trichonic Mobion or during All-City Song Party!)
-    if (currentPlaylistIdx === 1 || currentTier === 1 || !enabled || songChoreo.allCityParty) {
-      clearAllRiots(currentPlaylistIdx === 1 || songChoreo.allCityParty);
-    } else {
-      const maxRiots = currentPlaylistIdx === 2 ? 2 : 1;
-      const activeRiots = riotRigs.filter(r => r.active).length;
-      riotSpawnTimer -= dt;
-      if (riotSpawnTimer <= 0 && activeRiots < maxRiots) {
-        const freeRig = riotRigs.find(r => !r.active && r.alpha < 0.05);
-        if (freeRig) {
-          const pool = currentPlaylistIdx === 2
-            ? ['royalburg', 'flamia', 'crisis', 'regalion', 'crystalia', 'barren']
-            : ['crisis', 'flamia', 'barren'];
-          const pick = pickAvailableCityHub(pool);
-          if (pick) {
-            const dur = currentPlaylistIdx === 2 ? (28 + Math.random() * 24) : (18 + Math.random() * 14);
-            startCityRiot(freeRig, pick, dur);
-          }
+    // 3. CITY RIOTS / UNREST UPDATE (All-City Riot during Sinister 1:52–2:35; random riots STRICTLY NEVER on Trichonic!)
+    if (songChoreo.allCityRiot && currentTier > 1) {
+      if (!songChoreo.wasAllCityRiot) {
+        clearAllParties(true);
+      }
+      const allCities = Object.keys(cityEventHubs);
+      allCities.forEach((ck, i) => {
+        const rig = riotRigs[i];
+        const hub = cityEventHubs[ck];
+        if (!rig || !hub) return;
+        const newlyPlaced = !rig.forced || rig.cityKey !== ck;
+        rig.active = true;
+        rig.forced = true;
+        rig.cityKey = ck;
+        rig.age = 0;
+        rig.duration = 9999;
+        rig.alpha = 1;
+        rig.group.position.set(hub.x, hub.y, hub.z);
+        if (newlyPlaced) {
+          rig.flames.forEach(fl => {
+            const localY = getGroundYAtXZ(hub.x + fl.ox, hub.z + fl.oz) - hub.y;
+            fl.group.position.set(fl.ox, Math.max(-2.2, Math.min(2.6, localY)), fl.oz);
+          });
         }
-        riotSpawnTimer = currentPlaylistIdx === 2
-          ? (16 + Math.random() * 20)
-          : (70 + Math.random() * 55);
+        rig.group.visible = true;
+      });
+      songChoreo.wasAllCityRiot = true;
+    } else {
+      if (songChoreo.wasAllCityRiot) {
+        riotRigs.forEach(rg => {
+          if (rg.forced) {
+            rg.active = false;
+            rg.forced = false;
+            rg.cityKey = null;
+          }
+        });
+        songChoreo.wasAllCityRiot = false;
+      }
+      if (currentPlaylistIdx === 1 || currentTier === 1 || !enabled || songChoreo.allCityParty) {
+        clearAllRiots(currentPlaylistIdx === 1 || songChoreo.allCityParty);
+      } else {
+        const maxRiots = currentPlaylistIdx === 2 ? 2 : 1;
+        const activeRiots = riotRigs.filter(r => r.active).length;
+        riotSpawnTimer -= dt;
+        if (riotSpawnTimer <= 0 && activeRiots < maxRiots) {
+          const freeRig = riotRigs.find(r => !r.active && r.alpha < 0.05);
+          if (freeRig) {
+            const pool = currentPlaylistIdx === 2
+              ? ['royalburg', 'flamia', 'crisis', 'regalion', 'crystalia', 'barren']
+              : ['crisis', 'flamia', 'barren'];
+            const pick = pickAvailableCityHub(pool);
+            if (pick) {
+              const dur = currentPlaylistIdx === 2 ? (28 + Math.random() * 24) : (18 + Math.random() * 14);
+              startCityRiot(freeRig, pick, dur);
+            }
+          }
+          riotSpawnTimer = currentPlaylistIdx === 2
+            ? (16 + Math.random() * 20)
+            : (70 + Math.random() * 55);
+        }
       }
     }
 
     riotRigs.forEach(rg => {
-      if (rg.active) {
-        rg.age += dt;
-        if (rg.age >= rg.duration || !enabled || currentTier === 1 || currentPlaylistIdx === 1) {
-          rg.active = false;
-          rg.cityKey = null;
+      if (rg.forced && songChoreo.allCityRiot && currentTier > 1) {
+        rg.alpha = 1;
+      } else {
+        if (rg.active) {
+          rg.age += dt;
+          if (rg.age >= rg.duration || !enabled || currentTier === 1 || currentPlaylistIdx === 1) {
+            rg.active = false;
+            rg.forced = false;
+            rg.cityKey = null;
+          }
         }
+        const targetA = (rg.active && currentPlaylistIdx !== 1) ? 1 : 0;
+        rg.alpha += (targetA - rg.alpha) * Math.min(1, dt * 2.2);
       }
-      const targetA = (rg.active && currentPlaylistIdx !== 1) ? 1 : 0;
-      rg.alpha += (targetA - rg.alpha) * Math.min(1, dt * 2.2);
       if (rg.alpha < 0.01 && !rg.active) {
         rg.alpha = 0;
         rg.group.visible = false;
