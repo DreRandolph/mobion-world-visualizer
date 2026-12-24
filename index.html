@@ -714,35 +714,31 @@
   }
 
 
-  .bpm-group {
+  .viz-btn {
+    appearance: none;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 0 6px;
-    border-left: 1px solid var(--line);
-    margin-left: 2px;
-  }
-  .bpm-val {
-    font-size: 10px;
-    font-variant-numeric: tabular-nums;
-    color: #e2e8f0;
-    min-width: 44px;
-    text-align: right;
-  }
-  .tap-btn {
-    appearance: none;
     border: 1px solid var(--accent-border);
     background: var(--accent-soft);
     color: #fff;
-    font-size: 9.5px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    padding: 3px 6px;
-    border-radius: 5px;
+    letter-spacing: 0.02em;
+    padding: 5px 9px;
+    border-radius: 7px;
     cursor: pointer;
-    transition: transform 0.1s ease, filter 0.15s ease;
+    white-space: nowrap;
+    margin-left: 2px;
+    transition: all 0.18s ease;
   }
-  .tap-btn:active { transform: scale(0.92); filter: brightness(1.3); }
+  .viz-btn:hover { filter: brightness(1.18); box-shadow: 0 0 14px -4px var(--accent-glow); }
+  .viz-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px -3px var(--accent-glow);
+  }
 
   .toast {
     position: fixed; top: calc(76px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-10px);
@@ -1085,6 +1081,183 @@
   }
   .focus-sessions strong { color: #e2e8f0; }
 
+  /* Crater Visualizer & Song Customization Popover */
+  .island-viz-panel {
+    position: fixed;
+    bottom: calc(182px + env(safe-area-inset-bottom));
+    right: calc(16px + env(safe-area-inset-right));
+    width: min(326px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-height: calc(100dvh - 252px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 29;
+    background: var(--panel-strong);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--accent-border);
+    border-radius: 16px;
+    padding: 13px 14px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 28px -10px var(--accent-glow);
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .island-viz-panel.open { display: flex; }
+  body.zen-mode .island-viz-panel {
+    bottom: calc(116px + env(safe-area-inset-bottom));
+    right: calc(16px + env(safe-area-inset-right));
+    width: min(306px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+  .viz-song-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .viz-song-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .viz-song-name {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .viz-source-pill {
+    flex-shrink: 0;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: #fff;
+  }
+  .viz-song-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .viz-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .viz-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.15);
+  }
+  .viz-sec-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .viz-seg-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .viz-seg-grid.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .viz-seg-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 6px 2px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+  }
+  .viz-seg-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+  .viz-seg-btn.active {
+    color: #fff;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    box-shadow: 0 0 10px -4px var(--accent-glow);
+  }
+  .viz-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .viz-slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .viz-slider-val {
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+  .viz-toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .viz-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 11px;
+    color: #e2e8f0;
+  }
+  .viz-toggle-row small {
+    display: block;
+    font-size: 9.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .viz-toggle-row input {
+    accent-color: var(--accent);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mini-icon-btn.active {
+    color: #fff;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    box-shadow: 0 0 12px -4px var(--accent-glow);
+  }
+
+
   @media (max-width: 780px) {
     .hud {
       padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
@@ -1246,28 +1419,26 @@
       justify-content: flex-end;
       gap: 6px;
     }
-    #vol-slider, #bpm-slider { display: none; }
+    #vol-slider { display: none; }
     #mute-btn, #queue-btn { width: 34px !important; height: 34px !important; }
-    .bpm-group { padding: 0 4px; gap: 4px; margin-left: 0; }
-    .bpm-val { min-width: 38px; font-size: 9.5px; }
-    .tap-btn { min-height: 30px; padding: 4px 8px; font-size: 10px; }
+    .viz-btn { min-height: 34px; padding: 5px 10px; font-size: 10.5px; margin-left: 0; }
 
     /* Compact Mini-Player with phone-friendly tap targets */
     .mini-player {
       right: calc(10px + env(safe-area-inset-right));
       bottom: calc(10px + env(safe-area-inset-bottom));
-      width: min(308px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      width: min(318px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));
       padding: 10px 12px;
       gap: 8px;
     }
     .mini-track-title { font-size: 12px; }
     .mini-full-btn { min-height: 28px; padding: 4px 8px; font-size: 10.5px; }
     .mini-progress-bar { height: 6px; }
-    .mini-realms { gap: 7px; }
-    .mini-realm-dot { width: 14px; height: 14px; }
-    .mini-icon-btn { width: 32px; height: 32px; }
-    .mini-play-btn { width: 36px; height: 36px; }
-    .mini-timer-chip { min-height: 30px; padding: 4px 8px; font-size: 10.5px; }
+    .mini-realms { gap: 6px; }
+    .mini-realm-dot { width: 13px; height: 13px; }
+    .mini-icon-btn { width: 30px; height: 30px; }
+    .mini-play-btn { width: 34px; height: 34px; }
+    .mini-timer-chip { min-height: 30px; padding: 4px 7px; font-size: 10px; }
 
     /* Phone Popovers & Drawers */
     .focus-panel {
@@ -1288,6 +1459,27 @@
       max-width: 340px;
       margin: 0 auto;
     }
+    .island-viz-panel {
+      left: 10px;
+      right: 10px;
+      bottom: calc(226px + env(safe-area-inset-bottom));
+      width: auto;
+      max-width: 360px;
+      margin: 0 auto;
+      max-height: calc(100dvh - 252px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    body.zen-mode .island-viz-panel {
+      left: 10px;
+      right: 10px;
+      bottom: calc(122px + env(safe-area-inset-bottom));
+      width: auto;
+      max-width: 360px;
+      margin: 0 auto;
+      max-height: calc(100dvh - 144px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    .viz-seg-btn { min-height: 34px; font-size: 10.5px; }
+    .viz-toggle-row { min-height: 36px; }
+    .viz-toggle-row input { width: 17px; height: 17px; }
     .focus-preset-btn { min-height: 36px; font-size: 11.5px; }
     .focus-actions .btn { min-height: 40px; font-size: 12.5px; }
     .focus-custom-row input, .text-input { font-size: 16px; min-height: 36px; }
@@ -1349,12 +1541,14 @@
     .pl-name { font-size: 10.5px; }
     .yt-mini-slot { width: 56px; height: 32px; }
     .focus-panel,
-    body.zen-mode .focus-panel {
+    body.zen-mode .focus-panel,
+    .island-viz-panel,
+    body.zen-mode .island-viz-panel {
       top: calc(8px + env(safe-area-inset-top));
       bottom: auto;
       right: calc(10px + env(safe-area-inset-right));
       left: auto;
-      width: min(280px, calc(100vw - 20px));
+      width: min(300px, calc(100vw - 20px));
       max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       padding: 10px 12px;
       gap: 7px;
@@ -1505,11 +1699,10 @@
             </button>
             <input type="range" id="vol-slider" min="0" max="100" step="1" value="85" aria-label="Volume" />
           </div>
-          <div class="bpm-group" title="Beat-synced island bounce tempo">
-            <span class="bpm-val" id="bpm-val">120 BPM</span>
-            <input type="range" id="bpm-slider" min="60" max="180" step="1" value="120" style="width:46px;" aria-label="BPM" />
-            <button class="tap-btn" id="tap-tempo-btn" title="Tap repeatedly to match the song beat" aria-label="Tap tempo">TAP</button>
-          </div>
+          <button class="viz-btn" id="viz-custom-btn" title="Customize Crater Hole Audio Visualizer & Song Island FX" aria-expanded="false" aria-controls="island-viz-panel">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="14" x2="4" y2="10"/><line x1="8" y1="18" x2="8" y2="6"/><line x1="12" y1="21" x2="12" y2="3"/><line x1="16" y1="17" x2="16" y2="7"/><line x1="20" y1="14" x2="20" y2="10"/></svg>
+            <span>Crater Viz</span>
+          </button>
           <button class="icon-btn" id="queue-btn" title="Playlist Queue" aria-label="Queue" aria-expanded="false" aria-controls="queue-panel" style="width:30px;height:30px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
           </button>
@@ -1567,6 +1760,9 @@
       <button class="mini-icon-btn" id="mini-mute-btn" title="Mute / Unmute" aria-label="Mute">
         <svg id="mini-vol-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
       </button>
+      <button class="mini-icon-btn" id="mini-viz-btn" title="Crater Visualizer & Song FX" aria-label="Crater Visualizer" aria-expanded="false" aria-controls="island-viz-panel">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="14" x2="4" y2="10"/><line x1="8" y1="18" x2="8" y2="6"/><line x1="12" y1="21" x2="12" y2="3"/><line x1="16" y1="17" x2="16" y2="7"/><line x1="20" y1="14" x2="20" y2="10"/></svg>
+      </button>
       <button class="mini-timer-chip" id="mini-timer-btn" title="Open Focus Timer" aria-expanded="false" aria-controls="focus-panel">
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
         <span id="mini-timer-label">Focus</span>
@@ -1622,6 +1818,71 @@
     <strong id="focus-sessions-count">0</strong>
   </div>
 </div>
+
+<!-- CRATER VISUALIZER & SONG CUSTOMIZATION POPOVER -->
+<div class="island-viz-panel" id="island-viz-panel" role="dialog" aria-label="Crater Visualizer and Song Customization">
+  <div class="focus-head">
+    <span style="display:inline-flex;align-items:center;gap:7px;"><span class="brand-dot" style="width:7px;height:7px;"></span>Crater Hole Visualizer</span>
+    <button class="btn" id="close-viz-panel" aria-label="Close crater visualizer settings" style="padding:2px 6px;font-size:11px;">✕</button>
+  </div>
+
+  <div class="viz-song-card">
+    <div class="viz-song-top">
+      <span class="viz-song-name" id="viz-song-name">Sounds of Xephestian Mobion</span>
+      <span class="viz-source-pill" id="viz-source-pill">Song Arc</span>
+    </div>
+    <div class="viz-song-meta">
+      <span id="viz-song-mood">Resonance: Abyssal Echo</span>
+      <span class="viz-swatches" title="Active crater glow colors">
+        <span class="viz-swatch" id="viz-swatch-1" style="background:#f43f5e;"></span>
+        <span class="viz-swatch" id="viz-swatch-2" style="background:#38bdf8;"></span>
+      </span>
+    </div>
+  </div>
+
+  <div>
+    <div class="viz-sec-label">Crater Visualizer Style</div>
+    <div class="viz-seg-grid" id="viz-mode-grid" role="group" aria-label="Crater visualizer style">
+      <button class="viz-seg-btn active" data-viz-mode="crown">Crown</button>
+      <button class="viz-seg-btn" data-viz-mode="vortex">Vortex</button>
+      <button class="viz-seg-btn" data-viz-mode="rings">Rings</button>
+      <button class="viz-seg-btn" data-viz-mode="prisms">Prisms</button>
+      <button class="viz-seg-btn" data-viz-mode="off">Off</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="viz-sec-label">Song Color Sync</div>
+    <div class="viz-seg-grid cols-4" id="viz-palette-grid" role="group" aria-label="Crater color palette">
+      <button class="viz-seg-btn active" data-viz-palette="song">Song Match</button>
+      <button class="viz-seg-btn" data-viz-palette="realm">Realm</button>
+      <button class="viz-seg-btn" data-viz-palette="lagoon">Lagoon</button>
+      <button class="viz-seg-btn" data-viz-palette="prism">Prismatic</button>
+    </div>
+  </div>
+
+  <div class="viz-slider-row">
+    <span>Visualizer Height</span>
+    <input type="range" id="viz-intensity-slider" min="30" max="180" step="5" value="100" aria-label="Visualizer height intensity" />
+    <span class="viz-slider-val" id="viz-intensity-val">100%</span>
+  </div>
+
+  <div class="viz-toggle-list">
+    <label class="viz-toggle-row">
+      <span>Island Song Aura<small>Links Angel Island sanctuary, underside tethers &amp; ripples to song</small></span>
+      <input type="checkbox" id="viz-aura-opt" checked />
+    </label>
+    <label class="viz-toggle-row">
+      <span>Outer Sea Equalizer<small>Add secondary frequency ring around outer archipelago</small></span>
+      <input type="checkbox" id="viz-outer-ring-opt" />
+    </label>
+    <label class="viz-toggle-row">
+      <span>Song-Paced Orbit<small>Adapt auto-orbit pace subtly to the current song mood</small></span>
+      <input type="checkbox" id="viz-orbit-opt" checked />
+    </label>
+  </div>
+</div>
+
 
 <!-- SOURCES DRAWER -->
 <div class="drawer-backdrop" id="drawer-backdrop"></div>
@@ -2290,7 +2551,10 @@
   const altar = makeHybridMesh(new THREE.OctahedronGeometry(0.36, 0), GEO.grassBright, 0x052814, { coreOpacity: 0.78, lineOpacity: 1 });
   altar.scale.set(0.95, 1.35, 0.95);
   altar.position.y = 1.88;
-  ruinPyramid.add(altarPedestal, altar);
+  const altarHaloMat = new THREE.MeshBasicMaterial({ color: GEO.grassBright, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+  const altarHalo = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.68, 24).rotateX(-Math.PI / 2), altarHaloMat);
+  altarHalo.position.y = 1.88;
+  ruinPyramid.add(altarPedestal, altar, altarHalo);
   for (let p = 0; p < 7; p++) {
     const pa = (p / 7) * Math.PI * 2;
     const gPil = makeHybridMesh(new THREE.BoxGeometry(0.16, 0.95, 0.16), GEO.stoneLight, 0x14161e);
@@ -3388,7 +3652,170 @@
          - Asmodeiach: The Sun & Flowers
      ========================================================= */
 
-  // --- Universal 1: 3D Circular Frequency Equalizer Ring ---
+  // --- Universal 1: Crater Hole Audio Visualizer Directly Underneath Angel Island ---
+  const craterVizGroup = new THREE.Group();
+  const CRATER_OUTER_N = 48;
+  const CRATER_INNER_N = 24;
+  const CRATER_VORTEX_SEGS = 64;
+  const CRATER_RING_COUNT = 7;
+  const CRATER_RING_SEGS = 64;
+
+  // Dynamic radii smoothly adapt: snug inside the crater hole on Tiers 2–3, waterline halo around Angel Island on Tier 1
+  let craterInnerR = 11.1;
+  let craterOuterR = 13.6;
+
+  // Shared core dark material for hybrid wireframe aesthetics
+  const craterCoreMat = new THREE.MeshBasicMaterial({ color: 0x060d1c, transparent: true, opacity: 0.78 });
+
+  // MODE A: Spectrum Crown (48 outer bars + peak caps + 24 inner bass monoliths + aperture floor rings)
+  const craterCrownGroup = new THREE.Group();
+  const crownOuterBarGeo = new THREE.BoxGeometry(0.38, 1.0, 0.22);
+  const crownOuterEdges = new THREE.EdgesGeometry(crownOuterBarGeo, 10);
+  const crownCapGeo = new THREE.BoxGeometry(0.42, 0.1, 0.26);
+  const crownInnerBarGeo = new THREE.BoxGeometry(0.52, 1.0, 0.3);
+  const crownInnerEdges = new THREE.EdgesGeometry(crownInnerBarGeo, 10);
+
+  const craterCrownOuter = [];
+  for (let i = 0; i < CRATER_OUTER_N; i++) {
+    const a = (i / CRATER_OUTER_N) * Math.PI * 2;
+    const g = new THREE.Group();
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.94 });
+    g.add(new THREE.Mesh(crownOuterBarGeo, craterCoreMat));
+    g.add(new THREE.LineSegments(crownOuterEdges, lineMat));
+    g.rotation.y = -a + Math.PI * 0.5;
+    craterCrownGroup.add(g);
+
+    const capMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.92 });
+    const cap = new THREE.Mesh(crownCapGeo, capMat);
+    cap.rotation.y = -a + Math.PI * 0.5;
+    craterCrownGroup.add(cap);
+
+    craterCrownOuter.push({ group: g, cap, lineMat, capMat, angle: a, idx: i, smoothH: 0.65, peakY: 0.9 });
+  }
+
+  const craterCrownInner = [];
+  for (let i = 0; i < CRATER_INNER_N; i++) {
+    const a = (i / CRATER_INNER_N) * Math.PI * 2 + Math.PI / CRATER_INNER_N;
+    const g = new THREE.Group();
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.88 });
+    g.add(new THREE.Mesh(crownInnerBarGeo, craterCoreMat));
+    g.add(new THREE.LineSegments(crownInnerEdges, lineMat));
+    g.rotation.y = -a + Math.PI * 0.5;
+    craterCrownGroup.add(g);
+    craterCrownInner.push({ group: g, lineMat, angle: a, idx: i, smoothH: 0.55 });
+  }
+
+  const crownFloorRing1Mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.44, side: THREE.DoubleSide });
+  const crownFloorRing1 = new THREE.Mesh(new THREE.RingGeometry(0.97, 1.0, 48).rotateX(-Math.PI / 2), crownFloorRing1Mat);
+  crownFloorRing1.position.y = 0.14;
+  const crownFloorRing2Mat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.36, side: THREE.DoubleSide });
+  const crownFloorRing2 = new THREE.Mesh(new THREE.RingGeometry(0.96, 1.0, 24).rotateX(-Math.PI / 2), crownFloorRing2Mat);
+  crownFloorRing2.position.y = 0.15;
+  craterCrownGroup.add(crownFloorRing1, crownFloorRing2);
+  craterVizGroup.add(craterCrownGroup);
+
+  // MODE B: Abyssal Vortex (3 live-morphed 3D spiral ribbons + 16 angled turbine vanes + 16-spoke wireframe funnel)
+  const craterVortexGroup = new THREE.Group();
+  const craterVortexRibbons = [];
+  for (let r = 0; r < 3; r++) {
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(CRATER_VORTEX_SEGS * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.LineBasicMaterial({ color: r === 1 ? 0x38bdf8 : 0xf43f5e, transparent: true, opacity: 0.94 - r * 0.08 });
+    const loop = new THREE.LineLoop(geo, mat);
+    craterVortexGroup.add(loop);
+    craterVortexRibbons.push({ loop, geo, pos, mat, tier: r });
+  }
+  const vortexVaneGeo = new THREE.BoxGeometry(0.18, 1.0, 0.56);
+  const vortexVaneEdges = new THREE.EdgesGeometry(vortexVaneGeo, 10);
+  const craterVortexVanes = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const g = new THREE.Group();
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+    g.add(new THREE.Mesh(vortexVaneGeo, craterCoreMat));
+    g.add(new THREE.LineSegments(vortexVaneEdges, lineMat));
+    craterVortexGroup.add(g);
+    craterVortexVanes.push({ group: g, lineMat, baseA: a, idx: i, smoothH: 0.9 });
+  }
+  const vortexFunnelGeo = new THREE.BufferGeometry();
+  const vortexFunnelPos = new Float32Array(16 * 2 * 3);
+  vortexFunnelGeo.setAttribute('position', new THREE.BufferAttribute(vortexFunnelPos, 3));
+  const vortexFunnelMat = new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.45 });
+  craterVortexGroup.add(new THREE.LineSegments(vortexFunnelGeo, vortexFunnelMat));
+  craterVortexGroup.visible = false;
+  craterVizGroup.add(craterVortexGroup);
+
+  // MODE C: Harmonic Rings (7 stacked concentric 3D oscilloscope wave-rings + 8 radial scan ribs)
+  const craterRingsGroup = new THREE.Group();
+  const craterOscRings = [];
+  for (let r = 0; r < CRATER_RING_COUNT; r++) {
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(CRATER_RING_SEGS * 3);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.LineBasicMaterial({ color: r % 2 === 0 ? 0x38bdf8 : 0xf43f5e, transparent: true, opacity: 0.9 - r * 0.04 });
+    const loop = new THREE.LineLoop(geo, mat);
+    craterRingsGroup.add(loop);
+    craterOscRings.push({ loop, geo, pos, mat, idx: r, smoothAmp: 0.4 });
+  }
+  const ringRibsGeo = new THREE.BufferGeometry();
+  const ringRibsPos = new Float32Array(8 * (CRATER_RING_COUNT - 1) * 2 * 3);
+  ringRibsGeo.setAttribute('position', new THREE.BufferAttribute(ringRibsPos, 3));
+  const ringRibsMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.34 });
+  craterRingsGroup.add(new THREE.LineSegments(ringRibsGeo, ringRibsMat));
+  craterRingsGroup.visible = false;
+  craterVizGroup.add(craterRingsGroup);
+
+  // MODE D: Prism Core (16 outer + 8 inner faceted levitating crystal prisms + dynamic constellation web + sacred rings)
+  const craterPrismsGroup = new THREE.Group();
+  const prismGeo = new THREE.OctahedronGeometry(0.42, 0);
+  const prismEdges = new THREE.EdgesGeometry(prismGeo, 10);
+  const craterPrisms = [];
+  for (let i = 0; i < 24; i++) {
+    const isOuter = i < 16;
+    const localIdx = isOuter ? i : (i - 16);
+    const totalInRing = isOuter ? 16 : 8;
+    const a = (localIdx / totalInRing) * Math.PI * 2 + (isOuter ? 0 : Math.PI / 8);
+    const g = new THREE.Group();
+    const lineMat = new THREE.LineBasicMaterial({ color: isOuter ? 0x38bdf8 : 0xf43f5e, transparent: true, opacity: 0.94 });
+    g.add(new THREE.Mesh(prismGeo, craterCoreMat));
+    g.add(new THREE.LineSegments(prismEdges, lineMat));
+    craterPrismsGroup.add(g);
+    craterPrisms.push({ group: g, lineMat, isOuter, localIdx, baseA: a, idx: i, smoothE: 0.3 });
+  }
+  // Constellation web connecting 16 outer prisms in a loop + 8 inner prisms in a loop + 8 radial bridges = 32 segments
+  const prismWebGeo = new THREE.BufferGeometry();
+  const prismWebPos = new Float32Array(32 * 2 * 3);
+  prismWebGeo.setAttribute('position', new THREE.BufferAttribute(prismWebPos, 3));
+  const prismWebMat = new THREE.LineBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.52 });
+  craterPrismsGroup.add(new THREE.LineSegments(prismWebGeo, prismWebMat));
+
+  const prismHalo1Mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.36, side: THREE.DoubleSide });
+  const prismHalo1 = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.0, 12).rotateX(-Math.PI / 2), prismHalo1Mat);
+  prismHalo1.position.y = 0.28;
+  const prismHalo2Mat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.32, side: THREE.DoubleSide });
+  const prismHalo2 = new THREE.Mesh(new THREE.RingGeometry(0.94, 1.0, 6).rotateX(-Math.PI / 2), prismHalo2Mat);
+  prismHalo2.position.y = 2.6;
+  craterPrismsGroup.add(prismHalo1, prismHalo2);
+  craterPrismsGroup.visible = false;
+  craterVizGroup.add(craterPrismsGroup);
+
+  // Gentle expanding harmonic pulse ripples inside the crater well
+  const craterPulseRings = [];
+  for (let i = 0; i < 3; i++) {
+    const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(new THREE.RingGeometry(0.94, 1.0, 64).rotateX(-Math.PI / 2), mat);
+    mesh.position.y = 0.16;
+    mesh.visible = false;
+    craterVizGroup.add(mesh);
+    craterPulseRings.push({ mesh, mat, age: 99, maxAge: 1.75, startR: 3.4, endR: 13.2 });
+  }
+  let nextCraterPulseIdx = 0;
+  let craterPulseCooldown = 0;
+
+  scene.add(craterVizGroup);
+
+  // --- Universal 2: Optional Outer Ocean 3D Equalizer Ring (Toggleable in Crater Viz settings) ---
   const eqRingGroup = new THREE.Group();
   const EQ_RING_COUNT = 64;
   const eqRingBars = [];
@@ -3406,38 +3833,22 @@
     eqRingGroup.add(g);
     eqRingBars.push({ group: g, angle: a, idx: i, smoothH: 0.6 });
   }
-  let eqRingRadius = 13.8;
+  let eqRingRadius = 15.8;
+  eqRingGroup.visible = false;
   scene.add(eqRingGroup);
 
-  // --- Universal 2: Expanding Beat Shockwaves Across the Zamin Seas ---
-  const beatShockwaves = [];
-  for (let i = 0; i < 3; i++) {
-    const mat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(new THREE.RingGeometry(0.94, 1.0, 64).rotateX(-Math.PI / 2), mat);
-    mesh.position.y = 0.22;
-    mesh.visible = false;
-    scene.add(mesh);
-    beatShockwaves.push({ mesh, mat, age: 99, maxAge: 1.55, startR: 11, endR: 46 });
-  }
-  let nextShockwaveIdx = 0;
-  let prevBeatKickForWave = 0;
-
-  // --- Universal 3: Anti-Gravity Rune Halo Under Levitating Angel Island (Tiers 2 & 3) ---
+  // --- Universal 3: Crater-to-Island Harmonic Aura Halo & Tethers Beneath Levitating Angel Island ---
   const antiGravGroup = new THREE.Group();
-  const agRing1 = new THREE.Mesh(
-    new THREE.RingGeometry(5.6, 5.88, 6).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.52, side: THREE.DoubleSide })
-  );
-  const agRing2 = new THREE.Mesh(
-    new THREE.RingGeometry(7.9, 8.12, 8).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.36, side: THREE.DoubleSide })
-  );
+  const agRing1Mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, side: THREE.DoubleSide });
+  const agRing1 = new THREE.Mesh(new THREE.RingGeometry(5.6, 5.88, 6).rotateX(-Math.PI / 2), agRing1Mat);
+  const agRing2Mat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.34, side: THREE.DoubleSide });
+  const agRing2 = new THREE.Mesh(new THREE.RingGeometry(7.9, 8.12, 8).rotateX(-Math.PI / 2), agRing2Mat);
   agRing2.position.y = -1.2;
   antiGravGroup.add(agRing1, agRing2);
   const tetherPts = [];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    tetherPts.push(Math.cos(a) * 5.7, 2.5, Math.sin(a) * 5.7, Math.cos(a) * 8.0, -5.8, Math.sin(a) * 8.0);
+    tetherPts.push(Math.cos(a) * 5.7, 2.5, Math.sin(a) * 5.7, Math.cos(a) * 8.0, -4.4, Math.sin(a) * 8.0);
   }
   const tetherGeo = new THREE.BufferGeometry();
   tetherGeo.setAttribute('position', new THREE.Float32BufferAttribute(tetherPts, 3));
@@ -4274,6 +4685,206 @@
 
   const targetFogColor = new THREE.Color(PLAYLISTS[0].fogHex);
 
+  /* =========================================================
+     9B. CRATER HOLE VISUALIZER CONFIG & SONG-PROFILE ENGINE
+     ========================================================= */
+  const VIZ_STORE_KEY = 'mobion_crater_viz_v1';
+  const vizConfig = {
+    mode: 'crown',       // 'crown' | 'vortex' | 'rings' | 'prisms' | 'off'
+    palette: 'song',     // 'song' | 'realm' | 'lagoon' | 'prism'
+    intensity: 1.0,      // 0.30 .. 1.80
+    islandAura: true,
+    outerRing: false,
+    songOrbit: true
+  };
+  try {
+    const rawViz = localStorage.getItem(VIZ_STORE_KEY);
+    if (rawViz) {
+      const parsed = JSON.parse(rawViz);
+      if (parsed && typeof parsed === 'object') {
+        if (['crown', 'vortex', 'rings', 'prisms', 'off'].includes(parsed.mode)) vizConfig.mode = parsed.mode;
+        if (['song', 'realm', 'lagoon', 'prism'].includes(parsed.palette)) vizConfig.palette = parsed.palette;
+        if (typeof parsed.intensity === 'number' && isFinite(parsed.intensity)) vizConfig.intensity = Math.max(0.3, Math.min(1.8, parsed.intensity));
+        if (typeof parsed.islandAura === 'boolean') vizConfig.islandAura = parsed.islandAura;
+        if (typeof parsed.outerRing === 'boolean') vizConfig.outerRing = parsed.outerRing;
+        if (typeof parsed.songOrbit === 'boolean') vizConfig.songOrbit = parsed.songOrbit;
+      }
+    }
+  } catch (_) {}
+
+  function saveVizConfig() {
+    try { localStorage.setItem(VIZ_STORE_KEY, JSON.stringify(vizConfig)); } catch (_) {}
+  }
+
+  function hashStr(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  const songProfile = {
+    key: '',
+    title: 'Sounds of Xephestian Mobion',
+    mood: 'Abyssal Echo',
+    waveSpeed: 0.92,
+    harmonicDensity: 1.05,
+    bassWeight: 1.15,
+    orbitMult: 0.92,
+    energyBase: 0.62,
+    seed1: 1.1,
+    seed2: 2.3,
+    seed3: 3.7,
+    color1: new THREE.Color(0xf43f5e),
+    color2: new THREE.Color(0x38bdf8),
+    hex1: '#f43f5e',
+    hex2: '#38bdf8'
+  };
+  let songProgress01 = 0;
+  const activeVizCol1 = new THREE.Color(0xf43f5e);
+  const activeVizCol2 = new THREE.Color(0x38bdf8);
+  const tmpVizColor = new THREE.Color();
+  const spectrumBins = new Float32Array(64);
+  let smoothedSongEnergy = 0.12;
+  let prevSongEnergy = 0.12;
+
+  function computeSongProfile(trackKey, title, author, durationSec, plIdx) {
+    const pl = PLAYLISTS[plIdx !== undefined ? plIdx : currentPlaylistIdx] || PLAYLISTS[0];
+    const cleanTitle = (title || pl.name || 'Mobion Track').trim();
+    const combined = `${cleanTitle} ${author || ''}`.toLowerCase();
+    const fullKey = `${pl.id}|${trackKey || cleanTitle}`;
+    if (songProfile.key === fullKey && songProfile.title === cleanTitle) return;
+
+    const h1 = hashStr(fullKey);
+    const h2 = hashStr(fullKey + '#harmonic');
+    const h3 = hashStr(fullKey + '#color');
+    const r1 = (h1 % 1000) / 1000;
+    const r2 = (h2 % 1000) / 1000;
+    const r3 = (h3 % 1000) / 1000;
+
+    let mood = 'Harmonic Drift';
+    let waveSpeed = 1.0;
+    let harmonicDensity = 1.0;
+    let bassWeight = 1.0;
+    let orbitMult = 1.0;
+    let energyBase = 0.58;
+
+    if (/boss|battle|fight|war|metal|crisis|fortress|battery|egg|attack|chase|final|phase|xeno|clash|fury|storm|thunder|rush|speed|override|escape|verdict|judge|remix/.test(combined)) {
+      mood = 'Kinetic Surge'; waveSpeed = 1.34; harmonicDensity = 1.3; bassWeight = 1.24; orbitMult = 1.26; energyBase = 0.72;
+    } else if (/night|midnight|chill|lofi|ambient|rain|dream|moon|sunken|remedio|calm|piano|slow|ballad|sleep|ocean|sea|water|mist|pale|snow|ice|winter|lullaby|drift/.test(combined)) {
+      mood = 'Nocturne Flow'; waveSpeed = 0.78; harmonicDensity = 0.8; bassWeight = 0.86; orbitMult = 0.76; energyBase = 0.46;
+    } else if (/club|synth|cyber|funk|dance|city|electric|groove|beat|neon|disco|jazz|trichon|party|nightlife|retro|wave|pop|laser|arcade|starlight/.test(combined)) {
+      mood = 'Neon Pulse'; waveSpeed = 1.18; harmonicDensity = 1.22; bassWeight = 1.14; orbitMult = 1.12; energyBase = 0.66;
+    } else if (/sun|dawn|bloom|flower|light|sky|gold|angel|heaven|hope|aria|asmode|solar|morning|garden|blossom|rise|shine|radiant|emerald|horizon/.test(combined)) {
+      mood = 'Radiant Swell'; waveSpeed = 0.94; harmonicDensity = 0.96; bassWeight = 0.92; orbitMult = 0.96; energyBase = 0.58;
+    } else if (/blood|death|dark|shadow|void|crypt|doom|ruin|requiem|ghost|xephest|grave|crimson|curse|ash|flame|flamia|inferno|ember|volcan|hell|abyss/.test(combined)) {
+      mood = 'Abyssal Echo'; waveSpeed = 0.88; harmonicDensity = 1.12; bassWeight = 1.3; orbitMult = 0.86; energyBase = 0.64;
+    } else {
+      const realmDefaults = [
+        { mood: 'Abyssal Echo', waveSpeed: 0.92, harmonicDensity: 1.1, bassWeight: 1.24, orbitMult: 0.88, energyBase: 0.62 },
+        { mood: 'Neon Pulse', waveSpeed: 1.12, harmonicDensity: 1.16, bassWeight: 1.08, orbitMult: 1.08, energyBase: 0.62 },
+        { mood: 'Kinetic Surge', waveSpeed: 1.24, harmonicDensity: 1.22, bassWeight: 1.18, orbitMult: 1.18, energyBase: 0.68 },
+        { mood: 'Radiant Swell', waveSpeed: 0.96, harmonicDensity: 0.98, bassWeight: 0.94, orbitMult: 0.96, energyBase: 0.58 }
+      ];
+      const def = realmDefaults[plIdx !== undefined ? plIdx : currentPlaylistIdx] || realmDefaults[0];
+      mood = r1 > 0.65 ? 'Harmonic Drift' : def.mood;
+      waveSpeed = def.waveSpeed;
+      harmonicDensity = def.harmonicDensity;
+      bassWeight = def.bassWeight;
+      orbitMult = def.orbitMult;
+      energyBase = def.energyBase;
+    }
+
+    // Track-length nuance: shorter tracks lean punchier, longer epic tracks lean deeper
+    const durBoost = (durationSec && durationSec > 0) ? (durationSec < 150 ? 1.08 : (durationSec > 320 ? 0.92 : 1.0)) : 1.0;
+
+    songProfile.key = fullKey;
+    songProfile.title = cleanTitle;
+    songProfile.mood = mood;
+    songProfile.waveSpeed = waveSpeed * (0.88 + r1 * 0.24) * durBoost;
+    songProfile.harmonicDensity = harmonicDensity * (0.88 + r2 * 0.26);
+    songProfile.bassWeight = bassWeight * (0.9 + r3 * 0.22);
+    songProfile.orbitMult = orbitMult * (0.92 + r2 * 0.16);
+    songProfile.energyBase = energyBase;
+    songProfile.seed1 = 0.6 + r1 * 5.8;
+    songProfile.seed2 = 0.8 + r2 * 6.1;
+    songProfile.seed3 = 0.5 + r3 * 5.4;
+
+    // Derive deterministic harmonious per-song dual glow anchored to the active realm hue family
+    const baseCol = new THREE.Color(pl.eqHex || 0x38bdf8);
+    const hsl = { h: 0, s: 0, l: 0 };
+    baseCol.getHSL(hsl);
+    const hShift1 = (r3 - 0.5) * 0.22; // ±40 deg unique song signature
+    const hShift2 = (r1 > 0.5 ? 1 : -1) * (0.14 + r2 * 0.14);
+    songProfile.color1.setHSL((hsl.h + hShift1 + 1) % 1, Math.min(0.96, Math.max(0.74, hsl.s)), 0.60);
+    songProfile.color2.setHSL((hsl.h + hShift2 + 1) % 1, Math.min(0.96, Math.max(0.72, hsl.s)), 0.64);
+    songProfile.hex1 = '#' + songProfile.color1.getHexString();
+    songProfile.hex2 = '#' + songProfile.color2.getHexString();
+
+    refreshCraterVizUI();
+  }
+
+  function resolveCraterColors() {
+    const pl = PLAYLISTS[currentPlaylistIdx] || PLAYLISTS[0];
+    if (vizConfig.palette === 'realm') {
+      activeVizCol1.setHex(pl.eqHex || 0xf43f5e);
+      activeVizCol2.setHex(pl.eqHex2 || pl.eqHex || 0x38bdf8);
+    } else if (vizConfig.palette === 'lagoon') {
+      activeVizCol1.setHex(0x38bdf8);
+      activeVizCol2.setHex(0x2dd4bf);
+    } else if (vizConfig.palette === 'prism') {
+      activeVizCol1.setHex(0x38bdf8);
+      activeVizCol2.setHex(0xf472b6);
+    } else {
+      activeVizCol1.copy(songProfile.color1);
+      activeVizCol2.copy(songProfile.color2);
+    }
+    eqLineMat1.color.copy(activeVizCol1);
+    eqLineMat2.color.copy(activeVizCol2);
+    craterPulseRings.forEach((pr, idx) => pr.mat.color.copy(idx % 2 === 0 ? activeVizCol1 : activeVizCol2));
+  }
+
+  function refreshCraterVizUI() {
+    const songNameEl = document.getElementById('viz-song-name');
+    const sourcePillEl = document.getElementById('viz-source-pill');
+    const moodEl = document.getElementById('viz-song-mood');
+    const sw1 = document.getElementById('viz-swatch-1');
+    const sw2 = document.getElementById('viz-swatch-2');
+    resolveCraterColors();
+    if (songNameEl) songNameEl.textContent = songProfile.title;
+    if (sourcePillEl) sourcePillEl.textContent = usingLocalAudio ? 'Live 64-Bin FFT' : (ytPlayingState ? 'Song Arc Live' : 'Song Arc Ready');
+    if (moodEl) moodEl.textContent = `Resonance: ${songProfile.mood}`;
+    if (sw1) sw1.style.background = vizConfig.palette === 'prism' ? 'conic-gradient(#f43f5e,#f59e0b,#22c55e,#38bdf8,#a855f7,#f43f5e)' : ('#' + activeVizCol1.getHexString());
+    if (sw2) sw2.style.background = vizConfig.palette === 'prism' ? 'conic-gradient(#38bdf8,#a855f7,#f43f5e,#f59e0b,#22c55e,#38bdf8)' : ('#' + activeVizCol2.getHexString());
+
+    document.querySelectorAll('#viz-mode-grid [data-viz-mode]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.vizMode === vizConfig.mode);
+    });
+    document.querySelectorAll('#viz-palette-grid [data-viz-palette]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.vizPalette === vizConfig.palette);
+    });
+    const intSlider = document.getElementById('viz-intensity-slider');
+    const intVal = document.getElementById('viz-intensity-val');
+    if (intSlider) intSlider.value = String(Math.round(vizConfig.intensity * 100));
+    if (intVal) intVal.textContent = `${Math.round(vizConfig.intensity * 100)}%`;
+    const auraOpt = document.getElementById('viz-aura-opt');
+    const outerOpt = document.getElementById('viz-outer-ring-opt');
+    const orbitOpt = document.getElementById('viz-orbit-opt');
+    if (auraOpt) auraOpt.checked = vizConfig.islandAura;
+    if (outerOpt) outerOpt.checked = vizConfig.outerRing;
+    if (orbitOpt) orbitOpt.checked = vizConfig.songOrbit;
+
+    craterCrownGroup.visible = vizConfig.mode === 'crown';
+    craterVortexGroup.visible = vizConfig.mode === 'vortex';
+    craterRingsGroup.visible = vizConfig.mode === 'rings';
+    craterPrismsGroup.visible = vizConfig.mode === 'prisms';
+    craterVizGroup.visible = vizConfig.mode !== 'off';
+    eqRingGroup.visible = vizConfig.outerRing;
+  }
+
   function setUITheme(pl) {
     const r = document.documentElement.style;
     r.setProperty('--accent', pl.accent);
@@ -4283,11 +4894,7 @@
     r.setProperty('--accent-glow', pl.accentGlow);
     if (pl.skyGrad) r.setProperty('--sky-bg', pl.skyGrad);
     if (pl.fogHex !== undefined) targetFogColor.setHex(pl.fogHex);
-    if (pl.eqHex !== undefined) {
-      eqLineMat1.color.setHex(pl.eqHex);
-      eqLineMat2.color.setHex(pl.eqHex2 || pl.eqHex);
-      beatShockwaves.forEach(sw => sw.mat.color.setHex(pl.eqHex));
-    }
+    resolveCraterColors();
   }
 
   function applyWorldTier(tier) {
@@ -4429,13 +5036,6 @@
   let consecutiveErrorSkips = 0;
 
   audioEl.volume = ytVolume / 100;
-
-  // Beat-synced bounce state (BPM spring engine + Web Audio bass)
-  let beatBpm = 120;
-  let beatPhase = 0;
-  let beatImpulse = 0;
-  let beatImpulseDelay = 0;
-  let tapTimes = [];
 
   function getActivePlaylistId() {
     const key = PLAYLISTS[currentPlaylistIdx].id;
@@ -4618,6 +5218,7 @@
     if (!ytReady || !ytPlayer || usingLocalAudio) return;
     const pl = PLAYLISTS[currentPlaylistIdx];
     const data = (typeof ytPlayer.getVideoData === 'function') ? ytPlayer.getVideoData() : null;
+    const dur = (typeof ytPlayer.getDuration === 'function') ? (ytPlayer.getDuration() || 0) : 0;
     const artistEl = document.getElementById('track-artist');
     const tagEl = document.getElementById('source-tag');
     if (data && data.title) {
@@ -4625,11 +5226,14 @@
       artistEl.textContent = (data.author ? data.author + ' · ' : '') + pl.shortName;
       tagEl.textContent = 'YouTube Music';
       if (data.video_id) queueTitleCache[data.video_id] = data.title;
+      computeSongProfile(data.video_id || data.title, data.title, data.author || '', dur, currentPlaylistIdx);
     } else if (lastYtError === null) {
       setTrackTitleText(pl.name);
       artistEl.textContent = 'YouTube Music Playlist';
       tagEl.textContent = 'YouTube Music';
+      computeSongProfile(pl.id, pl.name, '', dur, currentPlaylistIdx);
     }
+    refreshCraterVizUI();
   }
 
   function fetchVideoTitle(videoId, cb) {
@@ -4728,8 +5332,13 @@
       const dur = ytPlayer.getDuration() || 0;
       document.getElementById('cur-time').textContent = formatTime(cur);
       if (dur > 0) {
+        songProgress01 = Math.max(0, Math.min(1, cur / dur));
         document.getElementById('dur-time').textContent = formatTime(dur);
-        setProgressPercent((cur / dur) * 100);
+        setProgressPercent(songProgress01 * 100);
+      }
+      if (typeof ytPlayer.getVideoData === 'function') {
+        const d = ytPlayer.getVideoData();
+        if (d && d.title && d.title !== songProfile.title) updateTrackLabelsFromYt();
       }
     }, 500);
   }
@@ -4976,43 +5585,14 @@
     loadYouTubeApiIfNeeded(pid);
   }
 
-  // BPM & Tap Tempo Controls
-  const bpmSlider = document.getElementById('bpm-slider');
-  const bpmVal = document.getElementById('bpm-val');
-  if (bpmSlider && bpmVal) {
-    bpmSlider.addEventListener('input', (e) => {
-      beatBpm = parseInt(e.target.value, 10) || 120;
-      bpmVal.textContent = `${beatBpm} BPM`;
-    });
-  }
-  const tapBtn = document.getElementById('tap-tempo-btn');
-  if (tapBtn) {
-    tapBtn.addEventListener('click', () => {
-      const nowMs = performance.now();
-      if (tapTimes.length > 0 && nowMs - tapTimes[tapTimes.length - 1] > 2200) tapTimes = [];
-      tapTimes.push(nowMs);
-      if (tapTimes.length > 6) tapTimes.shift();
-      if (tapTimes.length >= 2) {
-        let sum = 0;
-        for (let i = 1; i < tapTimes.length; i++) sum += (tapTimes[i] - tapTimes[i - 1]);
-        const avg = sum / (tapTimes.length - 1);
-        const est = Math.max(60, Math.min(180, Math.round(60000 / avg)));
-        beatBpm = est;
-        if (bpmSlider) bpmSlider.value = String(est);
-        if (bpmVal) bpmVal.textContent = `${est} BPM`;
-        beatImpulse = 1.0;
-      } else {
-        beatImpulse = 1.0;
-      }
-    });
-  }
-
   function ensureWebAudio() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       audioCtx = new AC();
-      analyser = audioCtx.createAnalyser(); analyser.fftSize = 64;
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.78;
       freqData = new Uint8Array(analyser.frequencyBinCount);
       audioSourceNode = audioCtx.createMediaElementSource(audioEl);
       audioSourceNode.connect(analyser); analyser.connect(audioCtx.destination);
@@ -5027,6 +5607,7 @@
     const tagEl = document.getElementById('source-tag');
     const durEl = document.getElementById('dur-time');
     updateYtmLinks();
+    songProgress01 = 0;
 
     if (locals.length > 0 && usingLocalAudio) {
       const t = locals[currentTrackIdx % locals.length];
@@ -5036,6 +5617,7 @@
       audioEl.src = t.url;
       durEl.textContent = formatTime(audioEl.duration || 0);
       ytPlayingState = false;
+      computeSongProfile(`local:${t.name}`, t.name, pl.shortName, audioEl.duration || 0, currentPlaylistIdx);
       if (isPlaying) {
         if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
         ensureWebAudio(); audioEl.play().catch(() => {});
@@ -5048,6 +5630,7 @@
       setTrackTitleText(pl.name);
       artistEl.textContent = 'Loading YouTube Music playlist…';
       tagEl.textContent = 'YouTube Music';
+      computeSongProfile(pl.id, pl.name, '', 0, currentPlaylistIdx);
       switchToYtPlaylist(pid);
     } else {
       pendingLoadPlaylistId = getActivePlaylistId();
@@ -5057,8 +5640,10 @@
       document.getElementById('cur-time').textContent = '0:00';
       durEl.textContent = '0:00';
       setProgressPercent(0);
+      computeSongProfile(pl.id, pl.name, '', 0, currentPlaylistIdx);
       setPlayButtonState(ytApiLoading ? 'loading' : (isPlaying ? 'playing' : 'paused'));
     }
+    refreshCraterVizUI();
     renderLocalTrackList();
     renderQueue();
   }
@@ -5218,7 +5803,10 @@
     queuePanel.classList.toggle('open', willOpen);
     queueBtn.classList.toggle('active-ctrl', willOpen);
     queueBtn.setAttribute('aria-expanded', String(willOpen));
-    if (willOpen) renderQueue();
+    if (willOpen) {
+      if (typeof setVizPanelOpen === 'function' && vizPanel && vizPanel.classList.contains('open')) setVizPanelOpen(false);
+      renderQueue();
+    }
   });
   document.getElementById('close-queue').addEventListener('click', () => {
     queuePanel.classList.remove('open');
@@ -5386,6 +5974,7 @@
     if (e.key === 'Escape') {
       if (drawer.classList.contains('open')) openDrawer(false);
       if (focusPanel.classList.contains('open')) setFocusOpen(false);
+      if (vizPanel && vizPanel.classList.contains('open')) setVizPanelOpen(false);
       if (queuePanel.classList.contains('open')) {
         queuePanel.classList.remove('open');
         queueBtn.classList.remove('active-ctrl');
@@ -5410,6 +5999,101 @@
     btn.addEventListener('click', () => selectPlaylist(parseInt(btn.dataset.miniPl, 10)));
   });
   bindSeekBar(document.getElementById('mini-progress-bar'));
+
+  // Crater Visualizer & Song Customization Popover Controls
+  const vizPanel = document.getElementById('island-viz-panel');
+  const vizCustomBtn = document.getElementById('viz-custom-btn');
+  const miniVizBtn = document.getElementById('mini-viz-btn');
+
+  function setVizPanelOpen(open) {
+    if (!vizPanel) return;
+    vizPanel.classList.toggle('open', open);
+    if (vizCustomBtn) {
+      vizCustomBtn.classList.toggle('active', open);
+      vizCustomBtn.setAttribute('aria-expanded', String(open));
+    }
+    if (miniVizBtn) {
+      miniVizBtn.classList.toggle('active', open);
+      miniVizBtn.setAttribute('aria-expanded', String(open));
+    }
+    if (open) {
+      if (focusPanel && focusPanel.classList.contains('open')) setFocusOpen(false);
+      if (queuePanel && queuePanel.classList.contains('open')) {
+        queuePanel.classList.remove('open');
+        queueBtn.classList.remove('active-ctrl');
+        queueBtn.setAttribute('aria-expanded', 'false');
+      }
+      refreshCraterVizUI();
+    }
+  }
+
+  if (vizCustomBtn) vizCustomBtn.addEventListener('click', () => setVizPanelOpen(!vizPanel.classList.contains('open')));
+  if (miniVizBtn) miniVizBtn.addEventListener('click', () => setVizPanelOpen(!vizPanel.classList.contains('open')));
+  const closeVizBtn = document.getElementById('close-viz-panel');
+  if (closeVizBtn) closeVizBtn.addEventListener('click', () => setVizPanelOpen(false));
+
+  document.querySelectorAll('#viz-mode-grid [data-viz-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.vizMode;
+      if (!m) return;
+      vizConfig.mode = m;
+      saveVizConfig();
+      refreshCraterVizUI();
+      const labels = { crown: 'Spectrum Crown', vortex: 'Abyssal Vortex', rings: 'Harmonic Rings', prisms: 'Prism Core', off: 'Off' };
+      showToast(`Crater Visualizer · ${labels[m] || m}`);
+    });
+  });
+
+  document.querySelectorAll('#viz-palette-grid [data-viz-palette]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.vizPalette;
+      if (!p) return;
+      vizConfig.palette = p;
+      saveVizConfig();
+      refreshCraterVizUI();
+      const labels = { song: 'Song Match', realm: 'Realm Theme', lagoon: 'Lagoon Glow', prism: 'Prismatic' };
+      showToast(`Color Sync · ${labels[p] || p}`);
+    });
+  });
+
+  const vizIntensitySlider = document.getElementById('viz-intensity-slider');
+  if (vizIntensitySlider) {
+    vizIntensitySlider.addEventListener('input', (e) => {
+      const pct = Math.max(30, Math.min(180, parseInt(e.target.value, 10) || 100));
+      vizConfig.intensity = pct / 100;
+      const valEl = document.getElementById('viz-intensity-val');
+      if (valEl) valEl.textContent = `${pct}%`;
+      saveVizConfig();
+    });
+  }
+
+  const vizAuraOpt = document.getElementById('viz-aura-opt');
+  if (vizAuraOpt) {
+    vizAuraOpt.addEventListener('change', (e) => {
+      vizConfig.islandAura = !!e.target.checked;
+      saveVizConfig();
+      showToast(vizConfig.islandAura ? 'Island Song Aura enabled' : 'Island Song Aura off');
+    });
+  }
+
+  const vizOuterRingOpt = document.getElementById('viz-outer-ring-opt');
+  if (vizOuterRingOpt) {
+    vizOuterRingOpt.addEventListener('change', (e) => {
+      vizConfig.outerRing = !!e.target.checked;
+      saveVizConfig();
+      refreshCraterVizUI();
+      showToast(vizConfig.outerRing ? 'Outer Sea Equalizer enabled' : 'Outer Sea Equalizer hidden');
+    });
+  }
+
+  const vizOrbitOpt = document.getElementById('viz-orbit-opt');
+  if (vizOrbitOpt) {
+    vizOrbitOpt.addEventListener('change', (e) => {
+      vizConfig.songOrbit = !!e.target.checked;
+      saveVizConfig();
+      showToast(vizConfig.songOrbit ? 'Song-Paced Orbit enabled' : 'Constant orbit speed');
+    });
+  }
 
   // Focus Timer engine (accessible in both Full UI and Minimal UI modes)
   const FOCUS_RING_CIRC = 2 * Math.PI * 54;
@@ -5512,6 +6196,7 @@
 
   function setFocusOpen(open) {
     focusPanel.classList.toggle('open', open);
+    if (open && vizPanel && vizPanel.classList.contains('open')) setVizPanelOpen(false);
     renderFocusUI();
   }
 
@@ -5630,6 +6315,7 @@
   focusResetBtn.addEventListener('click', resetFocusTimer);
 
   renderFocusUI();
+  refreshCraterVizUI();
 
   /* =========================================================
      11. ANIMATION LOOP
@@ -5637,31 +6323,96 @@
   const clock = new THREE.Clock();
   let lastTime = performance.now();
 
+  function sampleSongArc(progress01, prof) {
+    // Realistic musical structure envelope driven by real track progress (0..1)
+    const p = Math.max(0, Math.min(1, progress01 || 0));
+    const intro = p < 0.12 ? (0.56 + (p / 0.12) * 0.34) : 1.0;
+    const outro = p > 0.88 ? (0.58 + ((1 - p) / 0.12) * 0.42) : 1.0;
+    const chorus1 = Math.exp(-Math.pow((p - 0.36) / 0.13, 2)) * 0.28;
+    const bridgeDip = -Math.exp(-Math.pow((p - 0.58) / 0.08, 2)) * 0.16;
+    const climax = Math.exp(-Math.pow((p - 0.78) / 0.14, 2)) * 0.36;
+    const phraseWave = Math.sin(p * Math.PI * (6 + (prof.seed1 % 4)) + prof.seed2) * 0.08;
+    return Math.max(0.45, Math.min(1.32, (0.86 + chorus1 + bridgeDip + climax + phraseWave) * intro * outro));
+  }
+
+  const WHITE_COLOR = new THREE.Color(0xffffff);
+
+  function pickVizColor(outCol, norm, tVal) {
+    if (vizConfig.palette === 'prism') {
+      outCol.setHSL((norm + tVal * 0.05) % 1, 0.92, 0.62);
+    } else {
+      const blend = 0.5 + 0.5 * Math.sin(norm * Math.PI * 2 + tVal * 0.45);
+      outCol.copy(activeVizCol1).lerp(activeVizCol2, blend);
+    }
+    return outCol;
+  }
+
   function animate(now) {
     requestAnimationFrame(animate);
     const dt = Math.min(0.05, (now - lastTime) * 0.001);
     lastTime = now;
     const t = clock.getElapsedTime();
 
-    let bassEnergy = 0, midEnergy = 0;
+    // 1. Unified 64-bin Spectrum Source (Real Web Audio FFT for local audio, Song-Arc harmonic waves for YouTube, calm idle when paused)
+    const activePlayback = (usingLocalAudio && isPlaying) || ytPlayingState || isPlaying;
+    let bassEnergy = 0, midEnergy = 0, highEnergy = 0;
+
     if (usingLocalAudio && isPlaying && analyser && freqData) {
       analyser.getByteFrequencyData(freqData);
-      for (let i = 0; i < 6; i++) bassEnergy += freqData[i]; bassEnergy /= (6 * 255);
-      for (let i = 6; i < 16; i++) midEnergy += freqData[i]; midEnergy /= (10 * 255);
-      for (let i = 0; i < BAR_COUNT; i++) barEls[i].style.height = `${Math.max(10, Math.round((freqData[Math.min(i, freqData.length - 1)] / 255) * 100))}%`;
+      const binCount = freqData.length;
+      for (let i = 0; i < 64; i++) {
+        const raw = freqData[Math.min(binCount - 1, Math.floor((i / 64) * binCount))] / 255;
+        spectrumBins[i] += (raw - spectrumBins[i]) * Math.min(1, dt * 18);
+      }
       if (audioEl.duration) {
+        songProgress01 = Math.max(0, Math.min(1, audioEl.currentTime / audioEl.duration));
         document.getElementById('cur-time').textContent = formatTime(audioEl.currentTime);
         document.getElementById('dur-time').textContent = formatTime(audioEl.duration);
-        setProgressPercent((audioEl.currentTime / audioEl.duration) * 100);
+        setProgressPercent(songProgress01 * 100);
       }
-    } else if (isPlaying) {
-      bassEnergy = 0.22 + 0.16 * Math.abs(Math.sin(t * 2.2));
-      midEnergy = 0.18 + 0.14 * Math.abs(Math.sin(t * 3.1 + 0.8));
-      for (let i = 0; i < BAR_COUNT; i++) barEls[i].style.height = `${18 + Math.round(Math.abs(Math.sin(t * (2.6 + i * 0.28) + i * 0.55)) * 72)}%`;
+    } else if (activePlayback) {
+      const arc = sampleSongArc(songProgress01, songProfile);
+      const ws = songProfile.waveSpeed;
+      const hd = songProfile.harmonicDensity;
+      const s1 = songProfile.seed1, s2 = songProfile.seed2, s3 = songProfile.seed3;
+      const swell = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(t * 1.15 * ws + s1));
+      for (let i = 0; i < 64; i++) {
+        const f = i / 63;
+        const bassCurve = Math.pow(1 - f, 1.35) * songProfile.bassWeight;
+        const w1 = Math.sin(t * 2.4 * ws + i * 0.26 * hd + s1) * 0.5 + 0.5;
+        const w2 = Math.cos(t * 3.8 * ws - i * 0.41 * hd + s2) * 0.5 + 0.5;
+        const w3 = Math.sin(t * 1.65 * ws + i * 0.14 + s3) * 0.5 + 0.5;
+        const crest = Math.pow(w1 * 0.48 + w2 * 0.34 + w3 * 0.18, 1.25);
+        const val = Math.min(1, (0.16 + crest * (0.52 + bassCurve * 0.34)) * arc * swell * songProfile.energyBase * 1.48);
+        spectrumBins[i] += (val - spectrumBins[i]) * Math.min(1, dt * 11);
+      }
     } else {
-      for (let i = 0; i < BAR_COUNT; i++) barEls[i].style.height = `${12 + Math.round((Math.sin(t * 1.4 + i * 0.5) * 0.5 + 0.5) * 18)}%`;
+      for (let i = 0; i < 64; i++) {
+        const idle = 0.08 + 0.11 * (0.5 + 0.5 * Math.sin(t * 1.25 + i * 0.28 + songProfile.seed1));
+        spectrumBins[i] += (idle - spectrumBins[i]) * Math.min(1, dt * 6);
+      }
     }
 
+    for (let i = 0; i < 12; i++) bassEnergy += spectrumBins[i];
+    bassEnergy /= 12;
+    for (let i = 12; i < 36; i++) midEnergy += spectrumBins[i];
+    midEnergy /= 24;
+    for (let i = 36; i < 64; i++) highEnergy += spectrumBins[i];
+    highEnergy /= 28;
+
+    const rawSongEnergy = activePlayback ? Math.min(1, bassEnergy * 0.52 + midEnergy * 0.34 + highEnergy * 0.14) : 0.1;
+    prevSongEnergy = smoothedSongEnergy;
+    smoothedSongEnergy += (rawSongEnergy - smoothedSongEnergy) * Math.min(1, dt * 8.5);
+
+    for (let i = 0; i < BAR_COUNT; i++) {
+      const binIdx = Math.min(63, Math.floor((i / BAR_COUNT) * 52));
+      const pct = activePlayback
+        ? Math.max(12, Math.min(100, Math.round(spectrumBins[binIdx] * 100)))
+        : Math.max(10, Math.round(10 + spectrumBins[binIdx] * 95));
+      barEls[i].style.height = `${pct}%`;
+    }
+
+    // 2. Smooth World Tier Transitions & Serene Floating Islands (No BPM Bouncing)
     const lerpSpeed = Math.min(1, dt * 2.6);
     worldState.angelY += (worldState.angelTargetY - worldState.angelY) * lerpSpeed;
     worldState.mainlandY += (worldState.mainlandTargetY - worldState.mainlandY) * lerpSpeed;
@@ -5670,35 +6421,26 @@
     worldState.canopyScale += (worldState.canopyTargetScale - worldState.canopyScale) * lerpSpeed;
     worldState.undersideVis += (worldState.undersideTargetVis - worldState.undersideVis) * lerpSpeed;
 
-    // Punchy Beat-Synced Spring Engine (fires strictly while local audio or YT is PLAYING)
-    let beatKick = 0;
-    let beatKickDelayed = 0;
-    if (usingLocalAudio && isPlaying) {
-      beatImpulse = Math.max(beatImpulse * Math.exp(-dt * 7.5), bassEnergy * 1.35);
-      beatImpulseDelay = beatImpulseDelay + (beatImpulse - beatImpulseDelay) * Math.min(1, dt * 8.0);
-      beatKick = beatImpulse;
-      beatKickDelayed = beatImpulseDelay;
-    } else if (ytPlayingState) {
-      const prevPhase = beatPhase;
-      beatPhase = (beatPhase + dt * (beatBpm / 60)) % 1;
-      if (beatPhase < prevPhase) beatImpulse = 1.0;
-      beatImpulse *= Math.exp(-dt * 5.8);
-      beatImpulseDelay = Math.abs(Math.sin((beatPhase + 0.5) * Math.PI)) * 0.55;
-      beatKick = beatImpulse * 0.92;
-      beatKickDelayed = beatImpulseDelay * 0.72;
-      bassEnergy = Math.max(bassEnergy, beatKick * 0.65);
-      midEnergy = Math.max(midEnergy, beatKickDelayed * 0.45);
-    } else {
-      beatImpulse *= Math.exp(-dt * 6.0);
-      beatImpulseDelay *= Math.exp(-dt * 5.0);
-      beatKick = beatImpulse;
-      beatKickDelayed = beatImpulseDelay;
-    }
-
-    const angelBob = currentTier > 1 ? Math.sin(t * 1.05) * 0.42 : Math.sin(t * 0.8) * 0.06;
-    angelGroup.position.y = worldState.angelY + angelBob + beatKick * 1.15;
-    angelGroup.scale.setScalar(1 + beatKick * 0.042);
+    const angelBob = currentTier > 1 ? Math.sin(t * 0.92) * 0.34 : Math.sin(t * 0.72) * 0.05;
+    angelGroup.position.y = worldState.angelY + angelBob;
+    angelGroup.scale.setScalar(1);
     undersideGroup.visible = worldState.undersideVis > 0.04 || worldState.angelY > 1.8;
+
+    // Island Song Aura on Angel Island's Emerald Sanctuary crystal & halo
+    if (vizConfig.islandAura) {
+      altar.rotation.y = t * (0.9 + smoothedSongEnergy * 1.4);
+      altar.position.y = 1.88 + Math.sin(t * 2.2) * 0.07 + smoothedSongEnergy * 0.16;
+      altarHalo.rotation.z = -t * 0.8;
+      altarHalo.scale.setScalar(0.95 + smoothedSongEnergy * 0.42);
+      altarHaloMat.color.copy(activeVizCol1);
+      altarHaloMat.opacity = 0.28 + smoothedSongEnergy * 0.56;
+    } else {
+      altar.rotation.y = t * 0.55;
+      altar.position.y = 1.88 + Math.sin(t * 1.8) * 0.05;
+      altarHalo.scale.setScalar(1);
+      altarHaloMat.color.setHex(GEO.grassBright);
+      altarHaloMat.opacity = 0.34;
+    }
 
     const wfScaleY = currentTier === 1 ? 0.34 : Math.max(0.45, Math.min(1.28, (angelGroup.position.y + 1.2) / 11.9));
     angelWaterfalls.forEach(w => { w.group.scale.y = wfScaleY; });
@@ -5715,13 +6457,12 @@
     } else {
       canopyGroup.position.y = worldState.canopyY;
       canopyGroup.scale.setScalar(worldState.canopyScale);
-      miniIslands.forEach((isle, idx) => {
-        const ripple = Math.sin(beatPhase * Math.PI * 2 + idx * 0.75) * 0.5 + 0.5;
-        const bounceAdd = usingLocalAudio ? beatKickDelayed * 0.75 : (ytPlayingState ? (beatKickDelayed * 0.85 * (0.65 + ripple * 0.35)) : beatKickDelayed * 0.4);
-        isle.position.y = isle.userData.baseY + Math.sin(t * isle.userData.speed + isle.userData.phase) * 0.58 + bounceAdd;
+      miniIslands.forEach(isle => {
+        isle.position.y = isle.userData.baseY + Math.sin(t * isle.userData.speed + isle.userData.phase) * 0.52;
       });
     }
 
+    // 3. Live Ocean, Crater Lagoon & Geographic Landmarks
     const oPos = oceanGeo.attributes.position;
     for (let i = 0; i < oPos.count; i++) {
       const ox = oPos.getX(i), oz = oPos.getZ(i);
@@ -5730,16 +6471,21 @@
     oPos.needsUpdate = true;
 
     if (lagoonGroup.visible) {
-      craterRipples.forEach(r => {
-        const s = 0.85 + ((t * 0.26 + r.userData.phase) % 1) * 0.48;
-        r.scale.setScalar(s); r.material.opacity = (1 - (s - 0.85) / 0.48) * 0.44;
+      craterRipples.forEach((r, idx) => {
+        const s = 0.85 + ((t * (0.24 + smoothedSongEnergy * 0.14) + r.userData.phase) % 1) * 0.48;
+        r.scale.setScalar(s);
+        r.material.opacity = (1 - (s - 0.85) / 0.48) * (0.36 + smoothedSongEnergy * 0.24);
+        if (vizConfig.islandAura) {
+          r.material.color.copy(idx % 2 === 0 ? activeVizCol1 : activeVizCol2);
+        } else {
+          r.material.color.setHex(idx % 2 === 0 ? GEO.waterfallBright : GEO.foam);
+        }
       });
       animatedLava.forEach(m => { m.opacity = 0.62 + Math.sin(t * 2.4) * 0.18 + bassEnergy * 0.2; });
-      animatedCrystals.forEach(c => { c.mesh.position.y = c.baseY + Math.sin(t * 1.6 + c.phase) * 0.14 + bassEnergy * 0.16; });
+      animatedCrystals.forEach(c => { c.mesh.position.y = c.baseY + Math.sin(t * 1.6 + c.phase) * 0.14 + bassEnergy * 0.14; });
       animatedLandmarks.forEach(lm => {
         if (lm.kind === 'spin') lm.mesh.rotation.y = t * lm.speed;
       });
-      // Geographic Zamin Seas tall sailing ships riding cleanly atop the live wave surface
       zaminShips.forEach(s => {
         s.a += s.speed * s.dir * dt;
         const nx = Math.cos(s.a) * s.r;
@@ -5757,12 +6503,12 @@
     animatedWaterfalls.forEach(wf => {
       const bp = wf.beads.geometry.attributes.position;
       for (let i = 0; i < bp.count; i++) {
-        let by = bp.getY(i) - wf.beadSpeed[i] * dt * (1 + midEnergy * 1.4);
+        let by = bp.getY(i) - wf.beadSpeed[i] * dt * (1 + midEnergy * 1.3);
         if (by < -wf.height) by = 0; bp.setY(i, by);
       }
       bp.needsUpdate = true;
-      wf.splashInner.scale.setScalar(0.88 + Math.sin(t * 5.2) * 0.16 + bassEnergy * 0.35);
-      wf.splashOuter.scale.setScalar(0.92 + Math.cos(t * 3.8) * 0.22 + bassEnergy * 0.42);
+      wf.splashInner.scale.setScalar(0.88 + Math.sin(t * 5.2) * 0.16 + bassEnergy * 0.32);
+      wf.splashOuter.scale.setScalar(0.92 + Math.cos(t * 3.8) * 0.22 + bassEnergy * 0.38);
       wf.lineMat.opacity = 0.74 + midEnergy * 0.26;
     });
 
@@ -5807,60 +6553,256 @@
       }
     });
 
-    // Universal 3D Circular Frequency Equalizer Ring (sits cleanly outside the irregular coastal peninsulas)
-    const targetEqR = currentTier === 1 ? 14.0 : 43.2;
-    eqRingRadius += (targetEqR - eqRingRadius) * Math.min(1, dt * 3.0);
-    const barBaseScale = currentTier === 1 ? 0.65 : 1.05;
-    eqRingBars.forEach(bar => {
-      let targetH = 0.5 + (Math.sin(t * 1.9 + bar.idx * 0.38) * 0.5 + 0.5) * 0.85;
-      if (usingLocalAudio && isPlaying && freqData) {
-        const bin = freqData[bar.idx % freqData.length] / 255;
-        targetH = 0.45 + bin * 6.8;
-      } else if (isPlaying) {
-        const wave = Math.abs(Math.sin(t * 3.6 + bar.idx * 0.42)) * 0.65 + Math.abs(Math.cos(t * 2.1 - bar.idx * 0.25)) * 0.35;
-        targetH = 0.6 + wave * (2.6 + beatKick * 4.4);
-      }
-      targetH *= barBaseScale;
-      bar.smoothH += (targetH - bar.smoothH) * Math.min(1, dt * 14);
-      bar.group.scale.set(barBaseScale, bar.smoothH, barBaseScale);
-      bar.group.position.set(Math.cos(bar.angle) * eqRingRadius, bar.smoothH * 0.5 + 0.1, Math.sin(bar.angle) * eqRingRadius);
-    });
+    // 4. CRATER HOLE AUDIO VISUALIZER DIRECTLY UNDERNEATH ANGEL ISLAND
+    const targetInnerR = currentTier === 1 ? 11.15 : 4.85;
+    const targetOuterR = currentTier === 1 ? 13.75 : 8.45;
+    craterInnerR += (targetInnerR - craterInnerR) * Math.min(1, dt * 3.4);
+    craterOuterR += (targetOuterR - craterOuterR) * Math.min(1, dt * 3.4);
+    const inten = vizConfig.intensity;
+    const maxOuterH = currentTier === 1 ? 7.6 : 5.7;
+    const maxInnerH = currentTier === 1 ? 5.6 : 4.1;
 
-    // Expanding Beat Shockwave Rings on strong beat peaks
-    if (beatKick > 0.68 && prevBeatKickForWave <= 0.68) {
-      const sw = beatShockwaves[nextShockwaveIdx % beatShockwaves.length];
-      nextShockwaveIdx++;
-      sw.age = 0;
-      sw.startR = currentTier === 1 ? 9.5 : 13.5;
-      sw.endR = currentTier === 1 ? 30.0 : 56.0;
-      sw.mesh.visible = true;
+    if (craterVizGroup.visible) {
+      if (vizConfig.mode === 'crown') {
+        craterCrownOuter.forEach(bar => {
+          const binIdx = Math.floor((bar.idx / CRATER_OUTER_N) * 56);
+          const mirrorBin = bar.idx < CRATER_OUTER_N / 2 ? binIdx : Math.floor(((CRATER_OUTER_N - 1 - bar.idx) / (CRATER_OUTER_N / 2)) * 28);
+          const v = spectrumBins[Math.min(63, mirrorBin)];
+          const targetH = Math.min(maxOuterH, (0.34 + v * 4.45 * inten) * (currentTier === 1 ? 0.92 : 1.0));
+          bar.smoothH += (targetH - bar.smoothH) * Math.min(1, dt * 15);
+          bar.group.scale.set(1, bar.smoothH, 1);
+          const rx = Math.cos(bar.angle) * craterOuterR;
+          const rz = Math.sin(bar.angle) * craterOuterR;
+          bar.group.position.set(rx, 0.14 + bar.smoothH * 0.5, rz);
+
+          const topY = 0.14 + bar.smoothH + 0.14;
+          bar.peakY = Math.max(topY, bar.peakY - dt * 2.5);
+          bar.cap.position.set(rx, bar.peakY, rz);
+
+          pickVizColor(bar.lineMat.color, bar.idx / CRATER_OUTER_N, t);
+          bar.capMat.color.copy(bar.lineMat.color).lerp(WHITE_COLOR, 0.35);
+        });
+
+        craterCrownInner.forEach(bar => {
+          const binIdx = (bar.idx * 2) % 24;
+          const v = spectrumBins[binIdx];
+          const targetH = Math.min(maxInnerH, 0.28 + v * 3.1 * inten);
+          bar.smoothH += (targetH - bar.smoothH) * Math.min(1, dt * 13);
+          bar.group.scale.set(1, bar.smoothH, 1);
+          bar.group.position.set(Math.cos(bar.angle) * craterInnerR, 0.14 + bar.smoothH * 0.5, Math.sin(bar.angle) * craterInnerR);
+          pickVizColor(bar.lineMat.color, (bar.idx / CRATER_INNER_N + 0.5) % 1, -t * 0.8);
+        });
+
+        crownFloorRing1.scale.setScalar(craterOuterR + 0.42);
+        crownFloorRing1.rotation.z = t * 0.22;
+        crownFloorRing1Mat.color.copy(activeVizCol1);
+        crownFloorRing1Mat.opacity = 0.3 + smoothedSongEnergy * 0.36;
+        crownFloorRing2.scale.setScalar(Math.max(2.6, craterInnerR - 0.55));
+        crownFloorRing2.rotation.z = -t * 0.32;
+        crownFloorRing2Mat.color.copy(activeVizCol2);
+        crownFloorRing2Mat.opacity = 0.26 + smoothedSongEnergy * 0.34;
+      } else if (vizConfig.mode === 'vortex') {
+        const tierRadii = [craterInnerR - 0.55, (craterInnerR + craterOuterR) * 0.5, craterOuterR + 0.25];
+        const tierBaseY = [0.55, 1.85, 3.2];
+        const tierSpins = [0.65, -0.48, 0.36];
+        craterVortexRibbons.forEach((rb, ri) => {
+          const posArr = rb.pos;
+          const baseR = tierRadii[ri];
+          const baseY = tierBaseY[ri];
+          const spin = t * tierSpins[ri] * songProfile.waveSpeed;
+          for (let s = 0; s < CRATER_VORTEX_SEGS; s++) {
+            const a = (s / CRATER_VORTEX_SEGS) * Math.PI * 2 + spin;
+            const bin = spectrumBins[(s + ri * 14) % 64];
+            const radFlare = baseR + Math.sin(a * 4 - t * 2.1 + ri) * (0.28 + bin * 0.72 * inten);
+            const yVal = Math.max(0.22, Math.min(maxOuterH, baseY + (bin * 1.85 * inten) * (0.45 + 0.55 * Math.sin(a * 3 + t * 2.4 + ri * 1.4))));
+            posArr[s * 3] = Math.cos(a) * radFlare;
+            posArr[s * 3 + 1] = yVal;
+            posArr[s * 3 + 2] = Math.sin(a) * radFlare;
+          }
+          rb.geo.attributes.position.needsUpdate = true;
+          pickVizColor(rb.mat.color, ri / 3, t);
+        });
+
+        const fArr = vortexFunnelPos;
+        const botPos = craterVortexRibbons[0].pos;
+        const topPos = craterVortexRibbons[2].pos;
+        for (let k = 0; k < 16; k++) {
+          const bIdx = (k * 4) % CRATER_VORTEX_SEGS;
+          const tIdx = (k * 4 + 3) % CRATER_VORTEX_SEGS;
+          fArr[k * 6] = botPos[bIdx * 3];
+          fArr[k * 6 + 1] = botPos[bIdx * 3 + 1];
+          fArr[k * 6 + 2] = botPos[bIdx * 3 + 2];
+          fArr[k * 6 + 3] = topPos[tIdx * 3];
+          fArr[k * 6 + 4] = topPos[tIdx * 3 + 1];
+          fArr[k * 6 + 5] = topPos[tIdx * 3 + 2];
+        }
+        vortexFunnelGeo.attributes.position.needsUpdate = true;
+        vortexFunnelMat.color.copy(activeVizCol2);
+        vortexFunnelMat.opacity = 0.24 + smoothedSongEnergy * 0.42;
+
+        const vaneR = (craterInnerR + craterOuterR) * 0.5;
+        craterVortexVanes.forEach(vn => {
+          const a = vn.baseA + t * 0.34 * songProfile.waveSpeed;
+          const v = spectrumBins[(vn.idx * 3) % 60];
+          const targetH = Math.min(maxInnerH + 0.8, 0.55 + v * 3.4 * inten);
+          vn.smoothH += (targetH - vn.smoothH) * Math.min(1, dt * 12);
+          vn.group.position.set(Math.cos(a) * vaneR, 0.25 + vn.smoothH * 0.5, Math.sin(a) * vaneR);
+          vn.group.rotation.set(0.18, -a + 0.42, 0.22);
+          vn.group.scale.set(1, vn.smoothH, 1);
+          pickVizColor(vn.lineMat.color, vn.idx / 16, t);
+        });
+      } else if (vizConfig.mode === 'rings') {
+        craterOscRings.forEach((rg, ri) => {
+          const frac = ri / (CRATER_RING_COUNT - 1);
+          const baseR = (craterInnerR - 0.85) + frac * ((craterOuterR + 0.45) - (craterInnerR - 0.85));
+          const baseY = 0.28 + frac * 3.65;
+          const bandBin = spectrumBins[Math.min(63, Math.floor(frac * 54))];
+          rg.smoothAmp += (bandBin - rg.smoothAmp) * Math.min(1, dt * 13);
+          const pArr = rg.pos;
+          const harmonics = 3 + (ri % 4) * 2;
+          const dir = ri % 2 === 0 ? 1 : -1;
+          for (let s = 0; s < CRATER_RING_SEGS; s++) {
+            const a = (s / CRATER_RING_SEGS) * Math.PI * 2;
+            const localBin = spectrumBins[(s + ri * 7) % 64];
+            const wave = Math.sin(a * harmonics + t * 2.2 * dir * songProfile.waveSpeed + ri);
+            const rMod = baseR + wave * (0.14 + rg.smoothAmp * 0.62 * inten);
+            const yMod = Math.max(0.18, Math.min(maxOuterH, baseY + (localBin * 1.15 + wave * rg.smoothAmp * 0.58) * inten));
+            pArr[s * 3] = Math.cos(a) * rMod;
+            pArr[s * 3 + 1] = yMod;
+            pArr[s * 3 + 2] = Math.sin(a) * rMod;
+          }
+          rg.geo.attributes.position.needsUpdate = true;
+          pickVizColor(rg.mat.color, frac, t);
+        });
+
+        let ribPtr = 0;
+        for (let sp = 0; sp < 8; sp++) {
+          const sIdx = Math.floor((sp / 8) * CRATER_RING_SEGS);
+          for (let ri = 0; ri < CRATER_RING_COUNT - 1; ri++) {
+            const p0 = craterOscRings[ri].pos;
+            const p1 = craterOscRings[ri + 1].pos;
+            ringRibsPos[ribPtr++] = p0[sIdx * 3];
+            ringRibsPos[ribPtr++] = p0[sIdx * 3 + 1];
+            ringRibsPos[ribPtr++] = p0[sIdx * 3 + 2];
+            ringRibsPos[ribPtr++] = p1[sIdx * 3];
+            ringRibsPos[ribPtr++] = p1[sIdx * 3 + 1];
+            ringRibsPos[ribPtr++] = p1[sIdx * 3 + 2];
+          }
+        }
+        ringRibsGeo.attributes.position.needsUpdate = true;
+        ringRibsMat.color.copy(activeVizCol2);
+        ringRibsMat.opacity = 0.2 + smoothedSongEnergy * 0.34;
+      } else if (vizConfig.mode === 'prisms') {
+        craterPrisms.forEach(pr => {
+          const bin = spectrumBins[(pr.idx * 2 + (pr.isOuter ? 6 : 0)) % 64];
+          pr.smoothE += (bin - pr.smoothE) * Math.min(1, dt * 13);
+          const orbR = pr.isOuter ? craterOuterR : craterInnerR;
+          const a = pr.baseA + t * (pr.isOuter ? 0.16 : -0.24) * songProfile.waveSpeed;
+          const yVal = Math.min(maxOuterH - 0.5, (pr.isOuter ? 1.15 : 0.95) + pr.smoothE * 3.1 * inten + Math.sin(t * 2.1 + pr.idx) * 0.24);
+          pr.group.position.set(Math.cos(a) * orbR, yVal, Math.sin(a) * orbR);
+          pr.group.rotation.y = t * (0.9 + pr.smoothE * 2.4) + pr.idx;
+          const sy = 0.9 + pr.smoothE * 2.4 * inten;
+          const sxz = 0.82 + pr.smoothE * 0.55;
+          pr.group.scale.set(sxz, sy, sxz);
+          pickVizColor(pr.lineMat.color, pr.idx / 24, t);
+        });
+
+        let wp = 0;
+        // 16 outer ring links
+        for (let i = 0; i < 16; i++) {
+          const a = craterPrisms[i].group.position;
+          const b = craterPrisms[(i + 1) % 16].group.position;
+          prismWebPos[wp++] = a.x; prismWebPos[wp++] = a.y; prismWebPos[wp++] = a.z;
+          prismWebPos[wp++] = b.x; prismWebPos[wp++] = b.y; prismWebPos[wp++] = b.z;
+        }
+        // 8 inner ring links
+        for (let i = 0; i < 8; i++) {
+          const a = craterPrisms[16 + i].group.position;
+          const b = craterPrisms[16 + ((i + 1) % 8)].group.position;
+          prismWebPos[wp++] = a.x; prismWebPos[wp++] = a.y; prismWebPos[wp++] = a.z;
+          prismWebPos[wp++] = b.x; prismWebPos[wp++] = b.y; prismWebPos[wp++] = b.z;
+        }
+        // 8 harmonic radial bridges
+        for (let i = 0; i < 8; i++) {
+          const a = craterPrisms[16 + i].group.position;
+          const b = craterPrisms[(i * 2) % 16].group.position;
+          prismWebPos[wp++] = a.x; prismWebPos[wp++] = a.y; prismWebPos[wp++] = a.z;
+          prismWebPos[wp++] = b.x; prismWebPos[wp++] = b.y; prismWebPos[wp++] = b.z;
+        }
+        prismWebGeo.attributes.position.needsUpdate = true;
+        prismWebMat.color.copy(activeVizCol1);
+        prismWebMat.opacity = 0.34 + smoothedSongEnergy * 0.44;
+
+        prismHalo1.scale.setScalar(craterOuterR + 0.45 + bassEnergy * 0.5);
+        prismHalo1.rotation.z = t * 0.25;
+        prismHalo1Mat.color.copy(activeVizCol1);
+        prismHalo2.scale.setScalar(craterInnerR - 0.35 + midEnergy * 0.45);
+        prismHalo2.rotation.z = -t * 0.38;
+        prismHalo2Mat.color.copy(activeVizCol2);
+      }
+
+      // Organic energy-swell pulse rings radiating across the crater hole (zero fake BPM clock)
+      craterPulseCooldown = Math.max(0, craterPulseCooldown - dt);
+      const energyDelta = smoothedSongEnergy - prevSongEnergy;
+      if (activePlayback && craterPulseCooldown <= 0 && (energyDelta > 0.018 || smoothedSongEnergy > 0.62)) {
+        const pr = craterPulseRings[nextCraterPulseIdx % craterPulseRings.length];
+        nextCraterPulseIdx++;
+        pr.age = 0;
+        pr.startR = currentTier === 1 ? 9.8 : 3.2;
+        pr.endR = currentTier === 1 ? 22.0 : 12.6;
+        pr.mesh.visible = true;
+        craterPulseCooldown = 0.72;
+      }
+      craterPulseRings.forEach(pr => {
+        if (pr.age < pr.maxAge) {
+          pr.age += dt;
+          const p = Math.min(1, pr.age / pr.maxAge);
+          const r = pr.startR + (pr.endR - pr.startR) * (1 - Math.pow(1 - p, 2));
+          pr.mesh.scale.setScalar(r);
+          pr.mat.opacity = (1 - p) * (0.28 + smoothedSongEnergy * 0.24);
+        } else {
+          pr.mesh.visible = false;
+        }
+      });
     }
-    prevBeatKickForWave = beatKick;
-    beatShockwaves.forEach(sw => {
-      if (sw.age < sw.maxAge) {
-        sw.age += dt;
-        const p = Math.min(1, sw.age / sw.maxAge);
-        const r = sw.startR + (sw.endR - sw.startR) * (1 - Math.pow(1 - p, 2));
-        sw.mesh.scale.setScalar(r);
-        sw.mat.opacity = (1 - p) * 0.45;
-      } else {
-        sw.mesh.visible = false;
-      }
-    });
 
-    // Anti-Gravity Rune Halo beneath levitating Angel Island (Tiers 2 & 3)
+    // 5. Optional Outer Ocean 3D Equalizer Ring (Toggleable in Crater Viz settings)
+    if (eqRingGroup.visible) {
+      const targetEqR = currentTier === 1 ? 16.4 : 43.2;
+      eqRingRadius += (targetEqR - eqRingRadius) * Math.min(1, dt * 3.0);
+      const barBaseScale = currentTier === 1 ? 0.68 : 1.05;
+      eqRingBars.forEach(bar => {
+        const v = spectrumBins[bar.idx % 64];
+        const targetH = (0.42 + v * 5.6 * inten) * barBaseScale;
+        bar.smoothH += (targetH - bar.smoothH) * Math.min(1, dt * 14);
+        bar.group.scale.set(barBaseScale, bar.smoothH, barBaseScale);
+        bar.group.position.set(Math.cos(bar.angle) * eqRingRadius, bar.smoothH * 0.5 + 0.1, Math.sin(bar.angle) * eqRingRadius);
+      });
+    }
+
+    // 6. Crater-to-Island Harmonic Aura Halo & Tethers Beneath Levitating Angel Island
     if (worldState.undersideVis > 0.08) {
       antiGravGroup.visible = true;
       antiGravGroup.position.y = angelGroup.position.y - 8.1;
-      antiGravGroup.scale.setScalar(worldState.undersideVis * (1 + beatKick * 0.08));
-      agRing1.rotation.y = t * 0.48;
-      agRing2.rotation.y = -t * 0.32;
-      tetherMat.opacity = (0.18 + beatKick * 0.35) * worldState.undersideVis;
+      antiGravGroup.scale.setScalar(worldState.undersideVis * (1 + smoothedSongEnergy * 0.05));
+      agRing1.rotation.y = t * 0.45;
+      agRing2.rotation.y = -t * 0.30;
+      if (vizConfig.islandAura) {
+        agRing1Mat.color.copy(activeVizCol1);
+        agRing2Mat.color.copy(activeVizCol2);
+        tetherMat.color.copy(activeVizCol1);
+        tetherMat.opacity = (0.18 + smoothedSongEnergy * 0.38) * worldState.undersideVis;
+      } else {
+        agRing1Mat.color.setHex(0x38bdf8);
+        agRing2Mat.color.setHex(0x67e8f9);
+        tetherMat.color.setHex(0x22d3ee);
+        tetherMat.opacity = 0.26 * worldState.undersideVis;
+      }
     } else {
       antiGravGroup.visible = false;
     }
 
-    // Smooth cross-fade for all 4 themed realm FX groups (snappy fade-out, smooth bloom-in)
+    // 7. Smooth Cross-Fade for all 4 Themed Realm FX Groups
     for (let rIdx = 0; rIdx < 4; rIdx++) {
       const targetB = rIdx === currentPlaylistIdx ? 1 : 0;
       const rate = targetB === 0 ? 7.2 : 3.6;
@@ -5872,7 +6814,6 @@
       } else {
         grp.visible = true;
         if (rIdx === 1) {
-          // Trichonic lifts cleanly upward on cross-fade so lightshow never dips toward the sea
           grp.scale.setScalar(1);
           grp.position.y = (1 - realmBlend[rIdx]) * 24;
         } else {
@@ -5887,25 +6828,25 @@
       bloodMoonGroup.lookAt(camera.position.x * 0.35, bloodMoonGroup.position.y, camera.position.z * 0.35);
       bloodMoonCore.rotation.y = t * 0.14;
       eclipseSigil.rotation.z = -t * 0.22;
-      const moonPulse = 1 + beatKick * 0.08 + Math.sin(t * 1.8) * 0.025;
+      const moonPulse = 1 + smoothedSongEnergy * 0.06 + Math.sin(t * 1.8) * 0.025;
       eclipseCorona.scale.setScalar(moonPulse);
-      eclipseCoronaMat.opacity = 0.46 + beatKick * 0.3 + Math.sin(t * 2.2) * 0.08;
+      eclipseCoronaMat.opacity = 0.46 + smoothedSongEnergy * 0.26 + Math.sin(t * 2.2) * 0.08;
 
       xephestianShrines.forEach(sh => {
         sh.shard.rotation.y = t * 1.3 + sh.phase;
-        sh.shard.position.y = 6.5 + Math.sin(t * 2.1 + sh.phase) * 0.38 + beatKick * 0.55;
+        sh.shard.position.y = 6.5 + Math.sin(t * 2.1 + sh.phase) * 0.36 + smoothedSongEnergy * 0.38;
       });
       xephestianBloodRings.forEach(br => {
-        const s = 1 + Math.sin(t * 1.6 + br.phase) * 0.035 + beatKick * 0.06;
+        const s = 1 + Math.sin(t * 1.6 + br.phase) * 0.035 + smoothedSongEnergy * 0.05;
         br.ring.scale.setScalar(s);
-        br.mat.opacity = 0.24 + beatKick * 0.24;
+        br.mat.opacity = 0.24 + smoothedSongEnergy * 0.22;
       });
 
       const wp = wispGeo.attributes.position;
       for (let i = 0; i < wispCount; i++) {
         const m = wispMeta[i];
         m.a += m.swirl * dt;
-        let wy = wp.getY(i) + m.speed * dt * (1 + bassEnergy * 1.1);
+        let wy = wp.getY(i) + m.speed * dt * (1 + bassEnergy * 0.95);
         if (wy > 19.5) wy = 1.5;
         wp.setXYZ(i, Math.cos(m.a) * m.r, wy, Math.sin(m.a) * m.r);
       }
@@ -5916,18 +6857,16 @@
     if (trichonicFX.visible) {
       const trAlpha = realmBlend[1];
       trichonSpotlights.forEach(sp => {
-        // Gentle upward-only sweep capped well inside sky cone so beams never touch the sea
         sp.pivot.rotation.x = Math.sin(t * sp.speed + sp.phase) * 0.22;
         sp.pivot.rotation.z = Math.cos(t * sp.speed * 0.8 + sp.phase) * 0.20;
-        sp.coneMat.opacity = (0.08 + beatKick * 0.11 + Math.sin(t * 2.4 + sp.phase) * 0.025) * trAlpha;
-        sp.wireMat.opacity = (0.18 + beatKick * 0.20) * trAlpha;
+        sp.coneMat.opacity = (0.08 + smoothedSongEnergy * 0.10 + Math.sin(t * 2.4 + sp.phase) * 0.025) * trAlpha;
+        sp.wireMat.opacity = (0.18 + smoothedSongEnergy * 0.18) * trAlpha;
       });
 
       trichonLanterns.forEach(ln => {
-        ln.y += ln.speed * dt * (1 + midEnergy * 0.6);
+        ln.y += ln.speed * dt * (1 + midEnergy * 0.55);
         if (ln.y > 30.0) ln.y = 9.5;
         const swayA = ln.a + Math.sin(t * 0.75 + ln.sway) * 0.05;
-        // Smoothly bloom in at y=9.5 and shrink out near y=30.0
         const edgeFade = Math.min(1, (ln.y - 9.5) / 2.2, (30.0 - ln.y) / 2.2);
         ln.group.scale.setScalar(Math.max(0.01, edgeFade * trAlpha));
         ln.group.position.set(Math.cos(swayA) * ln.r, ln.y, Math.sin(swayA) * ln.r);
@@ -5936,8 +6875,8 @@
 
       trichonCultureHalo.rotation.y = t * 0.16;
       trichonHarmonicNotes.forEach(n => {
-        n.mesh.position.y = Math.sin(t * 2.6 + n.phase) * (0.45 + beatKick * 0.9);
-        n.mesh.rotation.y = t * 1.6 + n.phase;
+        n.mesh.position.y = Math.sin(t * 2.4 + n.phase) * (0.45 + smoothedSongEnergy * 0.75);
+        n.mesh.rotation.y = t * 1.5 + n.phase;
       });
     }
 
@@ -5958,28 +6897,26 @@
         const nxt = evalBattleshipPos(sh, xenoLocalT + 0.1);
         sh.group.position.set(cur.x, cur.y, cur.z);
         sh.group.lookAt(nxt.x, nxt.y, nxt.z);
-        // Smooth majestic dreadnought bank when swooping around Angel Island
         sh.group.rotateZ(sh.dir * -0.22 * (1 - cur.sweep * 0.65));
-        const thrustScale = 0.84 + Math.sin(t * 14 + sh.phase) * 0.14 + beatKick * 0.6;
+        const thrustScale = 0.84 + Math.sin(t * 14 + sh.phase) * 0.14 + smoothedSongEnergy * 0.52;
         sh.thrusterPlumes.forEach(p => {
           p.mesh.scale.set(1, 1, thrustScale);
-          p.mat.opacity = 0.56 + beatKick * 0.38;
+          p.mat.opacity = 0.56 + smoothedSongEnergy * 0.34;
         });
-        // Spin all ducted lift-rotors (Flying Battery & Wing Fortress) and bridge radar (Egg Carrier)
         if (sh.rotors) {
           sh.rotors.forEach(rt => { rt.mesh.rotation.y += dt * rt.speed; });
         }
         const proximity = Math.max(0, 1 - cur.sweep * 1.3);
-        sh.scanMat.opacity = 0.03 + proximity * (0.13 + beatKick * 0.15);
+        sh.scanMat.opacity = 0.03 + proximity * (0.13 + smoothedSongEnergy * 0.14);
       });
 
       xenophanicCrystals.forEach(cr => {
         cr.group.rotation.y = t * cr.spin + cr.phase;
-        cr.group.position.y = cr.baseY + Math.sin(t * 1.3 + cr.phase) * 0.8 + beatKick * 1.1;
+        cr.group.position.y = cr.baseY + Math.sin(t * 1.3 + cr.phase) * 0.78 + smoothedSongEnergy * 0.65;
       });
 
       xenophanicRadar.rotation.y = t * 0.12;
-      xenophanicRadar.scale.setScalar(1 + beatKick * 0.025);
+      xenophanicRadar.scale.setScalar(1 + smoothedSongEnergy * 0.02);
       xenophanicDust.rotation.y = -t * 0.04;
     }
 
@@ -5991,32 +6928,33 @@
       sunRaysGroup.rotation.z = t * 0.14;
       sunAstrolabe1.rotation.z = -t * 0.22;
       sunRays.forEach(ry => {
-        const stretch = 1 + beatKick * 0.32 + Math.sin(t * 2.4 + ry.a * 2) * 0.08;
+        const stretch = 1 + smoothedSongEnergy * 0.26 + Math.sin(t * 2.4 + ry.a * 2) * 0.08;
         ry.mesh.scale.set(1, stretch, 1);
       });
 
       asmodeusFlowers.forEach(fl => {
         fl.group.rotation.y = t * (fl.floating ? 0.2 : 0.32) + fl.phase;
-        const bobAmp = fl.floating ? 0.1 : 0.65;
-        fl.group.position.y = fl.y + Math.sin(t * 1.2 + fl.phase) * bobAmp + (fl.floating ? beatKick * 0.14 : beatKick * 0.55);
-        const bloomPulse = 0.05 * Math.sin(t * 2.0 + fl.phase) + beatKick * 0.14;
+        const bobAmp = fl.floating ? 0.1 : 0.58;
+        fl.group.position.y = fl.y + Math.sin(t * 1.2 + fl.phase) * bobAmp + (fl.floating ? smoothedSongEnergy * 0.1 : smoothedSongEnergy * 0.35);
+        const bloomPulse = 0.05 * Math.sin(t * 2.0 + fl.phase) + smoothedSongEnergy * 0.12;
         fl.outerPetals.forEach(p => { p.rotation.x = 1.02 + bloomPulse; });
         fl.innerPetals.forEach(p => { p.rotation.x = 0.56 + bloomPulse * 0.8; });
-        fl.stamen.scale.setScalar(1 + beatKick * 0.2);
+        fl.stamen.scale.setScalar(1 + smoothedSongEnergy * 0.18);
       });
 
       const pp = petalGeo.attributes.position;
       for (let i = 0; i < petalCount; i++) {
         const m = petalMeta[i];
         m.a += m.drift * dt;
-        let py = pp.getY(i) + m.speed * dt * (1 + bassEnergy * 0.75);
+        let py = pp.getY(i) + m.speed * dt * (1 + bassEnergy * 0.65);
         if (py > 34) py = 4.0;
         pp.setXYZ(i, Math.cos(m.a) * m.r, py, Math.sin(m.a) * m.r);
       }
       pp.needsUpdate = true;
     }
 
-    if (camCtrl.autoRotate && !camCtrl.dragging) camCtrl.targetTheta += dt * 0.18 * camCtrl.speed;
+    const orbitPace = (vizConfig.songOrbit && activePlayback) ? songProfile.orbitMult : 1.0;
+    if (camCtrl.autoRotate && !camCtrl.dragging) camCtrl.targetTheta += dt * 0.18 * camCtrl.speed * orbitPace;
     camCtrl.theta += (camCtrl.targetTheta - camCtrl.theta) * Math.min(1, dt * 6);
     camCtrl.phi += (camCtrl.targetPhi - camCtrl.phi) * Math.min(1, dt * 6);
     camCtrl.radius += (camCtrl.targetRadius - camCtrl.radius) * Math.min(1, dt * 5);
