@@ -90,6 +90,104 @@
     -webkit-backdrop-filter: none;
   }
 
+  /* Don't Come Back — Full-Screen Blackout, Massive Tall-Serif Words & Screen Pulse */
+  #dcb-stage-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+    overflow: hidden;
+  }
+  #dcb-blackout {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .dcb-title-text {
+    font-family: 'Times New Roman', Georgia, serif;
+    font-weight: 400;
+    color: #ffffff;
+    font-size: clamp(46px, 11vw, 175px);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    transform: scaleY(2.18) scaleX(0.84);
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+    user-select: none;
+  }
+  #dcb-trio {
+    position: fixed;
+    inset: 0;
+    display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    padding: 0 1vw;
+    overflow: hidden;
+  }
+  .dcb-word {
+    font-family: 'Times New Roman', Georgia, serif;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: clamp(48px, 13.8vw, 235px);
+    line-height: 0.82;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    visibility: hidden;
+    transform: scaleY(2.9) scaleX(0.74);
+    text-shadow: 0 0 34px rgba(255, 255, 255, 0.45), 0 10px 40px rgba(0, 0, 0, 0.88);
+    user-select: none;
+  }
+  .dcb-word.left { text-align: left; justify-self: start; transform-origin: left center; }
+  .dcb-word.mid  { text-align: center; justify-self: center; transform-origin: center center; }
+  .dcb-word.right { text-align: right; justify-self: end; transform-origin: right center; }
+  .dcb-word.shown { visibility: visible; }
+  #dcb-solo {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #dcb-solo-text {
+    font-family: 'Times New Roman', Georgia, serif;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: clamp(82px, 26vw, 430px);
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    transform: scaleY(2.45) scaleX(0.84);
+    text-shadow: 0 0 42px rgba(255, 255, 255, 0.55), 0 12px 48px rgba(0, 0, 0, 0.92);
+    user-select: none;
+  }
+  #dcb-pulse-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.34), rgba(220, 38, 38, 0.42) 65%, rgba(185, 28, 28, 0.58) 100%);
+    opacity: 0;
+  }
+  @keyframes dcbFlashKick {
+    0%   { opacity: 0.92; }
+    100% { opacity: 0; }
+  }
+  @keyframes dcbCanvasPulse {
+    0%   { transform: scale(1.045); filter: brightness(1.38) contrast(1.16); }
+    100% { transform: scale(1); filter: brightness(1) contrast(1); }
+  }
+  #dcb-pulse-flash.pulsing {
+    animation: dcbFlashKick 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  #canvas-container.dcb-pulsing {
+    animation: dcbCanvasPulse 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
   .vignette {
     position: fixed;
     inset: 0;
@@ -1638,6 +1736,16 @@
 
 <div id="canvas-container"></div>
 <div id="world-tint-overlay"></div>
+<div id="dcb-stage-overlay" aria-hidden="true">
+  <div id="dcb-blackout"><div class="dcb-title-text">Don’t Come Back.</div></div>
+  <div id="dcb-trio">
+    <span class="dcb-word left" id="dcb-w-dont">DONT</span>
+    <span class="dcb-word mid" id="dcb-w-come">COME</span>
+    <span class="dcb-word right" id="dcb-w-back">BACK</span>
+  </div>
+  <div id="dcb-solo"><span id="dcb-solo-text">TRACK</span></div>
+  <div id="dcb-pulse-flash"></div>
+</div>
 <div class="vignette"></div>
 
 <div id="fallback-msg">
@@ -5880,6 +5988,55 @@
     sinisterBombs: false
   };
 
+  const dcbStageEl = document.getElementById('dcb-stage-overlay');
+  const dcbBlackoutEl = document.getElementById('dcb-blackout');
+  const dcbTrioEl = document.getElementById('dcb-trio');
+  const dcbWordDont = document.getElementById('dcb-w-dont');
+  const dcbWordCome = document.getElementById('dcb-w-come');
+  const dcbWordBack = document.getElementById('dcb-w-back');
+  const dcbSoloEl = document.getElementById('dcb-solo');
+  const dcbSoloText = document.getElementById('dcb-solo-text');
+  const dcbPulseFlashEl = document.getElementById('dcb-pulse-flash');
+  const canvasContainerEl = document.getElementById('canvas-container');
+
+  const DCB_LOOPS = [
+    { dont: 71.0,  come: 75.0,  back: 79.0,  solo: 81.0,  word: 'TRACK' }, // 1:11, 1:15, 1:19, 1:21
+    { dont: 152.5, come: 156.5, back: 160.5, solo: 162.5, word: 'BLACK' }, // 2:32.5, 2:36.5, 2:40.5, 2:42.5
+    { dont: 228.0, come: 232.0, back: 236.0, solo: 238.0, word: 'KNACK' }  // 3:48, 3:52, 3:56, 3:58
+  ];
+  const dcbState = {
+    visible: false,
+    lastCueKey: ''
+  };
+
+  function hideDcbStage() {
+    if (!dcbState.visible && !dcbState.lastCueKey) return;
+    dcbState.visible = false;
+    dcbState.lastCueKey = '';
+    if (dcbStageEl) dcbStageEl.style.display = 'none';
+    if (dcbBlackoutEl) dcbBlackoutEl.style.display = 'none';
+    if (dcbTrioEl) dcbTrioEl.style.display = 'none';
+    if (dcbSoloEl) { dcbSoloEl.style.display = 'none'; dcbSoloEl.style.opacity = '1'; }
+    if (dcbWordDont) dcbWordDont.classList.remove('shown');
+    if (dcbWordCome) dcbWordCome.classList.remove('shown');
+    if (dcbWordBack) dcbWordBack.classList.remove('shown');
+    if (dcbPulseFlashEl) dcbPulseFlashEl.classList.remove('pulsing');
+    if (canvasContainerEl) canvasContainerEl.classList.remove('dcb-pulsing');
+  }
+
+  function triggerDcbPulse() {
+    if (dcbPulseFlashEl) {
+      dcbPulseFlashEl.classList.remove('pulsing');
+      void dcbPulseFlashEl.offsetWidth;
+      dcbPulseFlashEl.classList.add('pulsing');
+    }
+    if (canvasContainerEl) {
+      canvasContainerEl.classList.remove('dcb-pulsing');
+      void canvasContainerEl.offsetWidth;
+      canvasContainerEl.classList.add('dcb-pulsing');
+    }
+  }
+
   function applyWorldTintOverlay(mode, smooth) {
     if (!worldTintOverlayEl || mode === songChoreo.lastOverlayMode) return;
     songChoreo.lastOverlayMode = mode;
@@ -5908,11 +6065,24 @@
       worldTintOverlayEl.style.background = 'rgba(124, 58, 237, 0.40)';
       worldTintOverlayEl.style.backdropFilter = 'grayscale(0%)';
       worldTintOverlayEl.style.webkitBackdropFilter = 'grayscale(0%)';
+    } else if (mode === 'red20') {
+      worldTintOverlayEl.style.background = 'rgba(220, 20, 35, 0.20)';
+      worldTintOverlayEl.style.backdropFilter = 'none';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'none';
     } else {
       worldTintOverlayEl.style.background = 'transparent';
       worldTintOverlayEl.style.backdropFilter = 'none';
       worldTintOverlayEl.style.webkitBackdropFilter = 'none';
     }
+  }
+
+  function applyProgressiveRedTint(alpha) {
+    if (!worldTintOverlayEl) return;
+    songChoreo.lastOverlayMode = 'red_prog';
+    worldTintOverlayEl.style.transition = 'none';
+    worldTintOverlayEl.style.background = `rgba(220, 20, 35, ${Math.max(0, Math.min(0.20, alpha)).toFixed(4)})`;
+    worldTintOverlayEl.style.backdropFilter = 'none';
+    worldTintOverlayEl.style.webkitBackdropFilter = 'none';
   }
 
   function evaluateSongChoreography() {
@@ -5928,6 +6098,7 @@
 
     const playing = usingLocalAudio ? (isPlaying && !audioEl.paused) : ytPlayingState;
     if (!playing) {
+      hideDcbStage();
       applyWorldTintOverlay('none', false);
       return;
     }
@@ -5948,6 +6119,7 @@
 
     // 1. "Welcome Home" — steady ~25% rain intensity
     if (/\bwelcome\s+home\b/.test(title)) {
+      hideDcbStage();
       songChoreo.rainOverride = 0.25;
       applyWorldTintOverlay('none', false);
       return;
@@ -5955,6 +6127,7 @@
 
     // 2. "I Miss The Quiet" — 5% blue baseline, smooth (<0.5s) transitions into 20% blue & out of grayscale, sharp grayscale cuts
     if (/\bi\s+miss\s+the\s+quiet\b/.test(title)) {
+      hideDcbStage();
       const inIntenseBlue =
         (sec >= 54 && sec < 68) ||    // 0:54 - 1:08 (sharp cutoff at 1:08)
         (sec >= 94 && sec < 124) ||   // 1:34 - 2:04 (sharp cutoff at 2:04)
@@ -5989,6 +6162,7 @@
 
     // 3. "Sinister" (exclude album title "Sinister Minds") — 111 BPM storm, massive waves, thunderclouds, black battleship & bombings
     if (/\bsinister\b/.test(title) && !/\bsinister\s+minds\b/.test(title)) {
+      hideDcbStage();
       songChoreo.sinisterActive = true;
       songChoreo.sinisterSec = sec;
       songChoreo.rainOverride = 0.80; // At least 75% heavy rain throughout
@@ -6026,6 +6200,84 @@
       return;
     }
 
+    // 4. "Don't Come Back" — progressive red 0:06–0:20, sharp blackout 0:20–0:22.5, 20% red + massive word pulses
+    if (/\bdon['’]?t\s+come\s+back\b/.test(title)) {
+      if (sec < 6.0) {
+        applyWorldTintOverlay('none', false);
+      } else if (sec < 20.0) {
+        applyProgressiveRedTint(((sec - 6.0) / 14.0) * 0.20);
+      } else {
+        applyWorldTintOverlay('red20', false);
+      }
+
+      if (dcbStageEl) {
+        dcbStageEl.style.display = 'block';
+        dcbState.visible = true;
+      }
+
+      // 0:20 - 0:22.5: Sharp full-screen black cut covering all UI with "Don't Come Back."
+      if (sec >= 20.0 && sec < 22.5) {
+        if (dcbBlackoutEl) dcbBlackoutEl.style.display = 'flex';
+        if (dcbTrioEl) dcbTrioEl.style.display = 'none';
+        if (dcbSoloEl) dcbSoloEl.style.display = 'none';
+        dcbState.lastCueKey = 'BLACKOUT';
+        return;
+      }
+      if (dcbBlackoutEl) dcbBlackoutEl.style.display = 'none';
+
+      // Check the 3 DONT / COME / BACK -> TRACK / BLACK / KNACK loops
+      let matchedLoop = false;
+      for (let li = 0; li < DCB_LOOPS.length; li++) {
+        const L = DCB_LOOPS[li];
+        if (sec >= L.dont && sec < L.solo) {
+          matchedLoop = true;
+          if (dcbTrioEl) dcbTrioEl.style.display = 'grid';
+          if (dcbSoloEl) dcbSoloEl.style.display = 'none';
+          const showCome = sec >= L.come;
+          const showBack = sec >= L.back;
+          if (dcbWordDont) dcbWordDont.classList.add('shown');
+          if (dcbWordCome) dcbWordCome.classList.toggle('shown', showCome);
+          if (dcbWordBack) dcbWordBack.classList.toggle('shown', showBack);
+          const cueKey = `L${li}_${showBack ? 'BACK' : (showCome ? 'COME' : 'DONT')}`;
+          if (dcbState.lastCueKey !== cueKey) {
+            dcbState.lastCueKey = cueKey;
+            triggerDcbPulse();
+          }
+          break;
+        } else if (sec >= L.solo && sec < L.solo + 2.0) {
+          matchedLoop = true;
+          if (dcbTrioEl) dcbTrioEl.style.display = 'none';
+          if (dcbSoloEl) {
+            dcbSoloEl.style.display = 'flex';
+            const fadeOp = Math.max(0, 1 - (sec - L.solo) / 2.0);
+            dcbSoloEl.style.opacity = fadeOp.toFixed(4);
+          }
+          if (dcbSoloText && dcbSoloText.textContent !== L.word) {
+            dcbSoloText.textContent = L.word;
+          }
+          const cueKey = `L${li}_SOLO`;
+          if (dcbState.lastCueKey !== cueKey) {
+            dcbState.lastCueKey = cueKey;
+            triggerDcbPulse();
+          }
+          break;
+        }
+      }
+
+      if (!matchedLoop) {
+        if (dcbTrioEl) dcbTrioEl.style.display = 'none';
+        if (dcbSoloEl) { dcbSoloEl.style.display = 'none'; dcbSoloEl.style.opacity = '1'; }
+        if (dcbWordDont) dcbWordDont.classList.remove('shown');
+        if (dcbWordCome) dcbWordCome.classList.remove('shown');
+        if (dcbWordBack) dcbWordBack.classList.remove('shown');
+        if (dcbState.lastCueKey && dcbState.lastCueKey !== 'IDLE') {
+          dcbState.lastCueKey = 'IDLE';
+        }
+      }
+      return;
+    }
+
+    hideDcbStage();
     applyWorldTintOverlay('none', false);
   }
 
