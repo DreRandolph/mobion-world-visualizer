@@ -80,11 +80,21 @@
     border: 1px solid var(--accent-border);
   }
 
-  .vignette {
+  #world-tint-overlay {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 2;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
     background: radial-gradient(circle at 50% 50%, transparent 54%, rgba(4, 6, 13, 0.56) 100%);
   }
 
@@ -385,7 +395,7 @@
 
   .playlist-strip {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(185px, 1.18fr);
     gap: 6px;
   }
 
@@ -412,6 +422,47 @@
     border-color: var(--accent-border);
     color: #fff;
     box-shadow: 0 0 18px -6px var(--accent-glow);
+  }
+
+  .pl-pill.album-pill {
+    border-color: rgba(96, 165, 250, 0.28);
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.18), rgba(49, 46, 129, 0.14));
+    justify-content: space-between;
+    gap: 7px;
+  }
+  .pl-pill.album-pill:hover {
+    border-color: rgba(96, 165, 250, 0.52);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.26), rgba(79, 70, 229, 0.22));
+    color: #fff;
+  }
+  .pl-pill.album-pill.album-active {
+    border-color: rgba(96, 165, 250, 0.85);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.36), rgba(99, 102, 241, 0.28));
+    color: #fff;
+    box-shadow: 0 0 20px -5px rgba(59, 130, 246, 0.6);
+  }
+  .album-pill-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .album-badge {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: rgba(96, 165, 250, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.38);
+    color: #bfdbfe;
+    flex-shrink: 0;
+  }
+  .pl-pill.album-pill.album-active .album-badge {
+    background: rgba(59, 130, 246, 0.42);
+    border-color: rgba(147, 197, 253, 0.78);
+    color: #fff;
   }
 
   .pl-swatch { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
@@ -872,6 +923,28 @@
   }
   .mini-realm-dot:hover { opacity: 0.9; transform: scale(1.18); }
   .mini-realm-dot.active { opacity: 1; border-color: #fff; transform: scale(1.22); }
+  .mini-album-btn {
+    appearance: none;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(96, 165, 250, 0.36);
+    background: rgba(30, 58, 138, 0.24);
+    color: #bfdbfe;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    margin-left: 2px;
+    transition: all 0.18s ease;
+  }
+  .mini-album-btn:hover { color: #fff; border-color: rgba(147, 197, 253, 0.72); }
+  .mini-album-btn.active {
+    background: rgba(59, 130, 246, 0.45);
+    border-color: #93c5fd;
+    color: #fff;
+    box-shadow: 0 0 10px -2px rgba(59, 130, 246, 0.7);
+  }
   .mini-transport {
     display: inline-flex;
     align-items: center;
@@ -1263,6 +1336,7 @@
       padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
     }
     .playlist-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pl-pill.album-pill { grid-column: 1 / -1; }
     .player-main { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto; gap: 8px; }
     .progress-wrap { grid-column: 1 / -1; }
     .right-controls { grid-column: 1 / -1; justify-content: space-between; }
@@ -1563,6 +1637,7 @@
 <body>
 
 <div id="canvas-container"></div>
+<div id="world-tint-overlay"></div>
 <div class="vignette"></div>
 
 <div id="fallback-msg">
@@ -1651,6 +1726,13 @@
         <button class="pl-pill" data-pl="3">
           <span class="pl-swatch" style="background:#f97316; box-shadow:0 0 8px #f97316"></span>
           <div class="pl-name">Asmodeiach Mobion</div>
+        </button>
+        <button class="pl-pill album-pill" id="album-sinister-btn" data-album="sinister_minds" aria-pressed="false" title="Play Sinister Minds by Churgney Gurgney on any Mobion island">
+          <span class="album-pill-main">
+            <span class="pl-swatch" style="background:#3b82f6; box-shadow:0 0 8px #3b82f6"></span>
+            <span class="pl-name">Sinister Minds</span>
+          </span>
+          <span class="album-badge">Album</span>
         </button>
       </div>
 
@@ -1744,6 +1826,7 @@
       <button class="mini-realm-dot" data-mini-pl="1" style="background:#0ea5e9;" title="Trichonic Mobion" aria-label="Switch to Trichonic Mobion"></button>
       <button class="mini-realm-dot" data-mini-pl="2" style="background:#9333ea;" title="Xenophanic Mobion" aria-label="Switch to Xenophanic Mobion"></button>
       <button class="mini-realm-dot" data-mini-pl="3" style="background:#f97316;" title="Asmodeiach Mobion" aria-label="Switch to Asmodeiach Mobion"></button>
+      <button class="mini-album-btn" id="mini-album-sinister" title="Play Sinister Minds (Churgney Gurgney) on any island" aria-pressed="false">SM</button>
     </div>
     <div class="mini-transport">
       <button class="mini-icon-btn" id="mini-prev-btn" title="Previous Track" aria-label="Previous">
@@ -5169,7 +5252,7 @@
     [0x34d399, 0xfbbf24, 0x38bdf8, 0xfb7185]
   ];
   const partyRigs = [];
-  for (let r = 0; r < 3; r++) {
+  for (let r = 0; r < 8; r++) {
     const grp = new THREE.Group();
     grp.visible = false;
     const pal = PARTY_PALETTES[r % PARTY_PALETTES.length];
@@ -5220,7 +5303,7 @@
     mainlandGroup.add(grp);
     partyRigs.push({
       group: grp, spots, plazaRing, plazaMat, sparks, sparkGeo, sparkMat, sparkMeta,
-      active: false, cityKey: null, age: 0, duration: 36, alpha: 0
+      active: false, forced: false, cityKey: null, age: 0, duration: 36, alpha: 0
     });
   }
   let partySpawnTimer = 8.0;
@@ -5326,6 +5409,7 @@
   function clearAllParties(immediate) {
     partyRigs.forEach(pg => {
       pg.active = false;
+      pg.forced = false;
       pg.cityKey = null;
       if (immediate) {
         pg.alpha = 0;
@@ -5492,11 +5576,109 @@
     resetAngelFallEvent(currentTier === 1);
   }
 
+  // --- E. Song-Specific World Choreography (Sinister Minds & future tracks) ---
+  const worldTintOverlayEl = document.getElementById('world-tint-overlay');
+  const songChoreo = {
+    rainOverride: null,
+    overlayMode: 'none',
+    lastOverlayMode: 'none',
+    allCityParty: false,
+    wasAllCityParty: false
+  };
+
+  function applyWorldTintOverlay(mode) {
+    if (!worldTintOverlayEl || mode === songChoreo.lastOverlayMode) return;
+    songChoreo.lastOverlayMode = mode;
+    if (mode === 'blue5') {
+      worldTintOverlayEl.style.background = 'rgba(37, 115, 255, 0.05)';
+      worldTintOverlayEl.style.backdropFilter = 'none';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'none';
+    } else if (mode === 'blue20') {
+      worldTintOverlayEl.style.background = 'rgba(37, 115, 255, 0.20)';
+      worldTintOverlayEl.style.backdropFilter = 'none';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'none';
+    } else if (mode === 'gray50') {
+      worldTintOverlayEl.style.background = 'transparent';
+      worldTintOverlayEl.style.backdropFilter = 'grayscale(50%)';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'grayscale(50%)';
+    } else {
+      worldTintOverlayEl.style.background = 'transparent';
+      worldTintOverlayEl.style.backdropFilter = 'none';
+      worldTintOverlayEl.style.webkitBackdropFilter = 'none';
+    }
+  }
+
+  function evaluateSongChoreography() {
+    songChoreo.rainOverride = null;
+    songChoreo.overlayMode = 'none';
+    songChoreo.allCityParty = false;
+
+    const playing = usingLocalAudio ? (isPlaying && !audioEl.paused) : ytPlayingState;
+    if (!playing) {
+      applyWorldTintOverlay('none');
+      return;
+    }
+
+    let rawTitle = (songProfile && songProfile.title) ? songProfile.title : '';
+    if (!usingLocalAudio && ytReady && ytPlayer && typeof ytPlayer.getVideoData === 'function') {
+      const vd = ytPlayer.getVideoData();
+      if (vd && vd.title) rawTitle = vd.title;
+    }
+    const title = String(rawTitle || '').toLowerCase();
+
+    // 1. "Welcome Home" — steady ~25% rain intensity
+    if (/\bwelcome\s+home\b/.test(title)) {
+      songChoreo.rainOverride = 0.25;
+      applyWorldTintOverlay('none');
+      return;
+    }
+
+    // 2. "I Miss The Quiet" — 5% blue tint baseline, 20% blue + all-city party windows, sharp cutoffs into 50% grayscale
+    if (/\bi\s+miss\s+the\s+quiet\b/.test(title)) {
+      let sec = 0;
+      if (usingLocalAudio) {
+        sec = audioEl.currentTime || 0;
+      } else if (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+        sec = ytPlayer.getCurrentTime() || 0;
+      }
+
+      const inIntenseBlue =
+        (sec >= 54 && sec < 68) ||    // 0:54 - 1:08 (sharp cutoff at 1:08)
+        (sec >= 94 && sec < 124) ||   // 1:34 - 2:04 (sharp cutoff at 2:04)
+        (sec >= 158 && sec < 189) ||  // 2:38 - 3:09 (sharp cutoff at 3:09)
+        (sec >= 190 && sec < 220);    // 3:10 - 3:40 (sharp cutoff at 3:40)
+
+      const inGrayscale =
+        (sec >= 68 && sec < 70) ||    // 1:08 - 1:10 (2s grayscale)
+        (sec >= 124 && sec < 126) ||  // 2:04 - 2:06 (2s grayscale)
+        (sec >= 189 && sec < 190) ||  // 3:09 - 3:10 (1s grayscale only)
+        (sec >= 220 && sec < 222);    // 3:40 - 3:42 (2s grayscale)
+
+      if (inIntenseBlue) {
+        songChoreo.overlayMode = 'blue20';
+        songChoreo.allCityParty = true;
+      } else if (inGrayscale) {
+        songChoreo.overlayMode = 'gray50';
+      } else {
+        songChoreo.overlayMode = 'blue5';
+      }
+      applyWorldTintOverlay(songChoreo.overlayMode);
+      return;
+    }
+
+    applyWorldTintOverlay('none');
+  }
+
   function updateWorldEvents(dt, t) {
+    evaluateSongChoreography();
     const enabled = !!(vizConfig && vizConfig.randomEvents);
 
-    // 1. MULTI-LEVEL RAIN & THUNDERSTORM UPDATE (All 4 stages)
-    if (!enabled) {
+    // 1. MULTI-LEVEL RAIN & THUNDERSTORM UPDATE (All 4 stages + Song Choreography override)
+    if (songChoreo.rainOverride !== null) {
+      weatherState.lightningLife = 0;
+      weatherState.flashBoost = Math.max(0, weatherState.flashBoost - dt * 3);
+      lightningLines.visible = false;
+    } else if (!enabled) {
       weatherState.level = 0;
       weatherState.lightningLife = 0;
       weatherState.flashBoost = Math.max(0, weatherState.flashBoost - dt * 3);
@@ -5525,8 +5707,11 @@
       }
     }
 
-    const targetWeatherInt = weatherState.level === 0 ? 0 : (weatherState.level === 1 ? 0.34 : (weatherState.level === 2 ? 0.68 : 1.0));
-    weatherState.smoothIntensity += (targetWeatherInt - weatherState.smoothIntensity) * Math.min(1, dt * 0.75);
+    const targetWeatherInt = songChoreo.rainOverride !== null
+      ? songChoreo.rainOverride
+      : (weatherState.level === 0 ? 0 : (weatherState.level === 1 ? 0.34 : (weatherState.level === 2 ? 0.68 : 1.0)));
+    const weatherLerpRate = songChoreo.rainOverride !== null ? 1.5 : 0.75;
+    weatherState.smoothIntensity += (targetWeatherInt - weatherState.smoothIntensity) * Math.min(1, dt * weatherLerpRate);
     weatherOceanChop = weatherState.smoothIntensity;
 
     const rainMaxR = currentTier === 1 ? 42 : 124;
@@ -5591,7 +5776,7 @@
     }
 
     // Thunderstorm lightning strikes at Level 3
-    if (enabled && weatherState.level === 3 && weatherState.smoothIntensity > 0.72) {
+    if (songChoreo.rainOverride === null && enabled && weatherState.level === 3 && weatherState.smoothIntensity > 0.72) {
       weatherState.lightningCooldown -= dt;
       if (weatherState.lightningCooldown <= 0) {
         fireLightningBolt(rainMaxR);
@@ -5615,39 +5800,75 @@
       }
     }
 
-    // 2. CITY PARTIES UPDATE (Tiers 2–3 — Extra frequent & multi-city on Trichonic!)
-    if (enabled && currentTier > 1) {
-      const maxParties = currentPlaylistIdx === 1 ? 3 : (currentPlaylistIdx === 3 ? 2 : 1);
-      const activeParties = partyRigs.filter(p => p.active).length;
-      partySpawnTimer -= dt;
-      if (partySpawnTimer <= 0 && activeParties < maxParties) {
-        const freeRig = partyRigs.find(p => !p.active && p.alpha < 0.05);
-        if (freeRig) {
-          const pool = currentPlaylistIdx === 1
-            ? ['regalion', 'royalburg', 'crystalia', 'flamia', 'pale', 'remedio', 'barren']
-            : ['regalion', 'royalburg', 'crystalia', 'pale', 'remedio'];
-          const pick = pickAvailableCityHub(pool);
-          if (pick) {
-            const dur = currentPlaylistIdx === 1 ? (32 + Math.random() * 26) : (24 + Math.random() * 22);
-            startCityParty(freeRig, pick, dur);
+    // 2. CITY PARTIES UPDATE (Tiers 2–3 — Extra frequent on Trichonic + All-City Song Choreography)
+    if (songChoreo.allCityParty && currentTier > 1) {
+      const allCities = Object.keys(cityEventHubs);
+      allCities.forEach((ck, i) => {
+        const rig = partyRigs[i];
+        const hub = cityEventHubs[ck];
+        if (!rig || !hub) return;
+        rig.active = true;
+        rig.forced = true;
+        rig.cityKey = ck;
+        rig.age = 0;
+        rig.duration = 9999;
+        rig.alpha = 1;
+        rig.group.position.set(hub.x, hub.y, hub.z);
+        rig.group.visible = true;
+      });
+      songChoreo.wasAllCityParty = true;
+    } else {
+      if (songChoreo.wasAllCityParty) {
+        // Sharp instant cutoff for choreographed all-city parties
+        partyRigs.forEach(pg => {
+          if (pg.forced) {
+            pg.active = false;
+            pg.forced = false;
+            pg.cityKey = null;
+            pg.alpha = 0;
+            pg.group.visible = false;
           }
+        });
+        songChoreo.wasAllCityParty = false;
+      }
+      if (enabled && currentTier > 1) {
+        const maxParties = currentPlaylistIdx === 1 ? 3 : (currentPlaylistIdx === 3 ? 2 : 1);
+        const activeParties = partyRigs.filter(p => p.active).length;
+        partySpawnTimer -= dt;
+        if (partySpawnTimer <= 0 && activeParties < maxParties) {
+          const freeRig = partyRigs.find(p => !p.active && p.alpha < 0.05);
+          if (freeRig) {
+            const pool = currentPlaylistIdx === 1
+              ? ['regalion', 'royalburg', 'crystalia', 'flamia', 'pale', 'remedio', 'barren']
+              : ['regalion', 'royalburg', 'crystalia', 'pale', 'remedio'];
+            const pick = pickAvailableCityHub(pool);
+            if (pick) {
+              const dur = currentPlaylistIdx === 1 ? (32 + Math.random() * 26) : (24 + Math.random() * 22);
+              startCityParty(freeRig, pick, dur);
+            }
+          }
+          partySpawnTimer = currentPlaylistIdx === 1
+            ? (5.5 + Math.random() * 8.5)
+            : (currentPlaylistIdx === 3 ? (18 + Math.random() * 22) : (56 + Math.random() * 46));
         }
-        partySpawnTimer = currentPlaylistIdx === 1
-          ? (5.5 + Math.random() * 8.5)
-          : (currentPlaylistIdx === 3 ? (18 + Math.random() * 22) : (56 + Math.random() * 46));
       }
     }
 
     partyRigs.forEach(pg => {
-      if (pg.active) {
-        pg.age += dt;
-        if (pg.age >= pg.duration || !enabled || currentTier === 1) {
-          pg.active = false;
-          pg.cityKey = null;
+      if (pg.forced && songChoreo.allCityParty && currentTier > 1) {
+        pg.alpha = 1;
+      } else {
+        if (pg.active) {
+          pg.age += dt;
+          if (pg.age >= pg.duration || !enabled || currentTier === 1) {
+            pg.active = false;
+            pg.forced = false;
+            pg.cityKey = null;
+          }
         }
+        const targetA = pg.active ? 1 : 0;
+        pg.alpha += (targetA - pg.alpha) * Math.min(1, dt * 1.8);
       }
-      const targetA = pg.active ? 1 : 0;
-      pg.alpha += (targetA - pg.alpha) * Math.min(1, dt * 1.8);
       if (pg.alpha < 0.01 && !pg.active) {
         pg.alpha = 0;
         pg.group.visible = false;
@@ -5676,9 +5897,9 @@
       }
     });
 
-    // 3. CITY RIOTS / UNREST UPDATE (STRICTLY NEVER on Trichonic Mobion!)
-    if (currentPlaylistIdx === 1 || currentTier === 1 || !enabled) {
-      clearAllRiots(currentPlaylistIdx === 1);
+    // 3. CITY RIOTS / UNREST UPDATE (STRICTLY NEVER on Trichonic Mobion or during All-City Song Party!)
+    if (currentPlaylistIdx === 1 || currentTier === 1 || !enabled || songChoreo.allCityParty) {
+      clearAllRiots(currentPlaylistIdx === 1 || songChoreo.allCityParty);
     } else {
       const maxRiots = currentPlaylistIdx === 2 ? 2 : 1;
       const activeRiots = riotRigs.filter(r => r.active).length;
@@ -6318,6 +6539,68 @@
     applyCameraDefaults(tier);
   }
 
+  const CROSS_ISLAND_ALBUMS = {
+    sinister_minds: {
+      id: 'sinister_minds',
+      name: 'Sinister Minds',
+      shortName: 'Sinister Minds',
+      artist: 'Churgney Gurgney',
+      accent: '#3b82f6',
+      localSlot: 4,
+      defaultYtId: 'PLdwBWLB0UjqA'
+    }
+  };
+  let activeAlbumId = null;
+
+  function getActiveAudioSource() {
+    if (activeAlbumId && CROSS_ISLAND_ALBUMS[activeAlbumId]) {
+      return CROSS_ISLAND_ALBUMS[activeAlbumId];
+    }
+    return PLAYLISTS[currentPlaylistIdx];
+  }
+
+  function getActiveAudioSlotIdx() {
+    if (activeAlbumId && CROSS_ISLAND_ALBUMS[activeAlbumId]) {
+      return CROSS_ISLAND_ALBUMS[activeAlbumId].localSlot;
+    }
+    return currentPlaylistIdx;
+  }
+
+  function syncAlbumPillUI() {
+    const isSinister = activeAlbumId === 'sinister_minds';
+    const pill = document.getElementById('album-sinister-btn');
+    const miniBtn = document.getElementById('mini-album-sinister');
+    if (pill) {
+      pill.classList.toggle('album-active', isSinister);
+      pill.setAttribute('aria-pressed', String(isSinister));
+    }
+    if (miniBtn) {
+      miniBtn.classList.toggle('active', isSinister);
+      miniBtn.setAttribute('aria-pressed', String(isSinister));
+    }
+  }
+
+  function toggleCrossIslandAlbum(albumId) {
+    if (!CROSS_ISLAND_ALBUMS[albumId]) return;
+    const turningOn = activeAlbumId !== albumId;
+    activeAlbumId = turningOn ? albumId : null;
+    syncAlbumPillUI();
+    currentTrackIdx = 0;
+    const slotIdx = getActiveAudioSlotIdx();
+    if (usingLocalAudio && localTracks[slotIdx].length === 0) {
+      usingLocalAudio = false;
+      audioEl.pause();
+    }
+    loadTrackDisplay();
+    if (turningOn) {
+      const alb = CROSS_ISLAND_ALBUMS[albumId];
+      showToast(`${alb.name} · ${alb.artist} (plays on any island)`);
+    } else {
+      const pl = PLAYLISTS[currentPlaylistIdx];
+      showToast(`Returned to ${pl.name}`);
+    }
+  }
+
   function selectPlaylist(idx) {
     const prevIdx = currentPlaylistIdx;
     currentPlaylistIdx = idx;
@@ -6327,11 +6610,16 @@
     applyWorldTier(pl.tier);
     updateAllBillboards(idx);
     onWorldEventsRealmChanged(prevIdx, idx);
-    document.querySelectorAll('.pl-pill').forEach((el, i) => el.classList.toggle('active', i === idx));
+    document.querySelectorAll('.pl-pill[data-pl]').forEach((el, i) => el.classList.toggle('active', i === idx));
     document.querySelectorAll('[data-mini-pl]').forEach((el, i) => el.classList.toggle('active', i === idx));
     document.getElementById('active-playlist-label').textContent = pl.name;
     const vibeEl = document.getElementById('realm-vibe-pill');
     if (vibeEl && pl.vibe) vibeEl.textContent = pl.vibe;
+    if (activeAlbumId && CROSS_ISLAND_ALBUMS[activeAlbumId]) {
+      // Keep cross-island album playing seamlessly when switching islands
+      showToast(`${pl.name} · ${pl.vibe} (${CROSS_ISLAND_ALBUMS[activeAlbumId].shortName})`);
+      return;
+    }
     currentTrackIdx = 0;
     if (usingLocalAudio && localTracks[idx].length === 0) {
       usingLocalAudio = false;
@@ -6356,8 +6644,8 @@
 
   const audioEl = document.getElementById('audio-el');
   let audioCtx = null, analyser = null, freqData = null, audioSourceNode = null;
-  const localTracks = [[], [], [], []];
-  const localPlayOrder = [[], [], [], []];
+  const localTracks = [[], [], [], [], []];
+  const localPlayOrder = [[], [], [], [], []];
   let usingLocalAudio = false, isPlaying = false, currentTrackIdx = 0;
   let ytShuffleJumpTimer = null;
 
@@ -6433,7 +6721,8 @@
     xephestian: 'PLDuUhxDS6E0Y',
     trichonic: 'PLZHEyOBzafnk',
     xenophanic: 'PLPjKGBGxGoHY',
-    asmodeiach: 'PLCaQyckxEHiA'
+    asmodeiach: 'PLCaQyckxEHiA',
+    sinister_minds: 'PLdwBWLB0UjqA'
   };
   const YT_STORE_KEY = 'mobion_yt_playlists_v2';
   let ytIds = Object.assign({}, DEFAULT_YT_IDS);
@@ -6473,7 +6762,7 @@
   audioEl.volume = ytVolume / 100;
 
   function getActivePlaylistId() {
-    const key = PLAYLISTS[currentPlaylistIdx].id;
+    const key = getActiveAudioSource().id;
     return sanitizePlaylistId(ytIds[key] || DEFAULT_YT_IDS[key]);
   }
 
@@ -6677,22 +6966,22 @@
 
   function updateTrackLabelsFromYt() {
     if (!ytReady || !ytPlayer || usingLocalAudio) return;
-    const pl = PLAYLISTS[currentPlaylistIdx];
+    const src = getActiveAudioSource();
     const data = (typeof ytPlayer.getVideoData === 'function') ? ytPlayer.getVideoData() : null;
     const dur = (typeof ytPlayer.getDuration === 'function') ? (ytPlayer.getDuration() || 0) : 0;
     const artistEl = document.getElementById('track-artist');
     const tagEl = document.getElementById('source-tag');
     if (data && data.title) {
       setTrackTitleText(data.title);
-      artistEl.textContent = (data.author ? data.author + ' · ' : '') + pl.shortName;
+      artistEl.textContent = (data.author ? data.author + ' · ' : '') + src.shortName;
       tagEl.textContent = 'YouTube Music';
       if (data.video_id) queueTitleCache[data.video_id] = data.title;
-      computeSongProfile(data.video_id || data.title, data.title, data.author || '', dur, currentPlaylistIdx);
+      computeSongProfile(data.video_id || data.title, data.title, data.author || src.artist || '', dur, currentPlaylistIdx);
     } else if (lastYtError === null) {
-      setTrackTitleText(pl.name);
-      artistEl.textContent = 'YouTube Music Playlist';
+      setTrackTitleText(src.name);
+      artistEl.textContent = src.artist ? `${src.artist} · YouTube Music` : 'YouTube Music Playlist';
       tagEl.textContent = 'YouTube Music';
-      computeSongProfile(pl.id, pl.name, '', dur, currentPlaylistIdx);
+      computeSongProfile(src.id, src.name, src.artist || '', dur, currentPlaylistIdx);
     }
     refreshCraterVizUI();
   }
@@ -6713,14 +7002,15 @@
   function renderQueue() {
     const listEl = document.getElementById('queue-list');
     const titleEl = document.getElementById('queue-title');
-    const pl = PLAYLISTS[currentPlaylistIdx];
-    if (titleEl) titleEl.textContent = `${pl.shortName} · Queue`;
+    const src = getActiveAudioSource();
+    const slotIdx = getActiveAudioSlotIdx();
+    if (titleEl) titleEl.textContent = `${src.shortName} · Queue`;
     if (!listEl) return;
 
-    if (usingLocalAudio && localTracks[currentPlaylistIdx].length > 0) {
+    if (usingLocalAudio && localTracks[slotIdx].length > 0) {
       listEl.innerHTML = '';
-      const locals = localTracks[currentPlaylistIdx];
-      const order = getLocalOrder(currentPlaylistIdx);
+      const locals = localTracks[slotIdx];
+      const order = getLocalOrder(slotIdx);
       const curPos = ((currentTrackIdx % order.length) + order.length) % order.length;
       order.forEach((origIdx, pos) => {
         const t = locals[origIdx];
@@ -7068,8 +7358,9 @@
   }
 
   function loadTrackDisplay() {
-    const pl = PLAYLISTS[currentPlaylistIdx];
-    const locals = localTracks[currentPlaylistIdx];
+    const src = getActiveAudioSource();
+    const slotIdx = getActiveAudioSlotIdx();
+    const locals = localTracks[slotIdx];
     const artistEl = document.getElementById('track-artist');
     const tagEl = document.getElementById('source-tag');
     const durEl = document.getElementById('dur-time');
@@ -7077,15 +7368,15 @@
     songProgress01 = 0;
 
     if (locals.length > 0 && usingLocalAudio) {
-      const activeLocal = getActiveLocalTrack(currentPlaylistIdx);
+      const activeLocal = getActiveLocalTrack(slotIdx);
       const t = activeLocal.track;
       setTrackTitleText(t.name);
-      artistEl.textContent = `${pl.shortName} · Local ${activeLocal.pos + 1}/${activeLocal.len}`;
+      artistEl.textContent = `${src.shortName} · Local ${activeLocal.pos + 1}/${activeLocal.len}`;
       tagEl.textContent = 'Web Audio Live';
       audioEl.src = t.url;
       durEl.textContent = formatTime(audioEl.duration || 0);
       ytPlayingState = false;
-      computeSongProfile(`local:${t.name}`, t.name, pl.shortName, audioEl.duration || 0, currentPlaylistIdx);
+      computeSongProfile(`local:${t.name}`, t.name, src.artist || src.shortName, audioEl.duration || 0, currentPlaylistIdx);
       if (isPlaying) {
         if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
         ensureWebAudio(); audioEl.play().catch(() => {});
@@ -7095,20 +7386,22 @@
       }
     } else if (ytReady || ytPlayer) {
       const pid = getActivePlaylistId();
-      setTrackTitleText(pl.name);
-      artistEl.textContent = 'Loading YouTube Music playlist…';
+      setTrackTitleText(src.name);
+      artistEl.textContent = src.artist ? `${src.artist} · Loading YouTube Music…` : 'Loading YouTube Music playlist…';
       tagEl.textContent = 'YouTube Music';
-      computeSongProfile(pl.id, pl.name, '', 0, currentPlaylistIdx);
+      computeSongProfile(src.id, src.name, src.artist || '', 0, currentPlaylistIdx);
       switchToYtPlaylist(pid);
     } else {
       pendingLoadPlaylistId = getActivePlaylistId();
-      setTrackTitleText(pl.name);
-      artistEl.textContent = ytApiLoading ? 'Connecting YouTube Music…' : 'Press Play to stream playlist';
+      setTrackTitleText(src.name);
+      artistEl.textContent = ytApiLoading
+        ? 'Connecting YouTube Music…'
+        : (src.artist ? `${src.artist} · Press Play to stream` : 'Press Play to stream playlist');
       tagEl.textContent = 'YouTube Music';
       document.getElementById('cur-time').textContent = '0:00';
       durEl.textContent = '0:00';
       setProgressPercent(0);
-      computeSongProfile(pl.id, pl.name, '', 0, currentPlaylistIdx);
+      computeSongProfile(src.id, src.name, src.artist || '', 0, currentPlaylistIdx);
       setPlayButtonState(ytApiLoading ? 'loading' : (isPlaying ? 'playing' : 'paused'));
     }
     refreshCraterVizUI();
@@ -7118,7 +7411,8 @@
 
   // Transport button listeners
   document.getElementById('play-btn').addEventListener('click', () => {
-    if (usingLocalAudio && localTracks[currentPlaylistIdx].length > 0) {
+    const slotIdx = getActiveAudioSlotIdx();
+    if (usingLocalAudio && localTracks[slotIdx].length > 0) {
       isPlaying = !isPlaying;
       ytPlayingState = false;
       ensureWebAudio();
@@ -7154,8 +7448,9 @@
   });
 
   document.getElementById('prev-btn').addEventListener('click', () => {
-    if (usingLocalAudio && localTracks[currentPlaylistIdx].length > 0) {
-      const len = localTracks[currentPlaylistIdx].length;
+    const slotIdx = getActiveAudioSlotIdx();
+    if (usingLocalAudio && localTracks[slotIdx].length > 0) {
+      const len = localTracks[slotIdx].length;
       currentTrackIdx = (currentTrackIdx - 1 + len) % len;
       loadTrackDisplay();
       return;
@@ -7170,8 +7465,9 @@
   });
 
   document.getElementById('next-btn').addEventListener('click', () => {
-    if (usingLocalAudio && localTracks[currentPlaylistIdx].length > 0) {
-      const len = localTracks[currentPlaylistIdx].length;
+    const slotIdx = getActiveAudioSlotIdx();
+    if (usingLocalAudio && localTracks[slotIdx].length > 0) {
+      const len = localTracks[slotIdx].length;
       currentTrackIdx = (currentTrackIdx + 1) % len;
       loadTrackDisplay();
       return;
@@ -7192,11 +7488,12 @@
     shBtn.setAttribute('aria-pressed', String(ytShuffleOn));
 
     // Sync local track playback order; when enabling Shuffle, start cleanly from index 0 of the shuffled queue
-    const prevLocal = usingLocalAudio ? getActiveLocalTrack(currentPlaylistIdx) : null;
+    const slotIdx = getActiveAudioSlotIdx();
+    const prevLocal = usingLocalAudio ? getActiveLocalTrack(slotIdx) : null;
     for (let pi = 0; pi < localTracks.length; pi++) {
       if (localTracks[pi].length > 0) rebuildLocalPlayOrder(pi, ytShuffleOn);
     }
-    if (usingLocalAudio && localTracks[currentPlaylistIdx].length > 0) {
+    if (usingLocalAudio && localTracks[slotIdx].length > 0) {
       if (ytShuffleOn) {
         currentTrackIdx = 0;
         loadTrackDisplay();
@@ -7299,7 +7596,8 @@
   });
 
   audioEl.addEventListener('ended', () => {
-    const len = localTracks[currentPlaylistIdx].length;
+    const slotIdx = getActiveAudioSlotIdx();
+    const len = localTracks[slotIdx].length;
     if (len > 0 && usingLocalAudio) { currentTrackIdx = (currentTrackIdx + 1) % len; loadTrackDisplay(); }
   });
 
@@ -7307,17 +7605,18 @@
   const uploadZone = document.getElementById('upload-zone');
   const fileInput = document.getElementById('audio-file-input');
   function handleFiles(files) {
+    const slotIdx = getActiveAudioSlotIdx();
     let added = 0;
     Array.from(files).forEach(f => {
       if (!f.type.startsWith('audio/') && !/\.(mp3|wav|ogg|m4a)$/i.test(f.name)) return;
-      localTracks[currentPlaylistIdx].push({ name: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) });
+      localTracks[slotIdx].push({ name: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) });
       added++;
     });
     if (added > 0) {
       usingLocalAudio = true;
       ytPlayingState = false;
-      rebuildLocalPlayOrder(currentPlaylistIdx, ytShuffleOn);
-      currentTrackIdx = ytShuffleOn ? 0 : (localTracks[currentPlaylistIdx].length - added);
+      rebuildLocalPlayOrder(slotIdx, ytShuffleOn);
+      currentTrackIdx = ytShuffleOn ? 0 : (localTracks[slotIdx].length - added);
       isPlaying = true;
       loadTrackDisplay();
       showToast(`Loaded ${added} local track${added > 1 ? 's' : ''}`);
@@ -7330,14 +7629,15 @@
 
   function renderLocalTrackList() {
     const listEl = document.getElementById('local-track-list');
-    const locals = localTracks[currentPlaylistIdx];
+    const slotIdx = getActiveAudioSlotIdx();
+    const locals = localTracks[slotIdx];
     if (!locals.length) {
       listEl.innerHTML = '<div class="note-text" style="text-align:center; padding:6px;">No local tracks loaded yet. Bottom bar uses YouTube Music.</div>';
       return;
     }
     listEl.innerHTML = '';
-    const order = getLocalOrder(currentPlaylistIdx);
-    const activeLocal = getActiveLocalTrack(currentPlaylistIdx);
+    const order = getLocalOrder(slotIdx);
+    const activeLocal = getActiveLocalTrack(slotIdx);
     const activeOrigIdx = activeLocal ? activeLocal.origIdx : -1;
     locals.forEach((t, idx) => {
       const row = document.createElement('div');
@@ -7361,16 +7661,17 @@
     });
   }
 
-  // Sources editable YT playlist ID inputs
+  // Sources editable YT playlist ID inputs (4 Mobion realms + cross-island albums)
   const ytInputsEl = document.getElementById('yt-inputs');
-  PLAYLISTS.forEach(pl => {
+  [...PLAYLISTS, ...Object.values(CROSS_ISLAND_ALBUMS)].forEach(pl => {
     const row = document.createElement('div');
     row.className = 'field-row';
     const lbl = document.createElement('label');
     const dot = document.createElement('span');
     dot.className = 'geo-dot';
     dot.style.background = pl.accent;
-    lbl.append(dot, document.createTextNode(pl.shortName));
+    const labelText = pl.artist ? `${pl.shortName} · ${pl.artist} (Any Island)` : pl.shortName;
+    lbl.append(dot, document.createTextNode(labelText));
     const inp = document.createElement('input');
     inp.className = 'text-input';
     inp.type = 'text';
@@ -7406,7 +7707,11 @@
     showToast('Restored default YouTube Music playlists');
   });
 
-  document.querySelectorAll('.pl-pill').forEach(btn => btn.addEventListener('click', () => selectPlaylist(parseInt(btn.dataset.pl, 10))));
+  document.querySelectorAll('.pl-pill[data-pl]').forEach(btn => btn.addEventListener('click', () => selectPlaylist(parseInt(btn.dataset.pl, 10))));
+  const albumSinisterBtn = document.getElementById('album-sinister-btn');
+  if (albumSinisterBtn) {
+    albumSinisterBtn.addEventListener('click', () => toggleCrossIslandAlbum('sinister_minds'));
+  }
 
   const rotBtn = document.getElementById('toggle-rotate');
   rotBtn.addEventListener('click', () => { setAutoRotate(!camCtrl.autoRotate); });
@@ -7491,6 +7796,10 @@
   document.querySelectorAll('[data-mini-pl]').forEach(btn => {
     btn.addEventListener('click', () => selectPlaylist(parseInt(btn.dataset.miniPl, 10)));
   });
+  const miniAlbumSinisterBtn = document.getElementById('mini-album-sinister');
+  if (miniAlbumSinisterBtn) {
+    miniAlbumSinisterBtn.addEventListener('click', () => toggleCrossIslandAlbum('sinister_minds'));
+  }
   bindSeekBar(document.getElementById('mini-progress-bar'));
 
   // Crater Visualizer & Song Customization Popover Controls
