@@ -778,7 +778,7 @@
     position: fixed;
     right: calc(16px + env(safe-area-inset-right));
     bottom: calc(16px + env(safe-area-inset-bottom));
-    width: min(280px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    width: min(306px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
     z-index: 26;
     background: var(--panel-strong);
     backdrop-filter: blur(18px);
@@ -2207,38 +2207,48 @@
     const coreOpacity = opts.coreOpacity !== undefined ? opts.coreOpacity : 0.85;
     const lineOpacity = opts.lineOpacity !== undefined ? opts.lineOpacity : 0.94;
     const edgeAngle = opts.edgeAngle !== undefined ? opts.edgeAngle : 12;
+    const baseOrder = opts.renderOrder !== undefined ? opts.renderOrder : 4;
 
     const coreMat = new THREE.MeshBasicMaterial({
       color: coreColor,
-      transparent: true,
-      opacity: coreOpacity,
+      transparent: opts.opaque ? false : true,
+      opacity: opts.opaque ? 1.0 : coreOpacity,
       polygonOffset: true,
       polygonOffsetFactor: 1.25,
       polygonOffsetUnits: 1.25,
       depthWrite: true,
       side: opts.doubleSide ? THREE.DoubleSide : THREE.FrontSide
     });
-    group.add(new THREE.Mesh(geometry, coreMat));
+    const coreMesh = new THREE.Mesh(geometry, coreMat);
+    if (!opts.opaque) coreMesh.renderOrder = baseOrder;
+    group.add(coreMesh);
 
     if (opts.fullWireframe) {
-      group.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
-        color: lineColor, wireframe: true, transparent: true, opacity: lineOpacity
-      })));
+      const wireMesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+        color: lineColor, wireframe: true, transparent: true, opacity: lineOpacity, depthWrite: false
+      }));
+      wireMesh.renderOrder = baseOrder + 1;
+      group.add(wireMesh);
     } else {
-      group.add(new THREE.LineSegments(
+      const edgeLines = new THREE.LineSegments(
         new THREE.EdgesGeometry(geometry, edgeAngle),
-        new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: lineOpacity })
-      ));
+        new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: lineOpacity, depthWrite: false })
+      );
+      edgeLines.renderOrder = baseOrder + 1;
+      group.add(edgeLines);
     }
     return group;
   }
 
   function makeColoredWireframeTerrain(geometry, colorFn, coreOpacity = 0.88) {
     const group = new THREE.Group();
-    group.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+    const tCore = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
       color: 0x060b16, transparent: true, opacity: coreOpacity,
-      polygonOffset: true, polygonOffsetFactor: 1.4, polygonOffsetUnits: 1.4, side: THREE.DoubleSide
-    })));
+      polygonOffset: true, polygonOffsetFactor: 1.4, polygonOffsetUnits: 1.4,
+      depthWrite: true, side: THREE.DoubleSide
+    }));
+    tCore.renderOrder = 2;
+    group.add(tCore);
     const edges = new THREE.EdgesGeometry(geometry, 1);
     const pos = edges.attributes.position;
     const colors = new Float32Array(pos.count * 3);
@@ -2252,7 +2262,9 @@
       colors[(i + 1) * 3] = c.r; colors[(i + 1) * 3 + 1] = c.g; colors[(i + 1) * 3 + 2] = c.b;
     }
     edges.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    group.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 })));
+    const tEdges = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
+    tEdges.renderOrder = 3;
+    group.add(tEdges);
     return group;
   }
 
@@ -2292,7 +2304,7 @@
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   starGeo.setAttribute('color', new THREE.BufferAttribute(starCols, 3));
-  const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.62, transparent: true, opacity: 0.72 }));
+  const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.62, transparent: true, opacity: 0.72, depthWrite: false }));
   scene.add(starField);
 
   // Periodic shooting stars streaking across the upper dome
@@ -2300,8 +2312,9 @@
   for (let i = 0; i < 4; i++) {
     const sg = new THREE.BufferGeometry();
     sg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, -9, 3.2, -4], 3));
-    const sm = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0 });
+    const sm = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0, depthWrite: false });
     const sl = new THREE.Line(sg, sm);
+    sl.renderOrder = 24;
     scene.add(sl);
     shootingStars.push({
       line: sl, mat: sm,
@@ -2327,25 +2340,29 @@
   function makeLineBatch(pts, color, opacity = 0.85) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+    const ls = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));
+    ls.renderOrder = 5;
+    return ls;
   }
 
+  // Opaque deep-sea surface renders strictly in the opaque pass BEFORE all transparent sky/light FX
   const oceanCore = new THREE.Mesh(oceanGeo, new THREE.MeshBasicMaterial({
-    color: 0x040b18, transparent: true, opacity: 0.9,
+    color: 0x040b18, transparent: false, depthWrite: true,
     polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2
   }));
   oceanCore.position.y = -0.14;
   scene.add(oceanCore);
 
   const oceanWire = new THREE.Mesh(oceanGeo, new THREE.MeshBasicMaterial({
-    color: GEO.seaWire, wireframe: true, transparent: true, opacity: 0.35
+    color: GEO.seaWire, wireframe: true, transparent: true, opacity: 0.35, depthWrite: false
   }));
+  oceanWire.renderOrder = 1;
   scene.add(oceanWire);
 
-  // Inner crater lagoon directly beneath Angel Island (widened organically to fit irregular crater hole)
+  // Inner crater lagoon directly beneath Angel Island (opaque floor + non-depth-writing grid prevents sorting artifacts)
   const lagoonGroup = new THREE.Group();
   const lagoonDisc = makeHybridMesh(new THREE.CircleGeometry(14.8, 64).rotateX(-Math.PI / 2), GEO.seaCrest, 0x031122, {
-    coreOpacity: 0.78, lineOpacity: 0.52, fullWireframe: true
+    opaque: true, lineOpacity: 0.52, fullWireframe: true, renderOrder: 1
   });
   lagoonDisc.position.y = 0.05;
   lagoonGroup.add(lagoonDisc);
@@ -2354,9 +2371,10 @@
   for (let i = 0; i < 4; i++) {
     const rMesh = new THREE.Mesh(
       new THREE.RingGeometry(2.4 + i * 2.5, 2.58 + i * 2.5, 64).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? GEO.waterfallBright : GEO.foam, transparent: true, opacity: 0.34 - i * 0.05, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? GEO.waterfallBright : GEO.foam, transparent: true, opacity: 0.34 - i * 0.05, side: THREE.DoubleSide, depthWrite: false })
     );
     rMesh.position.y = 0.09 + i * 0.01;
+    rMesh.renderOrder = 2;
     rMesh.userData.phase = i * 1.65;
     lagoonGroup.add(rMesh);
     craterRipples.push(rMesh);
@@ -2374,9 +2392,10 @@
     wfGroup.rotation.y = outAngle;
 
     const core = new THREE.Mesh(new THREE.PlaneGeometry(width, height, 4, Math.max(6, Math.floor(height * 0.9))), new THREE.MeshBasicMaterial({
-      color: 0x0891b2, transparent: true, opacity: 0.32, side: THREE.DoubleSide
+      color: 0x0891b2, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false
     }));
     core.position.y = -height * 0.5;
+    core.renderOrder = 14;
     wfGroup.add(core);
 
     const linePts = [];
@@ -2387,13 +2406,16 @@
     }
     const lineGeo = new THREE.BufferGeometry();
     lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePts, 3));
-    const lineMat = new THREE.LineBasicMaterial({ color: GEO.waterfallBright, transparent: true, opacity: 0.92 });
-    wfGroup.add(new THREE.LineSegments(lineGeo, lineMat));
+    const lineMat = new THREE.LineBasicMaterial({ color: GEO.waterfallBright, transparent: true, opacity: 0.92, depthWrite: false });
+    const wfLines = new THREE.LineSegments(lineGeo, lineMat);
+    wfLines.renderOrder = 14;
+    wfGroup.add(wfLines);
 
     const crest = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.06, 0.24), new THREE.MeshBasicMaterial({
-      color: 0xa5f3fc, transparent: true, opacity: 0.85, side: THREE.DoubleSide
+      color: 0xa5f3fc, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false
     }));
     crest.position.set(0, 0.04, 0.08);
+    crest.renderOrder = 14;
     wfGroup.add(crest);
 
     const beadCount = Math.max(14, Math.floor(width * 14));
@@ -2407,13 +2429,16 @@
       beadSpeed[b] = 3.1 + Math.random() * 3.2;
     }
     beadGeo.setAttribute('position', new THREE.BufferAttribute(beadPos, 3));
-    const beads = new THREE.Points(beadGeo, new THREE.PointsMaterial({ color: 0xcffafe, size: 0.34, transparent: true, opacity: 0.95 }));
+    const beads = new THREE.Points(beadGeo, new THREE.PointsMaterial({ color: 0xcffafe, size: 0.34, transparent: true, opacity: 0.95, depthWrite: false }));
+    beads.renderOrder = 14;
     wfGroup.add(beads);
 
-    const splashInner = new THREE.Mesh(new THREE.RingGeometry(width * 0.25, width * 0.55, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xa5f3fc, transparent: true, opacity: 0.72, side: THREE.DoubleSide }));
+    const splashInner = new THREE.Mesh(new THREE.RingGeometry(width * 0.25, width * 0.55, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xa5f3fc, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }));
     splashInner.position.y = -height + 0.08;
-    const splashOuter = new THREE.Mesh(new THREE.RingGeometry(width * 0.55, width * 1.05, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: GEO.waterfall, transparent: true, opacity: 0.42, side: THREE.DoubleSide }));
+    splashInner.renderOrder = 14;
+    const splashOuter = new THREE.Mesh(new THREE.RingGeometry(width * 0.55, width * 1.05, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: GEO.waterfall, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }));
     splashOuter.position.y = -height + 0.06;
+    splashOuter.renderOrder = 14;
     wfGroup.add(splashInner, splashOuter);
 
     animatedWaterfalls.push({ beads, beadSpeed, height, splashInner, splashOuter, lineMat });
@@ -3803,7 +3828,7 @@
   // Gentle expanding harmonic pulse ripples inside the crater well
   const craterPulseRings = [];
   for (let i = 0; i < 3; i++) {
-    const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
     const mesh = new THREE.Mesh(new THREE.RingGeometry(0.94, 1.0, 64).rotateX(-Math.PI / 2), mat);
     mesh.position.y = 0.16;
     mesh.visible = false;
@@ -3813,6 +3838,12 @@
   let nextCraterPulseIdx = 0;
   let craterPulseCooldown = 0;
 
+  craterVizGroup.traverse(ch => {
+    if (ch.isMesh || ch.isLine || ch.isPoints) {
+      ch.renderOrder = ch.isLine ? 13 : 12;
+      if (ch.material && (ch.isLine || ch.material.opacity < 0.7)) ch.material.depthWrite = false;
+    }
+  });
   scene.add(craterVizGroup);
 
   // --- Universal 2: Optional Outer Ocean 3D Equalizer Ring (Toggleable in Crater Viz settings) ---
@@ -3822,13 +3853,14 @@
   const eqBarGeo = new THREE.BoxGeometry(0.46, 1.0, 0.24);
   const eqBarEdges = new THREE.EdgesGeometry(eqBarGeo, 10);
   const eqCoreMat = new THREE.MeshBasicMaterial({ color: 0x0a1020, transparent: true, opacity: 0.72 });
-  const eqLineMat1 = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.92 });
-  const eqLineMat2 = new THREE.LineBasicMaterial({ color: 0x9f1239, transparent: true, opacity: 0.78 });
+  const eqLineMat1 = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.92, depthWrite: false });
+  const eqLineMat2 = new THREE.LineBasicMaterial({ color: 0x9f1239, transparent: true, opacity: 0.78, depthWrite: false });
   for (let i = 0; i < EQ_RING_COUNT; i++) {
     const a = (i / EQ_RING_COUNT) * Math.PI * 2;
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(eqBarGeo, eqCoreMat));
-    g.add(new THREE.LineSegments(eqBarEdges, i % 2 === 0 ? eqLineMat1 : eqLineMat2));
+    const eqCore = new THREE.Mesh(eqBarGeo, eqCoreMat); eqCore.renderOrder = 12;
+    const eqEdge = new THREE.LineSegments(eqBarEdges, i % 2 === 0 ? eqLineMat1 : eqLineMat2); eqEdge.renderOrder = 13;
+    g.add(eqCore, eqEdge);
     g.rotation.y = -a + Math.PI * 0.5;
     eqRingGroup.add(g);
     eqRingBars.push({ group: g, angle: a, idx: i, smoothH: 0.6 });
@@ -3839,11 +3871,13 @@
 
   // --- Universal 3: Crater-to-Island Harmonic Aura Halo & Tethers Beneath Levitating Angel Island ---
   const antiGravGroup = new THREE.Group();
-  const agRing1Mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, side: THREE.DoubleSide });
+  const agRing1Mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false });
   const agRing1 = new THREE.Mesh(new THREE.RingGeometry(5.6, 5.88, 6).rotateX(-Math.PI / 2), agRing1Mat);
-  const agRing2Mat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.34, side: THREE.DoubleSide });
+  agRing1.renderOrder = 15;
+  const agRing2Mat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false });
   const agRing2 = new THREE.Mesh(new THREE.RingGeometry(7.9, 8.12, 8).rotateX(-Math.PI / 2), agRing2Mat);
   agRing2.position.y = -1.2;
+  agRing2.renderOrder = 15;
   antiGravGroup.add(agRing1, agRing2);
   const tetherPts = [];
   for (let i = 0; i < 6; i++) {
@@ -3852,8 +3886,10 @@
   }
   const tetherGeo = new THREE.BufferGeometry();
   tetherGeo.setAttribute('position', new THREE.Float32BufferAttribute(tetherPts, 3));
-  const tetherMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.32 });
-  antiGravGroup.add(new THREE.LineSegments(tetherGeo, tetherMat));
+  const tetherMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.32, depthWrite: false });
+  const tetherLines = new THREE.LineSegments(tetherGeo, tetherMat);
+  tetherLines.renderOrder = 15;
+  antiGravGroup.add(tetherLines);
   antiGravGroup.position.y = 4.6;
   antiGravGroup.visible = false;
   scene.add(antiGravGroup);
@@ -3867,21 +3903,23 @@
   const bloodMoonGroup = new THREE.Group();
   bloodMoonGroup.position.set(-20, 18.5, -30);
   const bloodMoonCore = makeHybridMesh(new THREE.IcosahedronGeometry(5.8, 2), 0xe11d48, 0x1a0309, {
-    coreOpacity: 0.94, lineOpacity: 0.88, fullWireframe: true
+    coreOpacity: 0.94, lineOpacity: 0.88, fullWireframe: true, renderOrder: 16
   });
   bloodMoonGroup.add(bloodMoonCore);
-  const eclipseCoronaMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.56, side: THREE.DoubleSide });
+  const eclipseCoronaMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.56, side: THREE.DoubleSide, depthWrite: false });
   const eclipseCorona = new THREE.Mesh(new THREE.RingGeometry(6.1, 6.72, 56), eclipseCoronaMat);
+  eclipseCorona.renderOrder = 18;
   const eclipseOuter = new THREE.Mesh(
     new THREE.RingGeometry(7.35, 7.58, 56),
-    new THREE.MeshBasicMaterial({ color: 0x9f1239, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: 0x9f1239, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
   );
+  eclipseOuter.renderOrder = 18;
   bloodMoonGroup.add(eclipseCorona, eclipseOuter);
 
   const eclipseSigil = new THREE.Group();
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    const spike = makeHybridMesh(new THREE.ConeGeometry(0.32, 2.1, 4), i % 2 === 0 ? 0xf43f5e : 0xfda4af, 0x1c030a, { coreOpacity: 0.82, lineOpacity: 0.92 });
+    const spike = makeHybridMesh(new THREE.ConeGeometry(0.32, 2.1, 4), i % 2 === 0 ? 0xf43f5e : 0xfda4af, 0x1c030a, { coreOpacity: 0.82, lineOpacity: 0.92, renderOrder: 16 });
     spike.position.set(Math.cos(a) * 8.4, Math.sin(a) * 8.4, 0);
     spike.rotation.z = a - Math.PI * 0.5;
     eclipseSigil.add(spike);
@@ -3921,9 +3959,10 @@
 
   // Subtle crimson tide ring around solitary Angel Island
   const xephestianBloodRings = [];
-  const brMat = new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0.32, side: THREE.DoubleSide });
+  const brMat = new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
   const brRing = new THREE.Mesh(new THREE.RingGeometry(11.4, 11.58, 64).rotateX(-Math.PI / 2), brMat);
   brRing.position.y = 0.24;
+  brRing.renderOrder = 2;
   xephestianFX.add(brRing);
   xephestianBloodRings.push({ ring: brRing, mat: brMat, phase: 0 });
 
@@ -3947,17 +3986,19 @@
   }
   wispGeo.setAttribute('position', new THREE.BufferAttribute(wispPos, 3));
   wispGeo.setAttribute('color', new THREE.BufferAttribute(wispCol, 3));
-  xephestianFX.add(new THREE.Points(wispGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.42, transparent: true, opacity: 0.78 })));
+  const wispPoints = new THREE.Points(wispGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.42, transparent: true, opacity: 0.78, depthWrite: false }));
+  wispPoints.renderOrder = 21;
+  xephestianFX.add(wispPoints);
   scene.add(xephestianFX);
 
   /* ---------------------------------------------------------
      REALM 1: TRICHONIC MOBION — NIGHTLIFE & CULTURE
-     (Clip-free: all spotlights anchored on elevated dry land
-      sweeping strictly upward; lanterns float high above sea)
+     (Properly depth-sorted sky-fading additive spotlights anchored
+      on elevated dry land; lanterns float high above sea)
      --------------------------------------------------------- */
   const trichonicFX = new THREE.Group();
 
-  // 6 Elevated Upward-Only Nightlife Sky-Spotlights anchored strictly on high dry-land city ridges
+  // 6 Elevated Upward-Only Nightlife Sky-Spotlights with smooth vertical sky-fade (zero ocean occlusion, zero harsh top rim)
   const trichonSpotlights = [];
   const spotConfigs = [
     { a: 0.25, r: 22.8, col: 0x38bdf8 }, // Regalion acropolis
@@ -3980,20 +4021,69 @@
 
     const pivot = new THREE.Group();
     pivot.position.y = 0.45;
-    const beamH = 34;
-    const coneGeo = new THREE.CylinderGeometry(2.6, 0.22, beamH, 10, 1, true);
-    coneGeo.translate(0, beamH * 0.5, 0); // Starts strictly ABOVE pivot and expands upward into the sky
-    const coneMat = new THREE.MeshBasicMaterial({ color: sc.col, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false });
+    const beamH = 38;
+    const topR = 2.9;
+    const botR = 0.22;
+
+    // Smooth vertically fading volumetric cone (AdditiveBlending + fog:false -> black at top dissolves seamlessly into night sky)
+    const coneGeo = new THREE.CylinderGeometry(topR, botR, beamH, 16, 12, true);
+    coneGeo.translate(0, beamH * 0.5, 0);
+    const cPos = coneGeo.attributes.position;
+    const cCols = new Float32Array(cPos.count * 3);
+    const baseCol = new THREE.Color(sc.col);
+    for (let vi = 0; vi < cPos.count; vi++) {
+      const f = Math.max(0, Math.min(1, cPos.getY(vi) / beamH));
+      const fade = Math.pow(1 - f, 1.65);
+      cCols[vi * 3] = baseCol.r * fade;
+      cCols[vi * 3 + 1] = baseCol.g * fade;
+      cCols[vi * 3 + 2] = baseCol.b * fade;
+    }
+    coneGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
+    const coneMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.26,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      depthTest: true,
+      fog: false
+    });
     const cone = new THREE.Mesh(coneGeo, coneMat);
-    const wireMat = new THREE.MeshBasicMaterial({ color: sc.col, wireframe: true, transparent: true, opacity: 0.22, depthWrite: false });
-    const coneWire = new THREE.Mesh(coneGeo, wireMat);
+    cone.renderOrder = 20;
+
+    // 8 crisp tapered upward light-ray filaments fading cleanly to zero at the top (no harsh flat cylinder ring)
+    const raySegs = 8;
+    const rayVerts = [];
+    const rayCols = [];
+    for (let ri = 0; ri < raySegs; ri++) {
+      const ra = (ri / raySegs) * Math.PI * 2;
+      const cosA = Math.cos(ra), sinA = Math.sin(ra);
+      rayVerts.push(cosA * botR, 0, sinA * botR, cosA * topR, beamH, sinA * topR);
+      rayCols.push(baseCol.r, baseCol.g, baseCol.b, 0, 0, 0);
+    }
+    const rayGeo = new THREE.BufferGeometry();
+    rayGeo.setAttribute('position', new THREE.Float32BufferAttribute(rayVerts, 3));
+    rayGeo.setAttribute('color', new THREE.Float32BufferAttribute(rayCols, 3));
+    const wireMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.46,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      depthTest: true,
+      fog: false
+    });
+    const coneWire = new THREE.LineSegments(rayGeo, wireMat);
+    coneWire.renderOrder = 20;
+
     pivot.add(cone, coneWire);
     anchor.add(pivot);
     trichonicFX.add(anchor);
     trichonSpotlights.push({ pivot, coneMat, wireMat, phase: idx * 1.05, speed: 0.48 + (idx % 3) * 0.16 });
   });
 
-  // 28 Refined High-Altitude Festival Sky Lanterns (strictly y >= 9.5, never touching sea or cliffs)
+  // 28 Refined High-Altitude Festival Sky Lanterns (strictly y >= 9.5, properly depth-sorted above ocean)
   const trichonLanterns = [];
   const lanternGeo = new THREE.CylinderGeometry(0.28, 0.2, 0.52, 6);
   const lanternEdges = new THREE.EdgesGeometry(lanternGeo, 10);
@@ -4001,8 +4091,11 @@
   for (let i = 0; i < 28; i++) {
     const col = lanternPalette[i % lanternPalette.length];
     const lg = new THREE.Group();
-    lg.add(new THREE.Mesh(lanternGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.34 })));
-    lg.add(new THREE.LineSegments(lanternEdges, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.9 })));
+    const lCore = new THREE.Mesh(lanternGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.34, depthWrite: false }));
+    lCore.renderOrder = 22;
+    const lEdge = new THREE.LineSegments(lanternEdges, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false }));
+    lEdge.renderOrder = 22;
+    lg.add(lCore, lEdge);
     const a = (i / 28) * Math.PI * 2 + hash2(i, 4.1) * 0.3;
     const r = 13.5 + hash2(i, 9.7) * 21.0;
     const y = 9.5 + hash2(i, 15.3) * 20.5;
@@ -4016,14 +4109,15 @@
   trichonCultureHalo.position.y = 7.4;
   const cultureRing1 = new THREE.Mesh(
     new THREE.RingGeometry(13.2, 13.45, 64).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.44, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.44, side: THREE.DoubleSide, depthWrite: false })
   );
+  cultureRing1.renderOrder = 15;
   trichonCultureHalo.add(cultureRing1);
   const trichonHarmonicNotes = [];
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const col = i % 3 === 0 ? 0xfbbf24 : (i % 2 === 0 ? 0x38bdf8 : 0xe879f9);
-    const note = makeHybridMesh(new THREE.OctahedronGeometry(0.36, 0), col, 0x091326, { coreOpacity: 0.8, lineOpacity: 0.95 });
+    const note = makeHybridMesh(new THREE.OctahedronGeometry(0.36, 0), col, 0x091326, { coreOpacity: 0.8, lineOpacity: 0.95, renderOrder: 16 });
     note.position.set(Math.cos(a) * 13.32, 0, Math.sin(a) * 13.32);
     trichonCultureHalo.add(note);
     trichonHarmonicNotes.push({ mesh: note, phase: i * 0.55 });
@@ -4298,6 +4392,16 @@
     { builder: createWingFortressShip,  scale: 1.18, minR: 23.5, maxR: 68, baseY: 13.8, yAmp: 1.7, orbitSpeed: 0.24, sweepFreq: 0.13, phase: 4.45, dir: 1 }
   ].map(cfg => {
     const built = cfg.builder(cfg.scale);
+    built.scanMat.blending = THREE.AdditiveBlending;
+    built.scanMat.fog = false;
+    built.scanMat.depthWrite = false;
+    built.thrusterPlumes.forEach(p => {
+      p.mat.depthWrite = false;
+      p.mesh.renderOrder = 20;
+    });
+    built.group.traverse(ch => {
+      if (ch.isMesh && ch.material === built.scanMat) ch.renderOrder = 20;
+    });
     xenophanicFX.add(built.group);
     return Object.assign(cfg, built);
   });
@@ -4320,10 +4424,12 @@
   // Sleek High-Altitude Tactical Orbital Radar Ring
   const xenophanicRadar = new THREE.Group();
   xenophanicRadar.position.y = 21.5;
-  xenophanicRadar.add(new THREE.Mesh(
+  const xenoRadarMesh = new THREE.Mesh(
     new THREE.RingGeometry(43.2, 43.5, 64).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.26, side: THREE.DoubleSide })
-  ));
+    new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })
+  );
+  xenoRadarMesh.renderOrder = 18;
+  xenophanicRadar.add(xenoRadarMesh);
   xenophanicFX.add(xenophanicRadar);
 
   // Subtle Amethyst & Cyan Crystal Dust Motes
@@ -4343,7 +4449,8 @@
   }
   xenoDustGeo.setAttribute('position', new THREE.BufferAttribute(xenoDustPos, 3));
   xenoDustGeo.setAttribute('color', new THREE.BufferAttribute(xenoDustCol, 3));
-  const xenophanicDust = new THREE.Points(xenoDustGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.44, transparent: true, opacity: 0.7 }));
+  const xenophanicDust = new THREE.Points(xenoDustGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.44, transparent: true, opacity: 0.7, depthWrite: false }));
+  xenophanicDust.renderOrder = 21;
   xenophanicFX.add(xenophanicDust);
   xenophanicFX.visible = false;
   scene.add(xenophanicFX);
@@ -4380,8 +4487,9 @@
 
   const sunAstrolabe1 = new THREE.Mesh(
     new THREE.RingGeometry(8.4, 8.68, 56),
-    new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
   );
+  sunAstrolabe1.renderOrder = 18;
   asmodeusSunGroup.add(sunAstrolabe1);
   asmodeiachFX.add(asmodeusSunGroup);
 
@@ -4461,7 +4569,9 @@
   }
   petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPos, 3));
   petalGeo.setAttribute('color', new THREE.BufferAttribute(petalCol, 3));
-  asmodeiachFX.add(new THREE.Points(petalGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.42, transparent: true, opacity: 0.72 })));
+  const petalPoints = new THREE.Points(petalGeo, new THREE.PointsMaterial({ vertexColors: true, size: 0.42, transparent: true, opacity: 0.72, depthWrite: false }));
+  petalPoints.renderOrder = 21;
+  asmodeiachFX.add(petalPoints);
   asmodeiachFX.visible = false;
   scene.add(asmodeiachFX);
 
@@ -6859,8 +6969,8 @@
       trichonSpotlights.forEach(sp => {
         sp.pivot.rotation.x = Math.sin(t * sp.speed + sp.phase) * 0.22;
         sp.pivot.rotation.z = Math.cos(t * sp.speed * 0.8 + sp.phase) * 0.20;
-        sp.coneMat.opacity = (0.08 + smoothedSongEnergy * 0.10 + Math.sin(t * 2.4 + sp.phase) * 0.025) * trAlpha;
-        sp.wireMat.opacity = (0.18 + smoothedSongEnergy * 0.18) * trAlpha;
+        sp.coneMat.opacity = (0.20 + smoothedSongEnergy * 0.22 + Math.sin(t * 2.4 + sp.phase) * 0.04) * trAlpha;
+        sp.wireMat.opacity = (0.38 + smoothedSongEnergy * 0.32) * trAlpha;
       });
 
       trichonLanterns.forEach(ln => {
