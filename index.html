@@ -2731,8 +2731,11 @@
   oceanGeo.rotateX(-Math.PI / 2);
 
   let weatherOceanChop = 0;
-  let sinisterOceanLevel = 0;    // 0 = normal, 0.35 = calmer storm, 1.0 = violent flooding waves
+  let sinisterOceanLevel = 0;    // 0 = normal, 0.35 = calmer storm, 1.0 = storm swells
   let sinisterWaveBarPhase = 0;  // 0..1 repeating every 4 beats at 111 BPM
+  let sinisterCamZoomBoost = 0;  // Additive zoom-out while mushroom blast blooms
+  let sinisterCamTargetYBoost = 0;
+  const sinisterBlastWave = { active: false, x: 0, z: 0, age: 0, maxAge: 9.0 };
   function sampleOceanY(ox, oz, tVal, bassE, midE) {
     const d = Math.hypot(ox, oz);
     const waveAmp = 0.24 + bassE * 0.45 + weatherOceanChop * 0.42;
@@ -2741,11 +2744,30 @@
     if (sinisterOceanLevel > 0.005) {
       const s = sinisterOceanLevel;
       const barRad = sinisterWaveBarPhase * Math.PI * 2;
-      // Dramatic 4-beat rolling storm crest (calmed down slightly for cleaner visibility)
+      // Gentle rolling 4-beat storm swells on Tier 1 so Angel Island stays clearly visible; larger on Tiers 2–3
+      const tierWaveScale = (typeof currentTier !== 'undefined' && currentTier === 1) ? 0.32 : 0.62;
       const sweepCrest = Math.pow(0.5 + 0.5 * Math.cos((ox * 0.042 + oz * 0.030) - barRad), 2.0);
       const ringSurge = Math.sin(d * 0.068 - barRad);
-      const chaoticChop = Math.sin(ox * 0.115 + tVal * 2.6) * Math.cos(oz * 0.105 - tVal * 2.1);
-      y += s * (sweepCrest * 4.2 + ringSurge * 1.55 + chaoticChop * 1.15 - 0.35);
+      const chaoticChop = Math.sin(ox * 0.115 + tVal * 2.4) * Math.cos(oz * 0.105 - tVal * 1.9);
+      y += s * tierWaveScale * (sweepCrest * 3.1 + ringSurge * 1.15 + chaoticChop * 0.78 - 0.85);
+    }
+    if (sinisterBlastWave.active && sinisterBlastWave.age < sinisterBlastWave.maxAge) {
+      const bw = sinisterBlastWave;
+      const bd = Math.hypot(ox - bw.x, oz - bw.z);
+      const waveRadius = bw.age * 36.0;
+      const band = Math.abs(bd - waveRadius);
+      const bwEnv = Math.max(0, 1 - bw.age / bw.maxAge);
+      const frontWidth = 22.0 + bw.age * 5.0;
+      if (band < frontWidth) {
+        const radialFade = 1 - band / frontWidth;
+        const primaryRipple = Math.cos((bd - waveRadius) * 0.28) * 3.8;
+        const trailRipple = Math.sin((bd - waveRadius) * 0.56) * 1.15;
+        y += (primaryRipple + trailRipple) * radialFade * radialFade * bwEnv * 1.35;
+      }
+      if (bd < 24.0 && bw.age < 3.5) {
+        const cFade = (1 - bd / 24.0) * (1 - bw.age / 3.5);
+        y -= Math.cos((bd / 24.0) * Math.PI * 0.5) * 1.4 * cFade;
+      }
     }
     return y;
   }
@@ -6324,6 +6346,10 @@
       mc.dVel[k].vz = Math.sin(a) * spd;
     }
     mc.dGeo.attributes.position.needsUpdate = true;
+    sinisterBlastWave.active = true;
+    sinisterBlastWave.x = x;
+    sinisterBlastWave.z = z;
+    sinisterBlastWave.age = 0;
     weatherState.flashBoost = 0.92;
   }
 
@@ -6424,31 +6450,40 @@
     sinisterAncestorFlames.push({ group: fg, mat: fMat, wireMat: fWireMat, phase: fi * 1.31 });
   });
 
-  // E4c. Massive Red Beam Strike (Xephestian Mobion / Tier 1 — brief blinding strike on "Hell is real")
+  // E4c. Massive Red Beam Strike (Xephestian Mobion / Tier 1 — fired FROM Angel Island through the battleship on "Hell is real")
   const sinisterRedBeam = (() => {
     const grp = new THREE.Group();
     grp.visible = false;
-    const beamH = 165.0;
-    const coreGeo = new THREE.CylinderGeometry(2.1, 2.8, beamH, 12, 1, true);
+    // Unit-height cylinders starting at y=0 extending to y=1 so scaling Y spans Angel Island -> ship -> sky cleanly
+    const coreGeo = new THREE.CylinderGeometry(1.15, 1.55, 1.0, 12, 1, true);
+    coreGeo.translate(0, 0.5, 0);
     const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
     const core = new THREE.Mesh(coreGeo, coreMat);
-    core.position.y = beamH * 0.5 - 6.0;
     core.renderOrder = 30;
-    const outerGeo = new THREE.CylinderGeometry(5.8, 7.6, beamH, 14, 1, true);
+    const outerGeo = new THREE.CylinderGeometry(3.4, 4.5, 1.0, 14, 1, true);
+    outerGeo.translate(0, 0.5, 0);
     const outerMat = new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
     const outer = new THREE.Mesh(outerGeo, outerMat);
-    outer.position.y = beamH * 0.5 - 6.0;
     outer.renderOrder = 29;
     const wireMat = new THREE.LineBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     const wire = new THREE.LineSegments(new THREE.EdgesGeometry(outerGeo, 10), wireMat);
-    wire.position.y = outer.position.y;
     wire.renderOrder = 31;
+    // Muzzle flash on Angel Island firing point (local y = 0)
+    const muzzleMat = new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const muzzle = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2, 1), muzzleMat);
+    muzzle.renderOrder = 31;
+    // Piercing blast ring right where the beam slams through the battleship
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 1.0, 36).rotateX(-Math.PI / 2), ringMat);
     ring.renderOrder = 30;
-    grp.add(outer, core, wire, ring);
+    grp.add(outer, core, wire, muzzle, ring);
     worldEventsGroup.add(grp);
-    return { group: grp, core, coreMat, outer, outerMat, wire, wireMat, ring, ringMat, active: false };
+    return {
+      group: grp, core, coreMat, outer, outerMat, wire, wireMat,
+      muzzle, muzzleMat, ring, ringMat, active: false,
+      tmpUp: new THREE.Vector3(0, 1, 0),
+      tmpDir: new THREE.Vector3()
+    };
   })();
 
   function getSinisterAncestorAngle(sec) {
@@ -6471,14 +6506,14 @@
     const riseFrac = Math.min(1, shipElapsed / 4.2);
     const easeRise = 1 - Math.pow(1 - riseFrac, 3);
     if (currentTier === 1) {
-      // Xephestian Mobion: rise from open sea, circle Angel Island, slowly tighten & accelerate with aggression after 138s
+      // Xephestian Mobion: rise from open sea, circle Angel Island smoothly, gradually tighten & accelerate with aggression after 138s
       const angle = getSinisterAncestorAngle(sec);
       const agg = Math.max(0, Math.min(1, (sec - 138.0) / 12.0));
       const sweepIn = 1 - Math.pow(1 - Math.min(1, shipElapsed / 5.5), 2.4);
       const seaR = 38.0;
       const islandOrbitR = 23.5 - agg * 4.5;
       const orbitR = seaR + (islandOrbitR - seaR) * sweepIn;
-      const cruiseY = 22.5 - agg * 3.8 + Math.sin(shipElapsed * (1.8 + agg * 3.2)) * (0.45 + agg * 0.9);
+      const cruiseY = 22.5 - agg * 2.8 + Math.sin(shipElapsed * 1.35) * 0.24;
       const y = -18.0 + (cruiseY + 18.0) * easeRise;
       return { x: Math.cos(angle) * orbitR, y, z: Math.sin(angle) * orbitR, angle, orbitR, riseFrac, agg };
     }
@@ -6527,6 +6562,8 @@
     sinisterMuzzles.forEach(m => { m.mesh.visible = false; m.age = 99; });
     sinisterMushroom.active = false;
     sinisterMushroom.group.visible = false;
+    sinisterBlastWave.active = false;
+    sinisterBlastWave.age = 0;
     sinisterCityClouds.forEach(cc => { cc.bolt.visible = false; cc.flashLife = 0; cc.bellyMat.opacity = 0; });
     sinisterBombs.forEach(b => { b.active = false; b.group.visible = false; });
     sinisterExplosions.forEach(e => { e.active = false; e.group.visible = false; });
@@ -7310,6 +7347,8 @@
         sinisterRedBeam.group.visible = false;
         sinisterMushroom.active = false;
         sinisterMushroom.group.visible = false;
+        sinisterBlastWave.active = false;
+        sinisterBlastWave.age = 0;
       }
     }
     if (sec < sinisterState.hellAt && (sinisterState.crashStarted || sinisterState.crashImpactDone)) {
@@ -7321,8 +7360,28 @@
       sinisterRedBeam.group.visible = false;
       sinisterMushroom.active = false;
       sinisterMushroom.group.visible = false;
+      sinisterBlastWave.active = false;
+      sinisterBlastWave.age = 0;
     }
     sinisterState.lastSec = sec;
+
+    if (sinisterBlastWave.active) {
+      sinisterBlastWave.age += dt;
+      if (sinisterBlastWave.age >= sinisterBlastWave.maxAge) {
+        sinisterBlastWave.active = false;
+        sinisterBlastWave.age = 0;
+      }
+    }
+
+    // Smooth camera zoom-out boost when the boundless blast/mushroom cloud emerges from the sea
+    const crashElapsedNow = songChoreo.sinisterCrash ? Math.max(0, sec - sinisterState.hellAt) : -1;
+    const crashTotalNow = Math.max(1.2, sinisterState.explosionAt - sinisterState.hellAt);
+    const wantBlastZoom = sinisterMushroom.active || (songChoreo.sinisterCrash && crashElapsedNow >= crashTotalNow - 0.65);
+    const targetZoomBoost = wantBlastZoom ? ((currentTier === 1) ? 98.0 : 92.0) : 0.0;
+    const targetYBoost = wantBlastZoom ? ((currentTier === 1) ? 12.0 : 14.0) : 0.0;
+    const zoomRate = wantBlastZoom ? 2.2 : 0.85;
+    sinisterCamZoomBoost += (targetZoomBoost - sinisterCamZoomBoost) * Math.min(1, dt * zoomRate);
+    sinisterCamTargetYBoost += (targetYBoost - sinisterCamTargetYBoost) * Math.min(1, dt * zoomRate);
 
     // A. Per-city thunderclouds + per-city lightning strikes
     sinisterStormGroup.visible = songChoreo.sinisterClouds;
@@ -7431,30 +7490,30 @@
 
         if (crashElapsed < shudderEnd) {
           const k = crashElapsed / Math.max(0.01, shudderEnd);
-          const shake = 1.65 * (0.35 + 0.65 * k);
-          const sx = sinisterState.crashX + sinisterState.crashHeadingX * (k * 8.0) + Math.sin(t * 42.0) * shake;
-          const sy = sinisterState.crashY - k * 2.5 + Math.cos(t * 38.0) * shake * 0.6;
-          const sz = sinisterState.crashZ + sinisterState.crashHeadingZ * (k * 8.0) + Math.cos(t * 45.0) * shake;
+          const shake = 0.72 * (0.35 + 0.65 * k);
+          const sx = sinisterState.crashX + sinisterState.crashHeadingX * (k * 8.0) + Math.sin(t * 28.0) * shake;
+          const sy = sinisterState.crashY - k * 2.5 + Math.cos(t * 24.0) * shake * 0.45;
+          const sz = sinisterState.crashZ + sinisterState.crashHeadingZ * (k * 8.0) + Math.cos(t * 30.0) * shake;
           activeShipGroup.position.set(sx, sy, sz);
           activeShipGroup.lookAt(
             sx + sinisterState.crashHeadingX * 14.0,
-            sy - k * 6.5,
+            sy - k * 5.8,
             sz + sinisterState.crashHeadingZ * 14.0
           );
-          activeShipGroup.rotation.z += Math.sin(t * 17.0) * 0.18 + k * 0.36;
+          activeShipGroup.rotation.z += Math.sin(t * 10.0) * 0.10 + k * 0.32;
         } else {
           const diveDur = Math.max(0.5, crashTotalDur - shudderEnd);
           const u = Math.min(1, (crashElapsed - shudderEnd) / diveDur);
           const startX = sinisterState.crashX + sinisterState.crashHeadingX * 8.0;
           const startY = sinisterState.crashY - 2.5;
           const startZ = sinisterState.crashZ + sinisterState.crashHeadingZ * 8.0;
-          const spiralAmp = (1 - u) * 7.5 * Math.sin(u * Math.PI);
-          const px = startX + (sinisterState.crashTargetX - startX) * u + Math.cos(u * Math.PI * 5.0) * spiralAmp;
-          const pz = startZ + (sinisterState.crashTargetZ - startZ) * u + Math.sin(u * Math.PI * 5.0) * spiralAmp;
+          const spiralAmp = (1 - u) * 5.2 * Math.sin(u * Math.PI);
+          const px = startX + (sinisterState.crashTargetX - startX) * u + Math.cos(u * Math.PI * 4.0) * spiralAmp;
+          const pz = startZ + (sinisterState.crashTargetZ - startZ) * u + Math.sin(u * Math.PI * 4.0) * spiralAmp;
           const py = startY + (-11.0 - startY) * (u * u);
           activeShipGroup.position.set(px, py, pz);
           activeShipGroup.lookAt(sinisterState.crashTargetX, -24.0, sinisterState.crashTargetZ);
-          activeShipGroup.rotation.z += u * 3.8;
+          activeShipGroup.rotation.z += u * 3.4;
         }
       } else {
         activeShipGroup.visible = false;
@@ -7470,8 +7529,9 @@
       const ahead = getSinisterShipPos(sec + 0.35);
       activeShipGroup.visible = true;
       activeShipGroup.position.set(sp.x, sp.y, sp.z);
-      activeShipGroup.lookAt(ahead.x, ahead.y, ahead.z);
-      activeShipGroup.rotation.z += (0.14 + (sp.agg || 0) * 0.42) * sp.riseFrac;
+      // Level horizontal tangent heading keeps the ship predatory and rock-steady even as speed ramps up
+      activeShipGroup.lookAt(ahead.x, sp.y, ahead.z);
+      activeShipGroup.rotation.z += (0.12 + (sp.agg || 0) * 0.24) * sp.riseFrac;
       if (!isXephestian) {
         sinisterThrusters.forEach((th, idx) => {
           const pulse = 0.85 + Math.sin(t * 22 + idx * 1.7) * 0.22;
@@ -7494,25 +7554,35 @@
       activeFlames.forEach(fl => { fl.group.visible = false; });
     }
 
-    // B1b. Massive Red Beam Strike (Xephestian Mobion / Tier 1 — brief blinding flash at "Hell is real")
+    // B1b. Massive Red Beam Strike (Xephestian Mobion / Tier 1 — fired FROM Angel Island straight through the ship at "Hell is real")
     if (songChoreo.sinisterRedBeam && isXephestian) {
       const bp = Math.max(0, Math.min(1, (sec - sinisterState.hellAt) / 0.34));
       const beamAlpha = bp < 0.2 ? 1.0 : Math.max(0, 1 - (bp - 0.2) / 0.8);
+      const ox = 0.0;
+      const oy = worldState.angelY + 6.4;
+      const oz = 0.0;
       const bx = sinisterState.crashStarted ? sinisterState.crashX : activeShipGroup.position.x;
       const by = sinisterState.crashStarted ? sinisterState.crashY : activeShipGroup.position.y;
       const bz = sinisterState.crashStarted ? sinisterState.crashZ : activeShipGroup.position.z;
+      sinisterRedBeam.tmpDir.set(bx - ox, by - oy, bz - oz);
+      const hitDist = Math.max(1.0, sinisterRedBeam.tmpDir.length());
+      sinisterRedBeam.tmpDir.divideScalar(hitDist);
+      const beamLen = hitDist + 52.0; // Punches cleanly through the battleship and beyond into the sky
       sinisterRedBeam.group.visible = true;
-      sinisterRedBeam.group.position.set(bx, by, bz);
+      sinisterRedBeam.group.position.set(ox, oy, oz);
+      sinisterRedBeam.group.quaternion.setFromUnitVectors(sinisterRedBeam.tmpUp, sinisterRedBeam.tmpDir);
       const widthPulse = 1.15 - bp * 0.45;
-      sinisterRedBeam.core.scale.set(widthPulse, 1, widthPulse);
-      sinisterRedBeam.outer.scale.set(widthPulse * 1.1, 1, widthPulse * 1.1);
-      sinisterRedBeam.wire.scale.copy(sinisterRedBeam.outer.scale);
+      sinisterRedBeam.core.scale.set(widthPulse, beamLen, widthPulse);
+      sinisterRedBeam.outer.scale.set(widthPulse * 1.1, beamLen, widthPulse * 1.1);
+      sinisterRedBeam.wire.scale.set(widthPulse * 1.12, beamLen, widthPulse * 1.12);
       sinisterRedBeam.coreMat.opacity = beamAlpha * 0.98;
       sinisterRedBeam.outerMat.opacity = beamAlpha * 0.72;
       sinisterRedBeam.wireMat.opacity = beamAlpha * 0.90;
-      sinisterRedBeam.ring.position.y = 1.2;
-      sinisterRedBeam.ring.scale.setScalar(6.0 + bp * 26.0);
-      sinisterRedBeam.ringMat.opacity = beamAlpha * 0.92;
+      sinisterRedBeam.muzzle.scale.setScalar(0.85 + bp * 1.4);
+      sinisterRedBeam.muzzleMat.opacity = beamAlpha * 0.98;
+      sinisterRedBeam.ring.position.y = hitDist;
+      sinisterRedBeam.ring.scale.setScalar(5.0 + bp * 24.0);
+      sinisterRedBeam.ringMat.opacity = beamAlpha * 0.94;
       sinisterRedBeam.active = true;
     } else if (sinisterRedBeam.active) {
       sinisterRedBeam.active = false;
@@ -11607,12 +11677,18 @@
     camCtrl.targetY += (camCtrl.goalY - camCtrl.targetY) * Math.min(1, dt * 5);
     camCtrl.targetZ += (camCtrl.goalZ - camCtrl.targetZ) * Math.min(1, dt * 5);
 
+    if (!songChoreo.sinisterActive && (Math.abs(sinisterCamZoomBoost) > 0.05 || Math.abs(sinisterCamTargetYBoost) > 0.05)) {
+      sinisterCamZoomBoost *= Math.max(0, 1 - dt * 1.4);
+      sinisterCamTargetYBoost *= Math.max(0, 1 - dt * 1.4);
+    }
+    const effRadius = Math.min(camera.far * 0.58, camCtrl.radius + sinisterCamZoomBoost);
+    const effTargetY = camCtrl.targetY + sinisterCamTargetYBoost;
     camera.position.set(
-      camCtrl.targetX + camCtrl.radius * Math.sin(camCtrl.phi) * Math.cos(camCtrl.theta),
-      camCtrl.targetY + camCtrl.radius * Math.cos(camCtrl.phi),
-      camCtrl.targetZ + camCtrl.radius * Math.sin(camCtrl.phi) * Math.sin(camCtrl.theta)
+      camCtrl.targetX + effRadius * Math.sin(camCtrl.phi) * Math.cos(camCtrl.theta),
+      effTargetY + effRadius * Math.cos(camCtrl.phi),
+      camCtrl.targetZ + effRadius * Math.sin(camCtrl.phi) * Math.sin(camCtrl.theta)
     );
-    camera.lookAt(camCtrl.targetX, camCtrl.targetY, camCtrl.targetZ);
+    camera.lookAt(camCtrl.targetX, effTargetY, camCtrl.targetZ);
 
     renderer.render(scene, camera);
   }
