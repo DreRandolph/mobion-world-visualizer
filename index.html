@@ -188,6 +188,58 @@
     animation: dcbCanvasPulse 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
+  /* Live Synced .lrc Lyrics Overlay */
+  #lyrics-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: calc(136px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(860px, calc(100vw - 36px));
+    z-index: 9;
+    pointer-events: none;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    padding: 8px 18px;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at center, rgba(6, 9, 19, 0.68) 0%, rgba(6, 9, 19, 0.32) 68%, transparent 100%);
+    transition: opacity 0.22s ease, bottom 0.28s ease;
+  }
+  #lyrics-overlay.visible { display: flex; }
+  body.zen-mode #lyrics-overlay {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .lyrics-current {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: clamp(16px, 2.2vw, 24px);
+    font-weight: 700;
+    line-height: 1.28;
+    color: #ffffff;
+    white-space: pre-line;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 20px var(--accent-soft);
+    letter-spacing: 0.01em;
+  }
+  .lyrics-next {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: clamp(11.5px, 1.35vw, 14px);
+    font-weight: 500;
+    line-height: 1.3;
+    color: rgba(226, 232, 240, 0.56);
+    white-space: pre-line;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  }
+  @media (max-width: 780px) {
+    #lyrics-overlay {
+      bottom: calc(206px + env(safe-area-inset-bottom));
+      padding: 6px 12px;
+    }
+    body.zen-mode #lyrics-overlay {
+      bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  }
+
   .vignette {
     position: fixed;
     inset: 0;
@@ -1746,6 +1798,10 @@
   <div id="dcb-solo"><span id="dcb-solo-text">TRACK</span></div>
   <div id="dcb-pulse-flash"></div>
 </div>
+<div id="lyrics-overlay" aria-live="off">
+  <div class="lyrics-current" id="lyrics-current"></div>
+  <div class="lyrics-next" id="lyrics-next"></div>
+</div>
 <div class="vignette"></div>
 
 <div id="fallback-msg">
@@ -1892,6 +1948,12 @@
           <button class="viz-btn" id="viz-custom-btn" title="Customize Crater Hole Audio Visualizer & Song Island FX" aria-expanded="false" aria-controls="island-viz-panel">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="14" x2="4" y2="10"/><line x1="8" y1="18" x2="8" y2="6"/><line x1="12" y1="21" x2="12" y2="3"/><line x1="16" y1="17" x2="16" y2="7"/><line x1="20" y1="14" x2="20" y2="10"/></svg>
             <span>Crater Viz</span>
+          </button>
+          <button class="icon-btn" id="load-folder-btn" title="Load Sinister Minds folder (MP3 + .lrc, auto-ordered)" aria-label="Load Album Folder" style="width:30px;height:30px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <button class="icon-btn active-ctrl" id="lyrics-toggle-btn" title="Toggle Synced Lyrics (.lrc)" aria-label="Toggle Synced Lyrics" aria-pressed="true" style="width:30px;height:30px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
           </button>
           <button class="icon-btn" id="queue-btn" title="Playlist Queue" aria-label="Queue" aria-expanded="false" aria-controls="queue-panel" style="width:30px;height:30px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
@@ -2091,14 +2153,19 @@
   </div>
   <div class="drawer-body">
     <div class="section-box">
-      <h3>Local Audio · Web Audio Reactivity</h3>
+      <h3>Local Audio · Web Audio Reactivity &amp; .lrc Lyrics</h3>
       <p class="note-text">
-        Upload <code>.mp3</code>, <code>.wav</code>, or <code>.ogg</code> tracks to drive real-time Web Audio API frequency analysis—pulsing mountain peaks, ocean ripples, waterfalls, and the visualizer bars directly on the beat.
+        Load your <strong>Sinister Minds</strong> folder (MP3/WAV/FLAC + matching <code>.lrc</code> files) to auto-sort tracks into official album order with real-time Web Audio beat reactivity and live synced lyrics.
       </p>
+      <button class="btn btn-solid" id="sources-load-folder-btn" style="width:100%; justify-content:center; padding:9px 12px; font-size:12px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Load Sinister Minds Folder (Auto-Ordered)
+      </button>
+      <input type="file" id="folder-file-input" webkitdirectory directory multiple hidden />
       <label class="upload-zone" id="upload-zone">
-        <strong>Drop audio files or click to browse</strong>
+        <strong>Drop audio &amp; .lrc files or click to browse</strong>
         <span>Assigned to the active playlist immediately</span>
-        <input type="file" id="audio-file-input" accept="audio/*" multiple hidden />
+        <input type="file" id="audio-file-input" accept="audio/*,.lrc" multiple hidden />
       </label>
       <div class="local-list" id="local-track-list">
         <div class="note-text" style="text-align:center; padding:6px;">No local tracks loaded yet. Bottom bar uses YouTube Music.</div>
@@ -6461,6 +6528,7 @@
   function updateWorldEvents(dt, t) {
     evaluateSongChoreography();
     updateSinisterFX(dt, t);
+    if (typeof updateSyncedLyrics === 'function') updateSyncedLyrics();
     const enabled = !!(vizConfig && vizConfig.randomEvents);
 
     // 1. MULTI-LEVEL RAIN & THUNDERSTORM UPDATE (All 4 stages + Song Choreography override)
@@ -8434,27 +8502,307 @@
     if (len > 0 && usingLocalAudio) { currentTrackIdx = (currentTrackIdx + 1) % len; loadTrackDisplay(); }
   });
 
-  // Local audio upload
+  // Canonical Sinister Minds (Churgney Gurgney) Official Tracklist Order (17 tracks incl. St. Solis)
+  const SINISTER_MINDS_TRACK_RULES = [
+    { rank: 0,  re: /\bwelcome\s+home\b/i },
+    { rank: 1,  re: /\bi\s+miss\s+the\s+quiet\b/i },
+    { rank: 2,  re: /\byou\s+must\s+answer\b/i },
+    { rank: 4,  re: /\bbig\s+misser\b/i },
+    { rank: 5,  re: /\bi\s+did\s+that\b/i },
+    { rank: 6,  re: /\bmeat\s*show\b/i },
+    { rank: 7,  re: /\bbeauty\b/i },
+    { rank: 8,  re: /\bscars\b/i },
+    { rank: 9,  re: /\b(?:the\s+)?fire\s+rises\b/i },
+    { rank: 11, re: /\bfeel\s+that\s+dread\b/i },
+    { rank: 12, re: /\brun\s*away\b/i },
+    { rank: 13, re: /\bst\.?\s*solis\b/i },
+    { rank: 14, re: /\bred[\s\-]+handed\b/i },
+    { rank: 15, re: /\bone\s+last\s+ask\b/i },
+    { rank: 16, re: /\bdon['’]?t\s+come\s+back\b/i }
+  ];
+
+  function getSinisterTrackRank(rawName) {
+    const str = String(rawName || '').replace(/\.[^.]+$/, '');
+    for (let i = 0; i < SINISTER_MINDS_TRACK_RULES.length; i++) {
+      if (SINISTER_MINDS_TRACK_RULES[i].re.test(str)) return SINISTER_MINDS_TRACK_RULES[i].rank;
+    }
+    // Strip album title "Sinister Minds" before testing "Minds" (rank 3) and "Sinister" (rank 10)
+    const stripped = str.replace(/\bsinister\s+minds\b/gi, ' ');
+    if (/\bsinister\b/i.test(stripped)) return 10;
+    if (/\bminds\b/i.test(stripped)) return 3;
+    return 999;
+  }
+
+  function normalizeTrackMatchKey(rawName) {
+    return String(rawName || '')
+      .replace(/\.[^.]+$/, '')
+      .replace(/^\s*\d+\s*[\.\-_)\]]+\s*/, '')
+      .replace(/\s*[\(\[](?:feat\.?|ft\.?|official|lyric|audio|video|hd|hq)[^\)\]]*[\)\]]/gi, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function parseLrc(text) {
+    const rawLines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    let titleTag = '';
+    const entries = [];
+    for (let i = 0; i < rawLines.length; i++) {
+      const line = rawLines[i].trim();
+      if (!line) continue;
+      const tiMatch = line.match(/^\[ti:([^\]]+)\]$/i);
+      if (tiMatch) { titleTag = tiMatch[1].trim(); continue; }
+      const timeRegex = /\[(\d{1,2}):(\d{2})(?:[\.:](\d{1,3}))?\]/g;
+      const times = [];
+      let m;
+      while ((m = timeRegex.exec(line)) !== null) {
+        const mins = parseInt(m[1], 10);
+        const secs = parseInt(m[2], 10);
+        const fracStr = m[3] || '0';
+        const frac = fracStr.length === 3 ? (parseInt(fracStr, 10) / 1000) : (parseInt(fracStr, 10) / Math.pow(10, fracStr.length));
+        times.push(mins * 60 + secs + frac);
+      }
+      if (!times.length) continue;
+      const lyricText = line.replace(timeRegex, '').trim();
+      times.forEach(tSec => entries.push({ time: tSec, text: lyricText }));
+    }
+    entries.sort((a, b) => a.time - b.time);
+    // Merge simultaneous timestamps (e.g. dual vocals in I Did That) into stacked lines
+    const merged = [];
+    for (let i = 0; i < entries.length; i++) {
+      const cur = entries[i];
+      const prev = merged.length ? merged[merged.length - 1] : null;
+      if (prev && Math.abs(cur.time - prev.time) < 0.025) {
+        if (cur.text) prev.text = prev.text ? `${prev.text}\n${cur.text}` : cur.text;
+      } else {
+        merged.push({ time: cur.time, text: cur.text });
+      }
+    }
+    return { cues: merged, titleTag };
+  }
+
+  // Live Synced Lyrics Overlay Engine
+  const lyricsOverlayEl = document.getElementById('lyrics-overlay');
+  const lyricsCurrentEl = document.getElementById('lyrics-current');
+  const lyricsNextEl = document.getElementById('lyrics-next');
+  const lyricsToggleBtn = document.getElementById('lyrics-toggle-btn');
+  let lyricsEnabled = true;
+  let lastLyricsRenderKey = '';
+
+  function hideLyricsOverlay() {
+    if (lastLyricsRenderKey === 'HIDDEN') return;
+    lastLyricsRenderKey = 'HIDDEN';
+    if (lyricsOverlayEl) lyricsOverlayEl.classList.remove('visible');
+    if (lyricsCurrentEl) lyricsCurrentEl.textContent = '';
+    if (lyricsNextEl) lyricsNextEl.textContent = '';
+  }
+
+  function updateSyncedLyrics() {
+    if (!lyricsEnabled || !usingLocalAudio || !isPlaying || audioEl.paused) {
+      hideLyricsOverlay();
+      return;
+    }
+    // Never overlap Don't Come Back's full-screen blackout or massive word loops
+    if (dcbState && dcbState.visible && dcbState.lastCueKey && dcbState.lastCueKey !== 'IDLE') {
+      hideLyricsOverlay();
+      return;
+    }
+    const slotIdx = getActiveAudioSlotIdx();
+    const activeLocal = getActiveLocalTrack(slotIdx);
+    const cues = activeLocal && activeLocal.track && activeLocal.track.lrcCues;
+    if (!cues || !cues.length) {
+      hideLyricsOverlay();
+      return;
+    }
+    const sec = audioEl.currentTime || 0;
+    let activeIdx = -1;
+    for (let i = 0; i < cues.length; i++) {
+      if (sec >= cues[i].time) activeIdx = i;
+      else break;
+    }
+    const curText = activeIdx >= 0 ? cues[activeIdx].text : '';
+    let nextText = '';
+    for (let j = activeIdx + 1; j < cues.length; j++) {
+      if (cues[j].text) { nextText = cues[j].text; break; }
+    }
+    if (!curText && !nextText) {
+      hideLyricsOverlay();
+      return;
+    }
+    const renderKey = `${slotIdx}:${activeLocal.origIdx}:${activeIdx}`;
+    if (renderKey === lastLyricsRenderKey) return;
+    lastLyricsRenderKey = renderKey;
+    if (lyricsOverlayEl) lyricsOverlayEl.classList.add('visible');
+    if (lyricsCurrentEl) lyricsCurrentEl.textContent = curText || '· · ·';
+    if (lyricsNextEl) lyricsNextEl.textContent = nextText;
+  }
+
+  if (lyricsToggleBtn) {
+    lyricsToggleBtn.addEventListener('click', () => {
+      lyricsEnabled = !lyricsEnabled;
+      lyricsToggleBtn.classList.toggle('active-ctrl', lyricsEnabled);
+      lyricsToggleBtn.setAttribute('aria-pressed', String(lyricsEnabled));
+      if (!lyricsEnabled) hideLyricsOverlay();
+      showToast(lyricsEnabled ? 'Synced lyrics enabled' : 'Synced lyrics hidden');
+    });
+  }
+
+  // Local audio & folder upload (with automatic Sinister Minds track ordering & .lrc pairing)
   const uploadZone = document.getElementById('upload-zone');
   const fileInput = document.getElementById('audio-file-input');
-  function handleFiles(files) {
+  const folderInput = document.getElementById('folder-file-input');
+
+  async function handleFiles(files, opts = {}) {
+    const fileArr = Array.from(files || []);
+    if (!fileArr.length) return;
+
+    const forceSinister = !!opts.forceSinister;
+    if (forceSinister) {
+      activeAlbumId = 'sinister_minds';
+      syncAlbumPillUI();
+    }
     const slotIdx = getActiveAudioSlotIdx();
+    const isSinisterSlot = slotIdx === CROSS_ISLAND_ALBUMS.sinister_minds.localSlot;
+
+    const audioFiles = [];
+    const lrcFiles = [];
+    fileArr.forEach(f => {
+      const name = f.name || '';
+      if (/\.lrc$/i.test(name)) {
+        lrcFiles.push(f);
+      } else if ((f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|flac)$/i.test(name)) {
+        audioFiles.push(f);
+      }
+    });
+
+    // Parse all .lrc files in the selection/folder
+    const lrcByKey = new Map();
+    const lrcByRank = new Map();
+    for (let i = 0; i < lrcFiles.length; i++) {
+      try {
+        const lf = lrcFiles[i];
+        const raw = await lf.text();
+        const parsed = parseLrc(raw);
+        if (!parsed.cues.length) continue;
+        const k1 = normalizeTrackMatchKey(lf.name);
+        if (k1) lrcByKey.set(k1, parsed.cues);
+        if (parsed.titleTag) {
+          const k2 = normalizeTrackMatchKey(parsed.titleTag);
+          if (k2) lrcByKey.set(k2, parsed.cues);
+        }
+        const rank = getSinisterTrackRank(lf.name);
+        if (rank < 999) lrcByRank.set(rank, parsed.cues);
+        else if (parsed.titleTag) {
+          const r2 = getSinisterTrackRank(parsed.titleTag);
+          if (r2 < 999) lrcByRank.set(r2, parsed.cues);
+        }
+      } catch (_) {}
+    }
+
+    // If replacing the whole album folder, clean up old URLs first
+    if (opts.replaceExisting && audioFiles.length > 0) {
+      localTracks[slotIdx].forEach(t => { try { if (t.url) URL.revokeObjectURL(t.url); } catch (_) {} });
+      localTracks[slotIdx] = [];
+    }
+
     let added = 0;
-    Array.from(files).forEach(f => {
-      if (!f.type.startsWith('audio/') && !/\.(mp3|wav|ogg|m4a)$/i.test(f.name)) return;
-      localTracks[slotIdx].push({ name: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) });
+    audioFiles.forEach(f => {
+      const cleanName = f.name.replace(/\.[^.]+$/, '');
+      const rank = getSinisterTrackRank(cleanName);
+      localTracks[slotIdx].push({
+        name: cleanName,
+        url: URL.createObjectURL(f),
+        rank,
+        lrcCues: null
+      });
       added++;
     });
+
+    // Pair .lrc files to all tracks in the active slot (works even if .lrc files are dropped separately!)
+    let pairedLrcCount = 0;
+    localTracks[slotIdx].forEach(t => {
+      const key = normalizeTrackMatchKey(t.name);
+      const rank = typeof t.rank === 'number' ? t.rank : getSinisterTrackRank(t.name);
+      const matched = lrcByKey.get(key) || (isSinisterSlot && rank < 999 ? lrcByRank.get(rank) : null);
+      if (matched) t.lrcCues = matched;
+      if (t.lrcCues && t.lrcCues.length) pairedLrcCount++;
+    });
+
+    // Always sort Sinister Minds tracks into the official 17-track album order!
+    if (isSinisterSlot && localTracks[slotIdx].length > 1) {
+      localTracks[slotIdx].sort((a, b) => {
+        const ra = typeof a.rank === 'number' ? a.rank : getSinisterTrackRank(a.name);
+        const rb = typeof b.rank === 'number' ? b.rank : getSinisterTrackRank(b.name);
+        if (ra !== rb) return ra - rb;
+        return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+      });
+    }
+
     if (added > 0) {
       usingLocalAudio = true;
       ytPlayingState = false;
       rebuildLocalPlayOrder(slotIdx, ytShuffleOn);
-      currentTrackIdx = ytShuffleOn ? 0 : (localTracks[slotIdx].length - added);
+      currentTrackIdx = (opts.replaceExisting || isSinisterSlot || ytShuffleOn) ? 0 : (localTracks[slotIdx].length - added);
       isPlaying = true;
+      lastLyricsRenderKey = '';
       loadTrackDisplay();
-      showToast(`Loaded ${added} local track${added > 1 ? 's' : ''}`);
+      if (opts.closeDrawerOnSuccess) openDrawer(false);
+      const lrcNote = pairedLrcCount > 0 ? ` + ${pairedLrcCount} .lrc lyrics` : '';
+      const orderNote = isSinisterSlot ? ' in album order' : '';
+      showToast(`Loaded ${added} track${added > 1 ? 's' : ''}${lrcNote}${orderNote}`);
+    } else if (lrcFiles.length > 0) {
+      lastLyricsRenderKey = '';
+      renderLocalTrackList();
+      showToast(`Paired ${pairedLrcCount} .lrc lyric file${pairedLrcCount === 1 ? '' : 's'}`);
     }
   }
+
+  async function collectDirectoryFiles(dirHandle, depth = 0) {
+    const collected = [];
+    for await (const entry of dirHandle.values()) {
+      if (entry.kind === 'file') {
+        try { collected.push(await entry.getFile()); } catch (_) {}
+      } else if (entry.kind === 'directory' && depth < 2) {
+        const nested = await collectDirectoryFiles(entry, depth + 1);
+        nested.forEach(f => collected.push(f));
+      }
+    }
+    return collected;
+  }
+
+  async function openSinisterFolderPicker() {
+    if (typeof window.showDirectoryPicker === 'function') {
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+        const files = await collectDirectoryFiles(dirHandle, 0);
+        if (files.length > 0) {
+          await handleFiles(files, { forceSinister: true, replaceExisting: true, closeDrawerOnSuccess: true });
+        } else {
+          showToast('No audio or .lrc files found in that folder');
+        }
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (folderInput) {
+      folderInput.value = '';
+      folderInput.click();
+    }
+  }
+
+  const loadFolderBtn = document.getElementById('load-folder-btn');
+  const sourcesLoadFolderBtn = document.getElementById('sources-load-folder-btn');
+  if (loadFolderBtn) loadFolderBtn.addEventListener('click', () => openSinisterFolderPicker());
+  if (sourcesLoadFolderBtn) sourcesLoadFolderBtn.addEventListener('click', () => openSinisterFolderPicker());
+  if (folderInput) {
+    folderInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length) {
+        handleFiles(e.target.files, { forceSinister: true, replaceExisting: true, closeDrawerOnSuccess: true });
+      }
+    });
+  }
+
   fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
   uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('drag'); });
   uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
@@ -8477,17 +8825,27 @@
       row.className = 'local-item' + (usingLocalAudio && idx === activeOrigIdx ? ' playing' : '');
       const nameSpan = document.createElement('span');
       nameSpan.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-      nameSpan.textContent = t.name;
+      nameSpan.textContent = `${idx + 1}. ${t.name}`;
+      const rightMeta = document.createElement('span');
+      rightMeta.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-shrink:0;';
+      if (t.lrcCues && t.lrcCues.length) {
+        const lrcTag = document.createElement('span');
+        lrcTag.style.cssText = 'font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;background:rgba(59,130,246,0.22);border:1px solid rgba(59,130,246,0.5);color:#93c5fd;';
+        lrcTag.textContent = 'LRC';
+        rightMeta.appendChild(lrcTag);
+      }
       const playSpan = document.createElement('span');
       playSpan.style.cssText = 'font-size:10px;opacity:0.7;';
       playSpan.textContent = 'Play';
-      row.append(nameSpan, playSpan);
+      rightMeta.appendChild(playSpan);
+      row.append(nameSpan, rightMeta);
       row.addEventListener('click', () => {
         usingLocalAudio = true;
         ytPlayingState = false;
         const posInOrder = order.indexOf(idx);
         currentTrackIdx = posInOrder >= 0 ? posInOrder : idx;
         isPlaying = true;
+        lastLyricsRenderKey = '';
         loadTrackDisplay();
       });
       listEl.appendChild(row);
