@@ -126,19 +126,22 @@
     display: none;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
-    padding: 0 1.2vw;
+    padding: 0 1.4vw;
     overflow: hidden;
+  }
+  #dcb-trio.has-back {
+    padding-top: 9vh;
   }
   .dcb-word {
     font-family: 'Times New Roman', Georgia, serif;
     font-weight: 700;
     color: #ffffff;
-    font-size: clamp(52px, 14.4vw, 255px);
-    line-height: 0.82;
+    font-size: clamp(50px, 13.6vw, 236px);
+    line-height: 0.84;
     letter-spacing: -0.04em;
     white-space: nowrap;
     visibility: hidden;
-    transform: scaleY(3.15) scaleX(0.75);
+    transform: scaleY(2.3) scaleX(0.76);
     text-shadow: 0 0 36px rgba(255, 255, 255, 0.5), 0 10px 42px rgba(0, 0, 0, 0.9);
     user-select: none;
   }
@@ -162,9 +165,60 @@
     line-height: 0.8;
     letter-spacing: -0.03em;
     white-space: nowrap;
-    transform: scaleY(2.6) scaleX(0.84);
+    transform: scaleY(2.5) scaleX(0.84);
     text-shadow: 0 0 46px rgba(255, 255, 255, 0.6), 0 12px 50px rgba(0, 0, 0, 0.94);
     user-select: none;
+  }
+  #dcb-loop-lyric {
+    position: fixed;
+    display: none;
+    pointer-events: none;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    color: #ffffff;
+    text-align: center;
+    line-height: 1.24;
+    letter-spacing: 0.015em;
+    z-index: 10002;
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: rgba(5, 7, 14, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98), 0 0 20px rgba(220, 38, 38, 0.82);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  #dcb-loop-lyric.pos-mid {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(16px, 2.3vw, 28px);
+    max-width: 34vw;
+  }
+  #dcb-loop-lyric.pos-right {
+    left: 83%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(15px, 2.15vw, 26px);
+    max-width: 30vw;
+  }
+  #dcb-loop-lyric.pos-above {
+    left: 50%;
+    top: 8vh;
+    transform: translateX(-50%);
+    font-size: clamp(18px, 2.6vw, 32px);
+    max-width: 82vw;
+  }
+  #dcb-loop-lyric.pos-over {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(19px, 2.9vw, 36px);
+    max-width: 84vw;
+    background: rgba(5, 7, 14, 0.84);
+    border-color: rgba(255, 255, 255, 0.24);
+    text-shadow: 0 3px 18px rgba(0, 0, 0, 0.98), 0 0 24px rgba(220, 38, 38, 0.88);
   }
   #dcb-pulse-flash {
     position: fixed;
@@ -2687,11 +2741,11 @@
     if (sinisterOceanLevel > 0.005) {
       const s = sinisterOceanLevel;
       const barRad = sinisterWaveBarPhase * Math.PI * 2;
-      // Massive 4-beat rolling tsunami crest sweeping across the entire map (can flood shorelines!)
-      const sweepCrest = Math.pow(0.5 + 0.5 * Math.cos((ox * 0.042 + oz * 0.030) - barRad), 2.1);
+      // Dramatic 4-beat rolling storm crest (calmed down slightly for cleaner visibility)
+      const sweepCrest = Math.pow(0.5 + 0.5 * Math.cos((ox * 0.042 + oz * 0.030) - barRad), 2.0);
       const ringSurge = Math.sin(d * 0.068 - barRad);
-      const chaoticChop = Math.sin(ox * 0.115 + tVal * 2.9) * Math.cos(oz * 0.105 - tVal * 2.4);
-      y += s * (sweepCrest * 6.8 + ringSurge * 2.4 + chaoticChop * 1.9 - 0.6);
+      const chaoticChop = Math.sin(ox * 0.115 + tVal * 2.6) * Math.cos(oz * 0.105 - tVal * 2.1);
+      y += s * (sweepCrest * 4.2 + ringSurge * 1.55 + chaoticChop * 1.15 - 0.35);
     }
     return y;
   }
@@ -6132,6 +6186,147 @@
     return { group: grp, flames };
   })();
 
+  // E4. Attached Hull Flames on the Battleship (bursts into flames on "Hell is real")
+  const sinisterShipFlames = [];
+  [
+    [0, 2.2, 0, 3.8, 9.5], [-4.8, 1.4, -2.5, 2.8, 7.6], [4.8, 1.4, -2.5, 2.8, 7.6],
+    [0, 3.6, -5.0, 3.4, 10.5], [-2.2, 1.6, 8.5, 2.5, 6.8], [2.4, 1.6, 6.0, 2.4, 6.5],
+    [0, 5.2, -3.2, 2.9, 8.8], [0, 1.2, 13.0, 2.6, 7.2]
+  ].forEach(([fx, fy, fz, fr, fh], fi) => {
+    const fg = new THREE.Group();
+    fg.position.set(fx, fy, fz);
+    fg.visible = false;
+    const fCol = fi % 3 === 0 ? 0xfef08a : (fi % 3 === 1 ? 0xf97316 : 0xef4444);
+    const fGeo = new THREE.ConeGeometry(fr, fh, 6);
+    fGeo.translate(0, fh * 0.45, 0);
+    const fMat = new THREE.MeshBasicMaterial({ color: fCol, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const fMesh = new THREE.Mesh(fGeo, fMat);
+    fMesh.renderOrder = 25;
+    const fWireMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const fWire = new THREE.LineSegments(new THREE.EdgesGeometry(fGeo, 10), fWireMat);
+    fWire.renderOrder = 26;
+    fg.add(fMesh, fWire);
+    sinisterBattleshipGroup.add(fg);
+    sinisterShipFlames.push({ group: fg, mat: fMat, wireMat: fWireMat, phase: fi * 1.18 });
+  });
+
+  // E5. City Anti-Air Tracers & Muzzle Flashes (fired at battleship on "Chaos reigns, make it rain")
+  const sinisterTracers = [];
+  for (let i = 0; i < 20; i++) {
+    const tg = new THREE.Group();
+    tg.visible = false;
+    const boltGeo = new THREE.CylinderGeometry(0.18, 0.42, 6.2, 5);
+    boltGeo.rotateX(Math.PI / 2);
+    const boltCol = i % 2 === 0 ? 0x38bdf8 : 0xfbbf24;
+    const boltMat = new THREE.MeshBasicMaterial({ color: boltCol, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const bolt = new THREE.Mesh(boltGeo, boltMat);
+    bolt.renderOrder = 24;
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.55, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    tip.position.z = 2.9;
+    tip.renderOrder = 25;
+    tg.add(bolt, tip);
+    worldEventsGroup.add(tg);
+    sinisterTracers.push({ group: tg, active: false, age: 0, dur: 0.36, sx: 0, sy: 0, sz: 0, tx: 0, ty: 0, tz: 0 });
+  }
+  const sinisterMuzzles = [];
+  for (let i = 0; i < 8; i++) {
+    const mm = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1.8, 7, 7), mm);
+    m.visible = false;
+    m.renderOrder = 25;
+    worldEventsGroup.add(m);
+    sinisterMuzzles.push({ mesh: m, mat: mm, age: 99, maxAge: 0.16 });
+  }
+
+  // E6. Massive 3D Mushroom Cloud Explosion (sea impact after "Hell is real")
+  const sinisterMushroom = (() => {
+    const grp = new THREE.Group();
+    grp.visible = false;
+
+    const stemGeo = new THREE.CylinderGeometry(7.2, 11.5, 42.0, 14, 6, true);
+    stemGeo.translate(0, 21.0, 0);
+    const stemMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const stem = new THREE.Mesh(stemGeo, stemMat);
+    stem.renderOrder = 26;
+    const stemWireMat = new THREE.LineBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const stemWire = new THREE.LineSegments(new THREE.EdgesGeometry(stemGeo, 8), stemWireMat);
+    stemWire.renderOrder = 27;
+
+    const capGeo = new THREE.SphereGeometry(22.0, 16, 12);
+    capGeo.scale(1.28, 0.56, 1.28);
+    const capMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const cap = new THREE.Mesh(capGeo, capMat);
+    cap.renderOrder = 26;
+    const capWireMat = new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const capWire = new THREE.LineSegments(new THREE.EdgesGeometry(capGeo, 10), capWireMat);
+    capWire.renderOrder = 27;
+
+    const skirtGeo = new THREE.TorusGeometry(19.5, 6.2, 10, 24).rotateX(Math.PI / 2);
+    const skirtMat = new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const skirt = new THREE.Mesh(skirtGeo, skirtMat);
+    skirt.renderOrder = 26;
+
+    const coreFlashMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const coreFlash = new THREE.Mesh(new THREE.IcosahedronGeometry(14.0, 2), coreFlashMat);
+    coreFlash.renderOrder = 28;
+
+    const shockMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const shockRing = new THREE.Mesh(new THREE.RingGeometry(0.76, 1.0, 56).rotateX(-Math.PI / 2), shockMat);
+    shockRing.position.y = 1.2;
+    shockRing.renderOrder = 25;
+
+    const shockMat2 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const shockRing2 = new THREE.Mesh(new THREE.RingGeometry(0.84, 1.0, 56).rotateX(-Math.PI / 2), shockMat2);
+    shockRing2.position.y = 0.8;
+    shockRing2.renderOrder = 24;
+
+    const dCount = 90;
+    const dGeo = new THREE.BufferGeometry();
+    const dPos = new Float32Array(dCount * 3);
+    const dCol = new Float32Array(dCount * 3);
+    const dVel = [];
+    const mPal = [0xffffff, 0xfef08a, 0xf97316, 0xef4444];
+    for (let k = 0; k < dCount; k++) {
+      const c = new THREE.Color(mPal[k % mPal.length]);
+      dCol[k * 3] = c.r; dCol[k * 3 + 1] = c.g; dCol[k * 3 + 2] = c.b;
+      dVel.push({ vx: 0, vy: 0, vz: 0 });
+    }
+    dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+    dGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
+    const dMat = new THREE.PointsMaterial({ vertexColors: true, size: 1.55, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const debris = new THREE.Points(dGeo, dMat);
+    debris.renderOrder = 28;
+
+    grp.add(stem, stemWire, cap, capWire, skirt, coreFlash, shockRing, shockRing2, debris);
+    worldEventsGroup.add(grp);
+    return {
+      group: grp, stem, stemMat, stemWire, stemWireMat, cap, capMat, capWire, capWireMat,
+      skirt, skirtMat, coreFlash, coreFlashMat, shockRing, shockMat, shockRing2, shockMat2,
+      debris, dGeo, dMat, dVel, active: false, age: 0, maxAge: 6.5
+    };
+  })();
+
+  function triggerSinisterMushroom(x, z) {
+    const mc = sinisterMushroom;
+    mc.active = true;
+    mc.age = 0;
+    mc.group.position.set(x, 0.4, z);
+    mc.group.visible = true;
+    const pArr = mc.dGeo.attributes.position.array;
+    for (let k = 0; k < mc.dVel.length; k++) {
+      pArr[k * 3] = (Math.random() - 0.5) * 6.0;
+      pArr[k * 3 + 1] = 2.0 + Math.random() * 4.0;
+      pArr[k * 3 + 2] = (Math.random() - 0.5) * 6.0;
+      const a = Math.random() * Math.PI * 2;
+      const spd = 8.0 + Math.random() * 28.0;
+      mc.dVel[k].vx = Math.cos(a) * spd;
+      mc.dVel[k].vy = 18.0 + Math.random() * 34.0;
+      mc.dVel[k].vz = Math.sin(a) * spd;
+    }
+    mc.dGeo.attributes.position.needsUpdate = true;
+    weatherState.flashBoost = 0.92;
+  }
+
   function getSinisterShipPos(sec) {
     const shipElapsed = Math.max(0, sec - 112.0);
     const angle = -0.8 + shipElapsed * 0.195;
@@ -6157,13 +6352,27 @@
     breachTriggered: false,
     breachAge: 99,
     breachX: 0,
-    breachZ: 0
+    breachZ: 0,
+    tracerCooldown: 0.08,
+    crashStarted: false,
+    crashImpactDone: false,
+    crashX: 0, crashY: 30, crashZ: 0,
+    crashTargetX: 0, crashTargetZ: 0,
+    crashHeadingX: 0, crashHeadingZ: 0,
+    chaosAt: 144.0,
+    hellAt: 150.5,
+    cachedLrcRef: null
   };
 
   function resetSinisterFX() {
     sinisterStormGroup.visible = false;
     sinisterBattleshipGroup.visible = false;
     sinisterBreachRing.visible = false;
+    sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+    sinisterTracers.forEach(tr => { tr.active = false; tr.group.visible = false; });
+    sinisterMuzzles.forEach(m => { m.mesh.visible = false; m.age = 99; });
+    sinisterMushroom.active = false;
+    sinisterMushroom.group.visible = false;
     sinisterCityClouds.forEach(cc => { cc.bolt.visible = false; cc.flashLife = 0; cc.bellyMat.opacity = 0; });
     sinisterBombs.forEach(b => { b.active = false; b.group.visible = false; });
     sinisterExplosions.forEach(e => { e.active = false; e.group.visible = false; });
@@ -6171,6 +6380,9 @@
     sinisterState.lastBeatIdx = -999;
     sinisterState.breachTriggered = false;
     sinisterState.breachAge = 99;
+    sinisterState.crashStarted = false;
+    sinisterState.crashImpactDone = false;
+    sinisterState.cachedLrcRef = null;
   }
 
   // Unified Canonical Sinister Minds Track Matcher (used by both Folder Sorter & Song Choreography Engine)
@@ -6232,7 +6444,11 @@
     sinisterSec: 0,
     sinisterClouds: false,
     sinisterShip: false,
-    sinisterBombs: false
+    sinisterBombs: false,
+    sinisterCityFire: false,
+    sinisterCrash: false,
+    sinisterChaosAt: 144.0,
+    sinisterHellAt: 150.5
   };
 
   const dcbStageEl = document.getElementById('dcb-stage-overlay');
@@ -6247,15 +6463,31 @@
   const dcbPulseFlashEl = document.getElementById('dcb-pulse-flash');
   const canvasContainerEl = document.getElementById('canvas-container');
 
+  // Cumulative -1.0s shift from original timestamps (red 5.0-19.0, blackout 19.0-21.5)
   const DCB_LOOPS = [
-    { dont: 70.5,  come: 74.5,  back: 78.5,  solo: 80.5,  word: 'TRACK' }, // 1:10.5, 1:14.5, 1:18.5, 1:20.5
-    { dont: 152.0, come: 156.0, back: 160.0, solo: 162.0, word: 'BLACK' }, // 2:32.0, 2:36.0, 2:40.0, 2:42.0
-    { dont: 227.0, come: 231.0, back: 235.0, solo: 237.0, word: 'KNACK' }  // 3:47.0, 3:51.0, 3:55.0, 3:57.0
+    { dont: 70.0,  come: 74.0,  back: 78.0,  solo: 80.0,  word: 'TRACK' }, // 1:10.0, 1:14.0, 1:18.0, 1:20.0
+    { dont: 151.5, come: 155.5, back: 159.5, solo: 161.5, word: 'BLACK' }, // 2:31.5, 2:35.5, 2:39.5, 2:41.5
+    { dont: 226.5, come: 230.5, back: 234.5, solo: 236.5, word: 'KNACK' }  // 3:46.5, 3:50.5, 3:54.5, 3:56.5
   ];
   const dcbState = {
     visible: false,
     lastCueKey: ''
   };
+
+  function stripDcbLeadWord(line, stage) {
+    const raw = String(line || '').trim();
+    if (!raw) return '';
+    if (stage === 'solo') return raw;
+    let stripped = raw;
+    if (stage === 'dont') {
+      stripped = raw.replace(/^(?:don['’`]?t)\b[\s,.:;!?—-]*/i, '').trim();
+    } else if (stage === 'come') {
+      stripped = raw.replace(/^(?:(?:don['’`]?t\s+)?come)\b[\s,.:;!?—-]*/i, '').trim();
+    } else if (stage === 'back') {
+      stripped = raw.replace(/^(?:(?:don['’`]?t\s+)?come\s+back|back)\b[\s,.:;!?—-]*/i, '').trim();
+    }
+    return stripped;
+  }
 
   function hideDcbStage() {
     if (!dcbState.visible && !dcbState.lastCueKey) return;
@@ -6263,9 +6495,14 @@
     dcbState.lastCueKey = '';
     if (dcbStageEl) { dcbStageEl.style.display = 'none'; dcbStageEl.classList.remove('pulsing'); }
     if (dcbBlackoutEl) dcbBlackoutEl.style.display = 'none';
-    if (dcbTrioEl) dcbTrioEl.style.display = 'none';
+    if (dcbTrioEl) { dcbTrioEl.style.display = 'none'; dcbTrioEl.classList.remove('has-back'); }
     if (dcbSoloEl) { dcbSoloEl.style.display = 'none'; dcbSoloEl.style.opacity = '1'; }
-    if (dcbLoopLyricEl) { dcbLoopLyricEl.style.display = 'none'; dcbLoopLyricEl.textContent = ''; dcbLoopLyricEl.className = ''; }
+    if (dcbLoopLyricEl) {
+      dcbLoopLyricEl.style.display = 'none';
+      dcbLoopLyricEl.style.opacity = '1';
+      dcbLoopLyricEl.textContent = '';
+      dcbLoopLyricEl.className = '';
+    }
     if (dcbWordDont) dcbWordDont.classList.remove('shown');
     if (dcbWordCome) dcbWordCome.classList.remove('shown');
     if (dcbWordBack) dcbWordBack.classList.remove('shown');
@@ -6291,11 +6528,13 @@
     }
   }
 
-  function applyWorldTintOverlay(mode, smooth) {
+  function applyWorldTintOverlay(mode, smoothDur) {
     if (!worldTintOverlayEl || mode === songChoreo.lastOverlayMode) return;
     songChoreo.lastOverlayMode = mode;
-    if (smooth) {
-      worldTintOverlayEl.style.transition = 'background 0.36s ease-out, backdrop-filter 0.36s ease-out, -webkit-backdrop-filter 0.36s ease-out';
+    const dur = (typeof smoothDur === 'number') ? smoothDur : (smoothDur ? 0.36 : 0);
+    if (dur > 0) {
+      const ease = dur >= 0.7 ? 'ease-in-out' : 'ease-out';
+      worldTintOverlayEl.style.transition = `background ${dur}s ${ease}, backdrop-filter ${dur}s ${ease}, -webkit-backdrop-filter ${dur}s ${ease}`;
     } else {
       worldTintOverlayEl.style.transition = 'none';
     }
@@ -6380,6 +6619,8 @@
     songChoreo.sinisterClouds = false;
     songChoreo.sinisterShip = false;
     songChoreo.sinisterBombs = false;
+    songChoreo.sinisterCityFire = false;
+    songChoreo.sinisterCrash = false;
 
     const media = getActiveMediaPlaybackState();
     if (!media.active) {
@@ -6423,68 +6664,107 @@
         songChoreo.allCityParty = true;
         // Smooth transition from 5% blue or grayscale into 20% deep blue (<0.5s)
         const smooth = (prevMode === 'blue5' || prevMode === 'gray50');
-        applyWorldTintOverlay('blue20', smooth);
+        applyWorldTintOverlay('blue20', smooth ? 0.36 : 0);
       } else if (inGrayscale) {
         songChoreo.overlayMode = 'gray50';
         // Sharp instant cut into 50% grayscale
-        applyWorldTintOverlay('gray50', false);
+        applyWorldTintOverlay('gray50', 0);
       } else {
         songChoreo.overlayMode = 'blue5';
         // Smooth transition from 50% grayscale back to 5% blue (<0.5s)
         const smooth = (prevMode === 'gray50');
-        applyWorldTintOverlay('blue5', smooth);
+        applyWorldTintOverlay('blue5', smooth ? 0.36 : 0);
       }
       return;
     }
 
-    // 3. "Sinister" (Rank 10) — 111 BPM storm, massive waves, thunderclouds, black battleship & bombings
+    // 3. "Sinister" (Rank 10) — 111 BPM storm, calmed waves, >=85% rain, smooth color transitions, thunderclouds, black battleship, bombings, city anti-air & flaming sea crash
     if (trackRank === 10) {
       hideDcbStage();
       songChoreo.sinisterActive = true;
       songChoreo.sinisterSec = sec;
-      songChoreo.rainOverride = 0.80; // At least 75% heavy rain throughout
+      songChoreo.rainOverride = 0.88; // At least 85% heavy rain throughout
       songChoreo.sinisterClouds = true;
 
+      // Dynamically detect "Chaos reigns, make it rain" and "Hell is real" from loaded .lrc cues
+      if (typeof resolveActiveLrcData === 'function') {
+        const lrcData = resolveActiveLrcData(media);
+        if (lrcData !== sinisterState.cachedLrcRef) {
+          sinisterState.cachedLrcRef = lrcData || null;
+          let foundChaos = null;
+          let foundHell = null;
+          if (lrcData && lrcData.hasCues) {
+            const streams = [lrcData.streamA || [], lrcData.streamB || []];
+            for (let si = 0; si < streams.length; si++) {
+              const st = streams[si];
+              for (let ci = 0; ci < st.length; ci++) {
+                const cue = st[ci];
+                const txt = String((cue && cue.plainText) || '');
+                if (foundChaos === null && /chaos\s+reigns|make\s+it\s+rain/i.test(txt)) {
+                  foundChaos = cue.time;
+                }
+                if (foundHell === null && /hell\s+is\s+real/i.test(txt)) {
+                  foundHell = cue.time;
+                }
+              }
+            }
+          }
+          const chaosAt = (foundChaos !== null && isFinite(foundChaos)) ? Math.max(112.5, foundChaos) : 144.0;
+          const hellAt = (foundHell !== null && isFinite(foundHell)) ? Math.max(chaosAt + 1.0, foundHell) : Math.max(chaosAt + 2.0, 150.5);
+          sinisterState.chaosAt = chaosAt;
+          sinisterState.hellAt = hellAt;
+        }
+      }
+      const chaosAt = sinisterState.chaosAt;
+      const hellAt = sinisterState.hellAt;
+      songChoreo.sinisterChaosAt = chaosAt;
+      songChoreo.sinisterHellAt = hellAt;
+
+      // All Sinister color transitions smoothly glide over 0.95s ease-in-out
       if (sec < 8.5) {
-        // 0:00 - 0:08.5: 75% grayscale + violent waves
+        // 0:00 - 0:08.5: 75% grayscale + heavy waves
         songChoreo.overlayMode = 'gray75';
         songChoreo.seaViolence = 1.0;
-        applyWorldTintOverlay('gray75', false);
+        applyWorldTintOverlay('gray75', 0.95);
       } else if (sec < 110.5) {
-        // 0:08.5 - 1:50.5: 40% violet + violent waves + per-city thunderclouds
+        // 0:08.5 - 1:50.5: 40% violet + heavy waves + per-city thunderclouds
         songChoreo.overlayMode = 'violet40';
         songChoreo.seaViolence = 1.0;
-        applyWorldTintOverlay('violet40', songChoreo.lastOverlayMode === 'gray75');
+        applyWorldTintOverlay('violet40', 0.95);
       } else if (sec < 112.0) {
-        // 1:50.5 - 1:52: 75% grayscale sharp cut
+        // 1:50.5 - 1:52: 75% grayscale smooth glide
         songChoreo.overlayMode = 'gray75';
         songChoreo.seaViolence = 1.0;
-        applyWorldTintOverlay('gray75', false);
+        applyWorldTintOverlay('gray75', 0.95);
       } else if (sec < 155.0) {
-        // 1:52 - 2:35: calmer seas, 50% grayscale, giant black battleship rises & circles, all cities riot, 4-beat bombs 2:18–2:35
+        // 1:52 - 2:35: calmer seas, 50% grayscale, all cities riot
         songChoreo.overlayMode = 'gray50';
         songChoreo.seaViolence = 0.35;
         songChoreo.allCityRiot = true;
-        songChoreo.sinisterShip = true;
-        songChoreo.sinisterBombs = (sec >= 137.3 && sec <= 155.1);
-        applyWorldTintOverlay('gray50', false);
+        applyWorldTintOverlay('gray50', 0.95);
       } else {
-        // 2:35+: finish out with 40% violet + violent seas
+        // 2:35+: finish out with 40% violet + heavy seas
         songChoreo.overlayMode = 'violet40';
         songChoreo.seaViolence = 1.0;
-        applyWorldTintOverlay('violet40', songChoreo.lastOverlayMode === 'gray50');
+        applyWorldTintOverlay('violet40', 0.95);
       }
+
+      // Battleship arc: breaches at 1:52, bombs 2:18–hellAt, anti-air fire chaosAt–hellAt, flaming spiral crash & mushroom cloud at hellAt
+      songChoreo.sinisterShip = (sec >= 112.0 && sec < hellAt + 3.0);
+      songChoreo.sinisterBombs = (sec >= 137.3 && sec < hellAt);
+      songChoreo.sinisterCityFire = (sec >= chaosAt && sec < hellAt);
+      songChoreo.sinisterCrash = (sec >= hellAt && sec < hellAt + 11.0);
       return;
     }
 
-    // 4. "Don't Come Back." (Rank 16) — progressive red 0:05.5–0:19.5, sharp blackout 0:19.5–0:22.0, 20% red + massive word pulses
+    // 4. "Don't Come Back." (Rank 16) — progressive red 0:05.0–0:19.0, sharp blackout 0:19.0–0:21.5, 20% red + massive word pulses
     if (trackRank === 16) {
-      if (sec < 5.5) {
-        applyWorldTintOverlay('none', false);
-      } else if (sec < 19.5) {
-        applyProgressiveRedTint(((sec - 5.5) / 14.0) * 0.20);
+      if (sec < 5.0) {
+        applyWorldTintOverlay('none', 0);
+      } else if (sec < 19.0) {
+        applyProgressiveRedTint(((sec - 5.0) / 14.0) * 0.20);
       } else {
-        applyWorldTintOverlay('red20', false);
+        applyWorldTintOverlay('red20', 0);
       }
 
       if (dcbStageEl) {
@@ -6492,12 +6772,17 @@
         dcbState.visible = true;
       }
 
-      // 0:19.5 - 0:22.0: Sharp full-screen black cut covering all UI with "Don't Come Back."
-      if (sec >= 19.5 && sec < 22.0) {
+      // 0:19.0 - 0:21.5: Sharp full-screen black cut covering all UI with "Don't Come Back."
+      if (sec >= 19.0 && sec < 21.5) {
         if (dcbBlackoutEl) dcbBlackoutEl.style.display = 'flex';
-        if (dcbTrioEl) dcbTrioEl.style.display = 'none';
+        if (dcbTrioEl) { dcbTrioEl.style.display = 'none'; dcbTrioEl.classList.remove('has-back'); }
         if (dcbSoloEl) dcbSoloEl.style.display = 'none';
-        if (dcbLoopLyricEl) { dcbLoopLyricEl.style.display = 'none'; dcbLoopLyricEl.textContent = ''; }
+        if (dcbLoopLyricEl) {
+          dcbLoopLyricEl.style.display = 'none';
+          dcbLoopLyricEl.style.opacity = '1';
+          dcbLoopLyricEl.textContent = '';
+          dcbLoopLyricEl.className = '';
+        }
         dcbState.lastCueKey = 'BLACKOUT';
         return;
       }
@@ -6521,33 +6806,45 @@
         const L = DCB_LOOPS[li];
         if (sec >= L.dont && sec < L.solo) {
           matchedLoop = true;
-          if (dcbTrioEl) dcbTrioEl.style.display = 'grid';
-          if (dcbSoloEl) dcbSoloEl.style.display = 'none';
           const showCome = sec >= L.come;
           const showBack = sec >= L.back;
+          if (dcbTrioEl) {
+            dcbTrioEl.style.display = 'grid';
+            dcbTrioEl.classList.toggle('has-back', showBack);
+          }
+          if (dcbSoloEl) dcbSoloEl.style.display = 'none';
           if (dcbWordDont) dcbWordDont.classList.add('shown');
           if (dcbWordCome) dcbWordCome.classList.toggle('shown', showCome);
           if (dcbWordBack) dcbWordBack.classList.toggle('shown', showBack);
 
           if (dcbLoopLyricEl) {
+            dcbLoopLyricEl.style.opacity = '1';
+            let lyricPos = '';
+            let lyricText = '';
             if (showBack) {
-              if (activeDcbLine) {
-                dcbLoopLyricEl.style.display = 'block';
-                dcbLoopLyricEl.className = 'pos-above';
-                dcbLoopLyricEl.textContent = activeDcbLine;
-              } else {
-                dcbLoopLyricEl.style.display = 'none';
+              if (sec >= L.back + 0.5) {
+                lyricPos = 'pos-above';
+                lyricText = stripDcbLeadWord(activeDcbLine, 'back');
               }
-            } else if ((!showCome && sec >= L.dont + 0.5) || (showCome && sec >= L.come + 0.5)) {
-              if (activeDcbLine) {
-                dcbLoopLyricEl.style.display = 'block';
-                dcbLoopLyricEl.className = 'pos-mid';
-                dcbLoopLyricEl.textContent = activeDcbLine;
-              } else {
-                dcbLoopLyricEl.style.display = 'none';
+            } else if (showCome) {
+              if (sec >= L.come + 0.5) {
+                lyricPos = 'pos-right';
+                lyricText = stripDcbLeadWord(activeDcbLine, 'come');
               }
             } else {
+              if (sec >= L.dont + 0.5) {
+                lyricPos = 'pos-mid';
+                lyricText = stripDcbLeadWord(activeDcbLine, 'dont');
+              }
+            }
+            if (lyricPos && lyricText) {
+              dcbLoopLyricEl.style.display = 'block';
+              dcbLoopLyricEl.className = lyricPos;
+              dcbLoopLyricEl.textContent = lyricText;
+            } else {
               dcbLoopLyricEl.style.display = 'none';
+              dcbLoopLyricEl.textContent = '';
+              dcbLoopLyricEl.className = '';
             }
           }
 
@@ -6559,22 +6856,27 @@
           break;
         } else if (sec >= L.solo && sec < L.solo + 2.0) {
           matchedLoop = true;
-          if (dcbTrioEl) dcbTrioEl.style.display = 'none';
+          const fadeOp = Math.max(0, 1 - (sec - L.solo) / 2.0);
+          if (dcbTrioEl) { dcbTrioEl.style.display = 'none'; dcbTrioEl.classList.remove('has-back'); }
           if (dcbSoloEl) {
             dcbSoloEl.style.display = 'flex';
-            const fadeOp = Math.max(0, 1 - (sec - L.solo) / 2.0);
             dcbSoloEl.style.opacity = fadeOp.toFixed(4);
           }
           if (dcbSoloText && dcbSoloText.textContent !== L.word) {
             dcbSoloText.textContent = L.word;
           }
           if (dcbLoopLyricEl) {
-            if (activeDcbLine) {
+            const soloLine = stripDcbLeadWord(activeDcbLine, 'solo');
+            if (soloLine) {
               dcbLoopLyricEl.style.display = 'block';
               dcbLoopLyricEl.className = 'pos-over';
-              dcbLoopLyricEl.textContent = activeDcbLine;
+              dcbLoopLyricEl.textContent = soloLine;
+              dcbLoopLyricEl.style.opacity = fadeOp.toFixed(4);
             } else {
               dcbLoopLyricEl.style.display = 'none';
+              dcbLoopLyricEl.style.opacity = '1';
+              dcbLoopLyricEl.textContent = '';
+              dcbLoopLyricEl.className = '';
             }
           }
           const cueKey = `L${li}_SOLO`;
@@ -6587,9 +6889,14 @@
       }
 
       if (!matchedLoop) {
-        if (dcbTrioEl) dcbTrioEl.style.display = 'none';
+        if (dcbTrioEl) { dcbTrioEl.style.display = 'none'; dcbTrioEl.classList.remove('has-back'); }
         if (dcbSoloEl) { dcbSoloEl.style.display = 'none'; dcbSoloEl.style.opacity = '1'; }
-        if (dcbLoopLyricEl) { dcbLoopLyricEl.style.display = 'none'; dcbLoopLyricEl.textContent = ''; dcbLoopLyricEl.className = ''; }
+        if (dcbLoopLyricEl) {
+          dcbLoopLyricEl.style.display = 'none';
+          dcbLoopLyricEl.style.opacity = '1';
+          dcbLoopLyricEl.textContent = '';
+          dcbLoopLyricEl.className = '';
+        }
         if (dcbWordDont) dcbWordDont.classList.remove('shown');
         if (dcbWordCome) dcbWordCome.classList.remove('shown');
         if (dcbWordBack) dcbWordBack.classList.remove('shown');
@@ -6601,7 +6908,7 @@
     }
 
     hideDcbStage();
-    applyWorldTintOverlay('none', false);
+    applyWorldTintOverlay('none', 0);
   }
 
   function updateSinisterFX(dt, t) {
@@ -6644,10 +6951,24 @@
     sinisterState.active = true;
     const sec = songChoreo.sinisterSec;
 
-    // Reset beat tracker if user scrubbed backwards or jumped far
+    // Reset beat tracker & crash state if user scrubbed backwards or jumped far
     if (Math.abs(sec - sinisterState.lastSec) > 3.0) {
       sinisterState.lastBeatIdx = -999;
       if (sec < 112.0) sinisterState.breachTriggered = false;
+      if (sec < sinisterState.hellAt) {
+        sinisterState.crashStarted = false;
+        sinisterState.crashImpactDone = false;
+        sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+        sinisterMushroom.active = false;
+        sinisterMushroom.group.visible = false;
+      }
+    }
+    if (sec < sinisterState.hellAt && (sinisterState.crashStarted || sinisterState.crashImpactDone)) {
+      sinisterState.crashStarted = false;
+      sinisterState.crashImpactDone = false;
+      sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+      sinisterMushroom.active = false;
+      sinisterMushroom.group.visible = false;
     }
     sinisterState.lastSec = sec;
 
@@ -6682,8 +7003,88 @@
       });
     }
 
-    // B. Giant Black Battleship rising from the sea & circling directly over the cities (1:52–2:35)
-    if (songChoreo.sinisterShip) {
+    // B. Giant Black Battleship rising, circling, igniting on "Hell is real", and spiral-crashing into the sea
+    if (songChoreo.sinisterCrash) {
+      const crashElapsed = Math.max(0, sec - sinisterState.hellAt);
+      if (!sinisterState.crashStarted) {
+        const sp = getSinisterShipPos(sinisterState.hellAt);
+        const ahead = getSinisterShipPos(sinisterState.hellAt + 0.35);
+        const dx = ahead.x - sp.x;
+        const dz = ahead.z - sp.z;
+        const len = Math.hypot(dx, dz) || 1;
+        const hx = dx / len;
+        const hz = dz / len;
+        sinisterState.crashStarted = true;
+        sinisterState.crashImpactDone = false;
+        sinisterState.crashX = sp.x;
+        sinisterState.crashY = sp.y;
+        sinisterState.crashZ = sp.z;
+        sinisterState.crashHeadingX = hx;
+        sinisterState.crashHeadingZ = hz;
+        const targetAngle = Math.atan2(sp.z + hz * 28.0, sp.x + hx * 28.0);
+        const seaDist = currentTier === 1
+          ? Math.max(26.0, Math.hypot(sp.x, sp.z) + 18.0)
+          : Math.max(92.0, continentOuterR(targetAngle) + 22.0);
+        sinisterState.crashTargetX = Math.cos(targetAngle) * seaDist;
+        sinisterState.crashTargetZ = Math.sin(targetAngle) * seaDist;
+        triggerSinisterExplosion(sp.x, sp.y + 1.8, sp.z);
+        weatherState.flashBoost = Math.max(weatherState.flashBoost, 0.58);
+      }
+
+      if (crashElapsed < 2.8) {
+        sinisterBattleshipGroup.visible = true;
+        sinisterShipFlames.forEach((fl, fi) => {
+          fl.group.visible = true;
+          const flick = 0.85 + Math.sin(t * 21.0 + fl.phase) * 0.32;
+          const grow = 1.0 + Math.min(1.1, crashElapsed * 0.42);
+          fl.group.scale.set(grow * (0.9 + flick * 0.18), grow * Math.max(0.55, flick * 1.25), grow * (0.9 + flick * 0.18));
+          fl.group.rotation.y = t * 2.4 + fl.phase;
+          fl.mat.opacity = 0.62 + (fi % 2) * 0.18 + flick * 0.14;
+          fl.wireMat.opacity = 0.46 + flick * 0.25;
+        });
+        sinisterThrusters.forEach((th, idx) => {
+          const pulse = 0.55 + Math.sin(t * 36 + idx * 1.7) * 0.42;
+          th.mesh.scale.set(1, Math.max(0.25, pulse), 1);
+          th.mat.opacity = 0.35 + Math.max(0, pulse) * 0.45;
+        });
+        bombBayMat.opacity = 0.25;
+
+        if (crashElapsed < 1.0) {
+          const k = crashElapsed;
+          const shake = 1.65 * (0.35 + 0.65 * k);
+          const sx = sinisterState.crashX + sinisterState.crashHeadingX * (k * 8.0) + Math.sin(t * 42.0) * shake;
+          const sy = sinisterState.crashY - k * 2.5 + Math.cos(t * 38.0) * shake * 0.6;
+          const sz = sinisterState.crashZ + sinisterState.crashHeadingZ * (k * 8.0) + Math.cos(t * 45.0) * shake;
+          sinisterBattleshipGroup.position.set(sx, sy, sz);
+          sinisterBattleshipGroup.lookAt(
+            sx + sinisterState.crashHeadingX * 14.0,
+            sy - k * 6.5,
+            sz + sinisterState.crashHeadingZ * 14.0
+          );
+          sinisterBattleshipGroup.rotation.z += Math.sin(t * 17.0) * 0.18 + k * 0.36;
+        } else {
+          const u = Math.min(1, (crashElapsed - 1.0) / 1.8);
+          const startX = sinisterState.crashX + sinisterState.crashHeadingX * 8.0;
+          const startY = sinisterState.crashY - 2.5;
+          const startZ = sinisterState.crashZ + sinisterState.crashHeadingZ * 8.0;
+          const spiralAmp = (1 - u) * 7.5 * Math.sin(u * Math.PI);
+          const px = startX + (sinisterState.crashTargetX - startX) * u + Math.cos(u * Math.PI * 5.0) * spiralAmp;
+          const pz = startZ + (sinisterState.crashTargetZ - startZ) * u + Math.sin(u * Math.PI * 5.0) * spiralAmp;
+          const py = startY + (-11.0 - startY) * (u * u);
+          sinisterBattleshipGroup.position.set(px, py, pz);
+          sinisterBattleshipGroup.lookAt(sinisterState.crashTargetX, -24.0, sinisterState.crashTargetZ);
+          sinisterBattleshipGroup.rotation.z += u * 3.8;
+        }
+      } else {
+        sinisterBattleshipGroup.visible = false;
+        sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+        if (!sinisterState.crashImpactDone) {
+          sinisterState.crashImpactDone = true;
+          triggerSinisterMushroom(sinisterState.crashTargetX, sinisterState.crashTargetZ);
+        }
+      }
+    } else if (songChoreo.sinisterShip) {
+      sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
       const sp = getSinisterShipPos(sec);
       const ahead = getSinisterShipPos(sec + 0.35);
       sinisterBattleshipGroup.visible = true;
@@ -6707,6 +7108,7 @@
       }
     } else {
       sinisterBattleshipGroup.visible = false;
+      sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
     }
 
     if (sinisterState.breachAge < 2.6) {
@@ -6717,10 +7119,133 @@
       if (p >= 1) sinisterBreachRing.visible = false;
     }
 
-    // C. 4-Beat Bomb Drops Directly Beneath the Battleship (2:18–2:35) — landing & detonating on the city every 4 beats
+    // B2. Random cities fire glowing anti-air tracers at the battleship ("Chaos reigns, make it rain")
+    if (songChoreo.sinisterCityFire && sinisterBattleshipGroup.visible) {
+      sinisterState.tracerCooldown -= dt;
+      if (sinisterState.tracerCooldown <= 0) {
+        sinisterState.tracerCooldown = 0.08 + Math.random() * 0.11;
+        const tr = sinisterTracers.find(x => !x.active);
+        if (tr) {
+          const sources = [];
+          if (currentTier > 1 && typeof cityEventHubs === 'object' && cityEventHubs) {
+            Object.keys(cityEventHubs).forEach(k => {
+              const h = cityEventHubs[k];
+              if (h && isFinite(h.x) && isFinite(h.z)) sources.push({ x: h.x, y: (h.y || 2.0) + 2.4, z: h.z });
+            });
+          }
+          // Include Angel Island battery (always active on Tier 1, mixes in on Tiers 2-3)
+          sources.push({
+            x: (Math.random() - 0.5) * 14.0,
+            y: worldState.angelY + 4.8,
+            z: (Math.random() - 0.5) * 14.0
+          });
+          const src = sources[Math.floor(Math.random() * sources.length)];
+          const shipPos = sinisterBattleshipGroup.position;
+          tr.active = true;
+          tr.age = 0;
+          tr.dur = 0.28 + Math.random() * 0.16;
+          tr.sx = src.x;
+          tr.sy = src.y;
+          tr.sz = src.z;
+          tr.tx = shipPos.x + (Math.random() - 0.5) * 11.0;
+          tr.ty = shipPos.y + (Math.random() - 0.5) * 4.5;
+          tr.tz = shipPos.z + (Math.random() - 0.5) * 11.0;
+          tr.group.position.set(tr.sx, tr.sy, tr.sz);
+          tr.group.lookAt(tr.tx, tr.ty, tr.tz);
+          tr.group.visible = true;
+          const mz = sinisterMuzzles.find(m => m.age >= m.maxAge) || sinisterMuzzles[0];
+          mz.age = 0;
+          mz.mesh.position.set(tr.sx, tr.sy, tr.sz);
+          mz.mesh.visible = true;
+          mz.mat.opacity = 0.95;
+        }
+      }
+    }
+
+    sinisterTracers.forEach(tr => {
+      if (!tr.active) return;
+      tr.age += dt;
+      const p = Math.min(1, tr.age / tr.dur);
+      const px = tr.sx + (tr.tx - tr.sx) * p;
+      const py = tr.sy + (tr.ty - tr.sy) * p;
+      const pz = tr.sz + (tr.tz - tr.sz) * p;
+      tr.group.position.set(px, py, pz);
+      tr.group.lookAt(tr.tx, tr.ty, tr.tz);
+      if (p >= 1) {
+        tr.active = false;
+        tr.group.visible = false;
+        if (Math.random() < 0.28) triggerSinisterExplosion(tr.tx, tr.ty, tr.tz);
+      }
+    });
+
+    sinisterMuzzles.forEach(mz => {
+      if (mz.age >= mz.maxAge) return;
+      mz.age += dt;
+      const p = Math.min(1, mz.age / mz.maxAge);
+      mz.mesh.scale.setScalar(0.8 + p * 1.9);
+      mz.mat.opacity = Math.max(0, (1 - p) * 0.95);
+      if (p >= 1) mz.mesh.visible = false;
+    });
+
+    // B3. Massive 3D Mushroom Cloud Explosion (sea impact after "Hell is real")
+    if (sinisterMushroom.active) {
+      const mc = sinisterMushroom;
+      mc.age += dt;
+      const p = mc.age / mc.maxAge;
+      if (p >= 1) {
+        mc.active = false;
+        mc.group.visible = false;
+      } else {
+        const riseEase = 1 - Math.pow(1 - Math.min(1, p * 1.35), 2.5);
+        const fade = p < 0.58 ? 1.0 : Math.max(0, 1 - (p - 0.58) / 0.42);
+        const radial = 0.25 + riseEase * 0.95;
+
+        mc.stem.scale.set(radial, Math.max(0.15, riseEase * 1.18), radial);
+        mc.stemWire.scale.copy(mc.stem.scale);
+        mc.stemMat.opacity = fade * 0.62;
+        mc.stemWireMat.opacity = fade * 0.78;
+
+        const capY = 6.0 + riseEase * 44.0;
+        const capScale = 0.18 + riseEase * 1.26;
+        mc.cap.position.y = capY;
+        mc.capWire.position.y = capY;
+        mc.cap.scale.setScalar(capScale);
+        mc.capWire.scale.setScalar(capScale * 1.03);
+        mc.capMat.opacity = fade * 0.68;
+        mc.capWireMat.opacity = fade * 0.86;
+
+        mc.skirt.position.y = capY - 7.5 * riseEase;
+        mc.skirt.scale.setScalar(0.24 + riseEase * 1.22);
+        mc.skirtMat.opacity = fade * 0.52;
+
+        const flashP = Math.min(1, mc.age / 0.95);
+        mc.coreFlash.position.y = 4.0 + flashP * 10.0;
+        mc.coreFlash.scale.setScalar(0.6 + flashP * 2.5);
+        mc.coreFlashMat.opacity = Math.max(0, (1 - flashP) * 0.96);
+
+        const swEase = 1 - Math.pow(1 - p, 2.2);
+        mc.shockRing.scale.setScalar(6.0 + swEase * 76.0);
+        mc.shockMat.opacity = Math.max(0, (1 - p) * 0.88);
+        mc.shockRing2.scale.setScalar(4.0 + swEase * 94.0);
+        mc.shockMat2.opacity = Math.max(0, (1 - Math.pow(p, 0.85)) * 0.74);
+
+        const pArr = mc.dGeo.attributes.position.array;
+        for (let k = 0; k < mc.dVel.length; k++) {
+          const v = mc.dVel[k];
+          pArr[k * 3] += v.vx * dt;
+          pArr[k * 3 + 1] += v.vy * dt;
+          pArr[k * 3 + 2] += v.vz * dt;
+          v.vy -= 14.5 * dt;
+        }
+        mc.dGeo.attributes.position.needsUpdate = true;
+        mc.dMat.opacity = fade * 0.96;
+      }
+    }
+
+    // C. 4-Beat Bomb Drops Directly Beneath the Battleship (2:18–hellAt) — landing & detonating on the city every 4 beats
     const FALL_DUR = 0.62;
     const BOMB_START = 138.0;
-    const BOMB_END = 155.0;
+    const BOMB_END = sinisterState.hellAt;
     if (songChoreo.sinisterBombs && sinisterBattleshipGroup.visible) {
       const beatIdx = Math.floor((sec + FALL_DUR - BOMB_START) / SINISTER_BAR_SEC);
       const tImpact = BOMB_START + beatIdx * SINISTER_BAR_SEC;
