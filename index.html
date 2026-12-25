@@ -6327,22 +6327,170 @@
     weatherState.flashBoost = 0.92;
   }
 
+  // E4b. Natural Ancestor Battleship (Xephestian Mobion / Tier 1) — archaic ironclad dreadnought with twin smokestacks, crude ram & spinning side propellers
+  const sinisterAncestorShipGroup = new THREE.Group();
+  sinisterAncestorShipGroup.visible = false;
+  worldEventsGroup.add(sinisterAncestorShipGroup);
+
+  const ancIronMat = new THREE.MeshBasicMaterial({ color: 0x181110, transparent: false, depthWrite: true });
+  const ancRustEdgeMat = new THREE.LineBasicMaterial({ color: 0xb45309, transparent: true, opacity: 0.90 });
+  const ancBloodEdgeMat = new THREE.LineBasicMaterial({ color: 0x991b1b, transparent: true, opacity: 0.94 });
+  function addAncestorPart(geo, edgeMat, x, y, z, rx = 0, ry = 0, rz = 0) {
+    const m = new THREE.Mesh(geo, ancIronMat);
+    m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 16), edgeMat || ancRustEdgeMat);
+    e.position.set(x, y, z); e.rotation.set(rx, ry, rz);
+    sinisterAncestorShipGroup.add(m, e);
+  }
+  // Boxy riveted ironclad hull, deep wooden-rib keel, blunt iron ram prow
+  addAncestorPart(new THREE.BoxGeometry(5.6, 3.2, 16.5), ancRustEdgeMat, 0, 0, 0);
+  addAncestorPart(new THREE.BoxGeometry(3.8, 1.8, 14.0), ancBloodEdgeMat, 0, -2.1, -0.4);
+  addAncestorPart(new THREE.BoxGeometry(4.4, 2.2, 3.6), ancRustEdgeMat, 0, -0.2, 9.5);
+  addAncestorPart(new THREE.ConeGeometry(2.8, 4.6, 4), ancBloodEdgeMat, 0, -0.5, 13.0, Math.PI / 2, Math.PI / 4, 0);
+  // Rough external side sponsons + iron rib bracing
+  addAncestorPart(new THREE.BoxGeometry(8.8, 1.6, 7.6), ancRustEdgeMat, 0, -0.4, -0.5);
+  [-2.8, 0.2, 3.2].forEach(rz => {
+    addAncestorPart(new THREE.BoxGeometry(6.3, 0.45, 0.55), ancBloodEdgeMat, 0, 0.9, rz);
+  });
+  // Squat armored bridge house & timber crow's-nest mast
+  addAncestorPart(new THREE.BoxGeometry(3.8, 2.4, 5.2), ancRustEdgeMat, 0, 2.6, -2.4);
+  addAncestorPart(new THREE.BoxGeometry(2.6, 1.6, 3.0), ancBloodEdgeMat, 0, 4.4, -2.8);
+  addAncestorPart(new THREE.CylinderGeometry(0.22, 0.34, 5.4, 6), ancRustEdgeMat, 0, 6.2, -3.2);
+  addAncestorPart(new THREE.BoxGeometry(2.4, 0.25, 0.25), ancRustEdgeMat, 0, 7.6, -3.2);
+  // Twin belching smokestacks with glowing furnace caps
+  const sinisterAncestorStacks = [];
+  [-1.25, 1.25].forEach((sx, si) => {
+    addAncestorPart(new THREE.CylinderGeometry(0.68, 0.85, 5.0, 8), ancRustEdgeMat, sx, 4.1, 1.6);
+    const gMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const gPlume = new THREE.Mesh(new THREE.ConeGeometry(0.95, 3.2, 6, 1, true), gMat);
+    gPlume.position.set(sx, 7.8, 1.6);
+    gPlume.rotation.x = -0.35;
+    gPlume.renderOrder = 22;
+    sinisterAncestorShipGroup.add(gPlume);
+    sinisterAncestorStacks.push({ mesh: gPlume, mat: gMat, phase: si * 1.9 });
+  });
+  // Exposed deck cannon & broadside gun ports
+  addAncestorPart(new THREE.BoxGeometry(1.9, 1.0, 2.1), ancBloodEdgeMat, 0, 2.0, 5.6);
+  addAncestorPart(new THREE.CylinderGeometry(0.22, 0.28, 2.8, 6), ancRustEdgeMat, 0, 2.1, 7.4, Math.PI / 2, 0, 0);
+  const sinisterAncestorPorts = [];
+  [-2.95, 2.95].forEach(px => {
+    [-3.6, -0.5, 2.6].forEach(pz => {
+      const pMat = new THREE.MeshBasicMaterial({ color: 0xff4422, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, fog: false });
+      const pMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.52, 0.85), pMat);
+      pMesh.position.set(px, -0.1, pz);
+      sinisterAncestorShipGroup.add(pMesh);
+      sinisterAncestorPorts.push(pMat);
+    });
+  });
+  // Twin rotating mechanical side propeller/paddle rotors (pre-plasma tech!)
+  const sinisterAncestorRotors = [];
+  [-5.2, 5.2].forEach((rx, ri) => {
+    const rGrp = new THREE.Group();
+    rGrp.position.set(rx, -0.4, -0.6);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.1, 8).rotateZ(Math.PI / 2), ancIronMat);
+    rGrp.add(hub);
+    for (let b = 0; b < 4; b++) {
+      const bladeGeo = new THREE.BoxGeometry(0.32, 3.8, 0.72);
+      const bm = new THREE.Mesh(bladeGeo, ancIronMat);
+      const bw = new THREE.LineSegments(new THREE.EdgesGeometry(bladeGeo, 14), ancRustEdgeMat);
+      bm.rotation.x = (b * Math.PI) / 4;
+      bw.rotation.x = (b * Math.PI) / 4;
+      rGrp.add(bm, bw);
+    }
+    sinisterAncestorShipGroup.add(rGrp);
+    sinisterAncestorRotors.push({ group: rGrp, dir: ri === 0 ? 1 : -1 });
+  });
+  // Attached hull flames for ancestor ship crash
+  const sinisterAncestorFlames = [];
+  [
+    [0, 1.8, 0, 3.0, 8.0], [-2.8, 1.2, -2.0, 2.3, 6.4], [2.8, 1.2, -2.0, 2.3, 6.4],
+    [0, 3.0, -3.5, 2.6, 8.4], [-1.6, 1.4, 6.2, 2.2, 6.0], [1.6, 1.4, 5.0, 2.1, 5.8],
+    [0, 4.6, -2.5, 2.4, 7.2]
+  ].forEach(([fx, fy, fz, fr, fh], fi) => {
+    const fg = new THREE.Group();
+    fg.position.set(fx, fy, fz);
+    fg.visible = false;
+    const fCol = fi % 3 === 0 ? 0xfef08a : (fi % 3 === 1 ? 0xf97316 : 0xef4444);
+    const fGeo = new THREE.ConeGeometry(fr, fh, 6);
+    fGeo.translate(0, fh * 0.45, 0);
+    const fMat = new THREE.MeshBasicMaterial({ color: fCol, transparent: true, opacity: 0.74, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const fMesh = new THREE.Mesh(fGeo, fMat);
+    fMesh.renderOrder = 25;
+    const fWireMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.50, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const fWire = new THREE.LineSegments(new THREE.EdgesGeometry(fGeo, 10), fWireMat);
+    fWire.renderOrder = 26;
+    fg.add(fMesh, fWire);
+    sinisterAncestorShipGroup.add(fg);
+    sinisterAncestorFlames.push({ group: fg, mat: fMat, wireMat: fWireMat, phase: fi * 1.31 });
+  });
+
+  // E4c. Massive Red Beam Strike (Xephestian Mobion / Tier 1 — brief blinding strike on "Hell is real")
+  const sinisterRedBeam = (() => {
+    const grp = new THREE.Group();
+    grp.visible = false;
+    const beamH = 165.0;
+    const coreGeo = new THREE.CylinderGeometry(2.1, 2.8, beamH, 12, 1, true);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    core.position.y = beamH * 0.5 - 6.0;
+    core.renderOrder = 30;
+    const outerGeo = new THREE.CylinderGeometry(5.8, 7.6, beamH, 14, 1, true);
+    const outerMat = new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const outer = new THREE.Mesh(outerGeo, outerMat);
+    outer.position.y = beamH * 0.5 - 6.0;
+    outer.renderOrder = 29;
+    const wireMat = new THREE.LineBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(outerGeo, 10), wireMat);
+    wire.position.y = outer.position.y;
+    wire.renderOrder = 31;
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xff2244, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 1.0, 36).rotateX(-Math.PI / 2), ringMat);
+    ring.renderOrder = 30;
+    grp.add(outer, core, wire, ring);
+    worldEventsGroup.add(grp);
+    return { group: grp, core, coreMat, outer, outerMat, wire, wireMat, ring, ringMat, active: false };
+  })();
+
+  function getSinisterAncestorAngle(sec) {
+    const e = Math.max(0, sec - 112.0);
+    const baseRate = 0.28;
+    const accelStart = 138.0 - 112.0; // 26.0s into ship arc (when firing/aggression begins)
+    if (e <= accelStart) return -0.8 + e * baseRate;
+    const ae = e - accelStart;
+    const maxRate = 1.18;
+    const accel = 0.085;
+    const tCap = (maxRate - baseRate) / accel;
+    const added = ae <= tCap
+      ? (baseRate * ae + 0.5 * accel * ae * ae)
+      : (baseRate * tCap + 0.5 * accel * tCap * tCap + maxRate * (ae - tCap));
+    return -0.8 + accelStart * baseRate + added;
+  }
+
   function getSinisterShipPos(sec) {
     const shipElapsed = Math.max(0, sec - 112.0);
-    const angle = -0.8 + shipElapsed * 0.195;
     const riseFrac = Math.min(1, shipElapsed / 4.2);
     const easeRise = 1 - Math.pow(1 - riseFrac, 3);
+    if (currentTier === 1) {
+      // Xephestian Mobion: rise from open sea, circle Angel Island, slowly tighten & accelerate with aggression after 138s
+      const angle = getSinisterAncestorAngle(sec);
+      const agg = Math.max(0, Math.min(1, (sec - 138.0) / 12.0));
+      const sweepIn = 1 - Math.pow(1 - Math.min(1, shipElapsed / 5.5), 2.4);
+      const seaR = 38.0;
+      const islandOrbitR = 23.5 - agg * 4.5;
+      const orbitR = seaR + (islandOrbitR - seaR) * sweepIn;
+      const cruiseY = 22.5 - agg * 3.8 + Math.sin(shipElapsed * (1.8 + agg * 3.2)) * (0.45 + agg * 0.9);
+      const y = -18.0 + (cruiseY + 18.0) * easeRise;
+      return { x: Math.cos(angle) * orbitR, y, z: Math.sin(angle) * orbitR, angle, orbitR, riseFrac, agg };
+    }
+    const angle = -0.8 + shipElapsed * 0.195;
     // Breach out of open sea outside the continent, then bank inward directly over the city ring
     const sweepIn = 1 - Math.pow(1 - Math.min(1, shipElapsed / 6.5), 2.4);
-    let seaR = 28.0, cityBeltR = 8.5;
-    if (currentTier > 1) {
-      seaR = Math.max(84.0, continentOuterR(angle) + 12.0);
-      cityBeltR = 0.50 * continentInnerR(angle) + 0.50 * continentOuterR(angle);
-    }
+    const seaR = Math.max(84.0, continentOuterR(angle) + 12.0);
+    const cityBeltR = 0.50 * continentInnerR(angle) + 0.50 * continentOuterR(angle);
     const orbitR = seaR + (cityBeltR - seaR) * sweepIn;
-    const cruiseY = currentTier === 1 ? 26.5 : 30.0;
+    const cruiseY = 30.0;
     const y = -18.0 + (cruiseY + 18.0) * easeRise;
-    return { x: Math.cos(angle) * orbitR, y, z: Math.sin(angle) * orbitR, angle, orbitR, riseFrac };
+    return { x: Math.cos(angle) * orbitR, y, z: Math.sin(angle) * orbitR, angle, orbitR, riseFrac, agg: 0 };
   }
 
   const sinisterState = {
@@ -6361,14 +6509,20 @@
     crashHeadingX: 0, crashHeadingZ: 0,
     chaosAt: 144.0,
     hellAt: 150.5,
+    boundlessAt: 154.8,
+    explosionAt: 155.3,
     cachedLrcRef: null
   };
 
   function resetSinisterFX() {
     sinisterStormGroup.visible = false;
     sinisterBattleshipGroup.visible = false;
+    sinisterAncestorShipGroup.visible = false;
     sinisterBreachRing.visible = false;
+    sinisterRedBeam.active = false;
+    sinisterRedBeam.group.visible = false;
     sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+    sinisterAncestorFlames.forEach(fl => { fl.group.visible = false; });
     sinisterTracers.forEach(tr => { tr.active = false; tr.group.visible = false; });
     sinisterMuzzles.forEach(m => { m.mesh.visible = false; m.age = 99; });
     sinisterMushroom.active = false;
@@ -6446,9 +6600,13 @@
     sinisterShip: false,
     sinisterBombs: false,
     sinisterCityFire: false,
+    sinisterIslandFire: false,
+    sinisterRedBeam: false,
     sinisterCrash: false,
     sinisterChaosAt: 144.0,
-    sinisterHellAt: 150.5
+    sinisterHellAt: 150.5,
+    sinisterBoundlessAt: 154.8,
+    sinisterExplosionAt: 155.3
   };
 
   const dcbStageEl = document.getElementById('dcb-stage-overlay');
@@ -6463,30 +6621,209 @@
   const dcbPulseFlashEl = document.getElementById('dcb-pulse-flash');
   const canvasContainerEl = document.getElementById('canvas-container');
 
-  // Cumulative -1.0s shift from original timestamps (red 5.0-19.0, blackout 19.0-21.5)
+  // +2.0s later than previous (-1.0s + 2.0s = +1.0s vs original): red 7.0-21.0, blackout 21.0-23.5
   const DCB_LOOPS = [
-    { dont: 70.0,  come: 74.0,  back: 78.0,  solo: 80.0,  word: 'TRACK' }, // 1:10.0, 1:14.0, 1:18.0, 1:20.0
-    { dont: 151.5, come: 155.5, back: 159.5, solo: 161.5, word: 'BLACK' }, // 2:31.5, 2:35.5, 2:39.5, 2:41.5
-    { dont: 226.5, come: 230.5, back: 234.5, solo: 236.5, word: 'KNACK' }  // 3:46.5, 3:50.5, 3:54.5, 3:56.5
+    { dont: 72.0,  come: 76.0,  back: 80.0,  solo: 82.0,  word: 'TRACK' }, // 1:12.0, 1:16.0, 1:20.0, 1:22.0
+    { dont: 153.5, come: 157.5, back: 161.5, solo: 163.5, word: 'BLACK' }, // 2:33.5, 2:37.5, 2:41.5, 2:43.5
+    { dont: 228.5, come: 232.5, back: 236.5, solo: 238.5, word: 'KNACK' }  // 3:48.5, 3:52.5, 3:56.5, 3:58.5
   ];
   const dcbState = {
     visible: false,
-    lastCueKey: ''
+    lastCueKey: '',
+    cachedLrcRef: null,
+    resolvedLoops: DCB_LOOPS.map(l => ({ ...l }))
   };
 
-  function stripDcbLeadWord(line, stage) {
+  function getDcbStageRegex(stage, soloWord) {
+    if (stage === 'dont') return /\bdon['’`]?t\b/i;
+    if (stage === 'come') return /\bcome\b/i;
+    if (stage === 'back') return /\bback\b/i;
+    if (stage === 'solo' && soloWord) return new RegExp('\\b' + soloWord + '\\b', 'i');
+    return null;
+  }
+
+  function splitDcbEnlargedWord(line, stage, soloWord) {
     const raw = String(line || '').trim();
-    if (!raw) return '';
-    if (stage === 'solo') return raw;
-    let stripped = raw;
-    if (stage === 'dont') {
-      stripped = raw.replace(/^(?:don['’`]?t)\b[\s,.:;!?—-]*/i, '').trim();
-    } else if (stage === 'come') {
-      stripped = raw.replace(/^(?:(?:don['’`]?t\s+)?come)\b[\s,.:;!?—-]*/i, '').trim();
-    } else if (stage === 'back') {
-      stripped = raw.replace(/^(?:(?:don['’`]?t\s+)?come\s+back|back)\b[\s,.:;!?—-]*/i, '').trim();
+    if (!raw) return { carry: '', main: '' };
+    const re = getDcbStageRegex(stage, soloWord);
+    if (!re) return { carry: '', main: raw };
+    const m = re.exec(raw);
+    if (!m) return { carry: '', main: raw };
+    const before = raw.slice(0, m.index).replace(/[\s,.:;!?—-]+$/g, '').trim();
+    const after = raw.slice(m.index + m[0].length).replace(/^[\s,.:;!?—-]+/g, '').trim();
+    if (!after) {
+      // Word sits at the end (e.g. "This hand, I've been taking it back", "But if you're on the track")
+      return { carry: '', main: before };
     }
-    return stripped;
+    if (!before) {
+      // Word sits at the start (e.g. "Don't you worry 'bout the plans I've been making")
+      return { carry: '', main: after };
+    }
+    const beforeWords = before.split(/\s+/).filter(Boolean);
+    if (beforeWords.length <= 2) {
+      // Short lead-in before enlarged word (e.g. "So come along with me" -> carry "So", main "along with me")
+      return { carry: before, main: after };
+    }
+    return { carry: '', main: (before + ' ' + after).replace(/\s+/g, ' ').trim() };
+  }
+
+  function appendDcbCarryPrefix(baseText, carry) {
+    const b = String(baseText || '').trim();
+    const c = String(carry || '').trim();
+    if (!c) return b;
+    const formattedCarry = (b && c !== 'I' && !/^I['’]/.test(c)) ? c.toLowerCase() : c;
+    if (!b) return formattedCarry;
+    return b.replace(/[\s,]+$/g, '') + ' ' + formattedCarry;
+  }
+
+  function stripDcbLeadWord(line, stage, soloWord) {
+    return splitDcbEnlargedWord(line, stage, soloWord).main;
+  }
+
+  function getResolvedDcbLoops(lrcData) {
+    if (lrcData === dcbState.cachedLrcRef) return dcbState.resolvedLoops;
+    dcbState.cachedLrcRef = lrcData || null;
+    if (!lrcData || !lrcData.hasCues) {
+      dcbState.resolvedLoops = DCB_LOOPS.map(l => ({ ...l }));
+      return dcbState.resolvedLoops;
+    }
+    const allCues = []
+      .concat(lrcData.streamA || [], lrcData.streamB || [])
+      .filter(c => c && typeof c.time === 'number' && isFinite(c.time))
+      .sort((a, b) => a.time - b.time);
+
+    dcbState.resolvedLoops = DCB_LOOPS.map(base => {
+      let bestDont = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < allCues.length; i++) {
+        const c = allCues[i];
+        const dist = Math.abs(c.time - base.dont);
+        if (dist <= 6.0 && /\bdon['’`]?t\s+you\s+(?:worry|think|cry)\b/i.test(c.plainText || '')) {
+          if (dist < bestDist) { bestDist = dist; bestDont = c.time; }
+        }
+      }
+      if (bestDont === null) {
+        for (let i = 0; i < allCues.length; i++) {
+          const c = allCues[i];
+          const dist = Math.abs(c.time - base.dont);
+          if (dist <= 4.0 && /\bdon['’`]?t\b/i.test(c.plainText || '')) {
+            if (dist < bestDist) { bestDist = dist; bestDont = c.time; }
+          }
+        }
+      }
+      if (bestDont === null) return { ...base };
+      const delta = bestDont - base.dont;
+      return {
+        dont: +(base.dont + delta).toFixed(3),
+        come: +(base.come + delta).toFixed(3),
+        back: +(base.back + delta).toFixed(3),
+        solo: +(base.solo + delta).toFixed(3),
+        word: base.word
+      };
+    });
+    return dcbState.resolvedLoops;
+  }
+
+  function findDcbLoopStageCues(lrcData, loopDef) {
+    if (!lrcData || !lrcData.hasCues) return null;
+    const allCues = []
+      .concat(lrcData.streamA || [], lrcData.streamB || [])
+      .filter(c => c && typeof c.time === 'number' && isFinite(c.time) && c.time >= loopDef.dont - 2.5 && c.time <= loopDef.solo + 3.0)
+      .sort((a, b) => a.time - b.time);
+    if (!allCues.length) return null;
+    const pick = (re, approxT) => {
+      let found = null;
+      let best = Infinity;
+      for (let i = 0; i < allCues.length; i++) {
+        const c = allCues[i];
+        if (!re.test(c.plainText || '')) continue;
+        const d = Math.abs(c.time - approxT);
+        if (d < best) { best = d; found = c; }
+      }
+      return found;
+    };
+    const dontCue = pick(/\bdon['’`]?t\b/i, loopDef.dont);
+    const comeCue = pick(/\bcome\b/i, loopDef.come);
+    const backCue = pick(/\bback\b/i, loopDef.back);
+    const soloCue = pick(new RegExp('\\b' + loopDef.word + '\\b', 'i'), loopDef.solo);
+    return { dontCue, comeCue, backCue, soloCue };
+  }
+
+  function resolveDcbLoopDisplayLine(lrcData, sec, loopDef, stage) {
+    const stageCues = findDcbLoopStageCues(lrcData, loopDef);
+    let currRaw = '';
+    let nextRaw = '';
+    let nextStage = '';
+    if (stageCues) {
+      if (stage === 'dont') {
+        currRaw = stageCues.dontCue ? stageCues.dontCue.plainText : '';
+        nextRaw = stageCues.comeCue ? stageCues.comeCue.plainText : '';
+        nextStage = 'come';
+      } else if (stage === 'come') {
+        currRaw = stageCues.comeCue ? stageCues.comeCue.plainText : '';
+        nextRaw = stageCues.backCue ? stageCues.backCue.plainText : '';
+        nextStage = 'back';
+      } else if (stage === 'back') {
+        currRaw = stageCues.backCue ? stageCues.backCue.plainText : '';
+        nextRaw = stageCues.soloCue ? stageCues.soloCue.plainText : '';
+        nextStage = 'solo';
+      } else if (stage === 'solo') {
+        currRaw = stageCues.soloCue ? stageCues.soloCue.plainText : '';
+      }
+    }
+    if (!currRaw && lrcData && lrcData.hasCues && typeof findActiveStreamCue === 'function') {
+      const rA = findActiveStreamCue(lrcData.streamA, sec);
+      const rB = findActiveStreamCue(lrcData.streamB, sec);
+      const chosen = (rA && rA.activeCue) ? rA : ((rB && rB.activeCue) ? rB : null);
+      if (chosen && chosen.activeCue && chosen.activeCue.plainText) {
+        currRaw = chosen.activeCue.plainText;
+        if (!nextRaw && chosen.nextCue && chosen.nextCue.plainText) {
+          nextRaw = chosen.nextCue.plainText;
+          nextStage = (stage === 'dont') ? 'come' : (stage === 'come' ? 'back' : (stage === 'back' ? 'solo' : ''));
+        }
+      }
+    }
+    const currSplit = splitDcbEnlargedWord(currRaw, stage, loopDef.word);
+    let text = currSplit.main;
+    if (nextRaw && nextStage) {
+      const nextSplit = splitDcbEnlargedWord(nextRaw, nextStage, loopDef.word);
+      if (nextSplit.carry) text = appendDcbCarryPrefix(text, nextSplit.carry);
+    }
+    return text;
+  }
+
+  function formatDcbRegularLyricText(trackRank, lrcData, sec, rawText, nextRawText) {
+    let text = String(rawText || '').trim();
+    if (!text || trackRank !== 16) return text;
+    const loops = getResolvedDcbLoops(lrcData);
+    // Check if current line falls inside or immediately entering a DCB chorus loop window (without stripping post-chorus lines)
+    const matchLoopNear = (t) => loops.find(L => t >= L.dont - 3.5 && t <= L.solo + 2.2) || null;
+    const L = matchLoopNear(sec);
+    if (!L) return text;
+    // Strip any enlarged word matching this loop if it appears in the regular bottom display
+    const candidates = ['dont', 'come', 'back', 'solo'];
+    for (let i = 0; i < candidates.length; i++) {
+      const st = candidates[i];
+      const re = getDcbStageRegex(st, L.word);
+      if (re && re.test(text)) {
+        text = splitDcbEnlargedWord(text, st, L.word).main;
+        break;
+      }
+    }
+    // Carry short prefix from next cue onto current cue (e.g. "So" from "So come along with me")
+    const nxt = String(nextRawText || '').trim();
+    if (nxt) {
+      for (let i = 0; i < candidates.length; i++) {
+        const st = candidates[i];
+        const re = getDcbStageRegex(st, L.word);
+        if (re && re.test(nxt)) {
+          const carry = splitDcbEnlargedWord(nxt, st, L.word).carry;
+          if (carry) text = appendDcbCarryPrefix(text, carry);
+          break;
+        }
+      }
+    }
+    return text;
   }
 
   function hideDcbStage() {
@@ -6620,6 +6957,8 @@
     songChoreo.sinisterShip = false;
     songChoreo.sinisterBombs = false;
     songChoreo.sinisterCityFire = false;
+    songChoreo.sinisterIslandFire = false;
+    songChoreo.sinisterRedBeam = false;
     songChoreo.sinisterCrash = false;
 
     const media = getActiveMediaPlaybackState();
@@ -6678,7 +7017,7 @@
       return;
     }
 
-    // 3. "Sinister" (Rank 10) — 111 BPM storm, calmed waves, >=85% rain, smooth color transitions, thunderclouds, black battleship, bombings, city anti-air & flaming sea crash
+    // 3. "Sinister" (Rank 10) — 111 BPM storm, calmed waves, >=85% rain, smooth color transitions, thunderclouds, ancestor/modern battleship & "It's boundless" +0.5s explosion
     if (trackRank === 10) {
       hideDcbStage();
       songChoreo.sinisterActive = true;
@@ -6686,13 +7025,14 @@
       songChoreo.rainOverride = 0.88; // At least 85% heavy rain throughout
       songChoreo.sinisterClouds = true;
 
-      // Dynamically detect "Chaos reigns, make it rain" and "Hell is real" from loaded .lrc cues
+      // Dynamically detect "Chaos reigns, make it rain", "Hell is real", and "It's boundless" from loaded .lrc cues
       if (typeof resolveActiveLrcData === 'function') {
         const lrcData = resolveActiveLrcData(media);
         if (lrcData !== sinisterState.cachedLrcRef) {
           sinisterState.cachedLrcRef = lrcData || null;
           let foundChaos = null;
           let foundHell = null;
+          let foundBoundless = null;
           if (lrcData && lrcData.hasCues) {
             const streams = [lrcData.streamA || [], lrcData.streamB || []];
             for (let si = 0; si < streams.length; si++) {
@@ -6706,63 +7046,78 @@
                 if (foundHell === null && /hell\s+is\s+real/i.test(txt)) {
                   foundHell = cue.time;
                 }
+                if (foundBoundless === null && /it['’`]?s\s+boundless|\bboundless\b/i.test(txt)) {
+                  foundBoundless = cue.time;
+                }
               }
             }
           }
           const chaosAt = (foundChaos !== null && isFinite(foundChaos)) ? Math.max(112.5, foundChaos) : 144.0;
           const hellAt = (foundHell !== null && isFinite(foundHell)) ? Math.max(chaosAt + 1.0, foundHell) : Math.max(chaosAt + 2.0, 150.5);
+          const boundlessAt = (foundBoundless !== null && isFinite(foundBoundless)) ? Math.max(hellAt + 0.5, foundBoundless) : Math.max(hellAt + 4.3, 154.8);
           sinisterState.chaosAt = chaosAt;
           sinisterState.hellAt = hellAt;
+          sinisterState.boundlessAt = boundlessAt;
+          sinisterState.explosionAt = +(boundlessAt + 0.5).toFixed(3);
         }
       }
       const chaosAt = sinisterState.chaosAt;
       const hellAt = sinisterState.hellAt;
+      const explosionAt = sinisterState.explosionAt;
       songChoreo.sinisterChaosAt = chaosAt;
       songChoreo.sinisterHellAt = hellAt;
+      songChoreo.sinisterBoundlessAt = sinisterState.boundlessAt;
+      songChoreo.sinisterExplosionAt = explosionAt;
 
       // All Sinister color transitions smoothly glide over 0.95s ease-in-out
       if (sec < 8.5) {
-        // 0:00 - 0:08.5: 75% grayscale + heavy waves
         songChoreo.overlayMode = 'gray75';
         songChoreo.seaViolence = 1.0;
         applyWorldTintOverlay('gray75', 0.95);
       } else if (sec < 110.5) {
-        // 0:08.5 - 1:50.5: 40% violet + heavy waves + per-city thunderclouds
         songChoreo.overlayMode = 'violet40';
         songChoreo.seaViolence = 1.0;
         applyWorldTintOverlay('violet40', 0.95);
       } else if (sec < 112.0) {
-        // 1:50.5 - 1:52: 75% grayscale smooth glide
         songChoreo.overlayMode = 'gray75';
         songChoreo.seaViolence = 1.0;
         applyWorldTintOverlay('gray75', 0.95);
       } else if (sec < 155.0) {
-        // 1:52 - 2:35: calmer seas, 50% grayscale, all cities riot
         songChoreo.overlayMode = 'gray50';
         songChoreo.seaViolence = 0.35;
         songChoreo.allCityRiot = true;
         applyWorldTintOverlay('gray50', 0.95);
       } else {
-        // 2:35+: finish out with 40% violet + heavy seas
         songChoreo.overlayMode = 'violet40';
         songChoreo.seaViolence = 1.0;
         applyWorldTintOverlay('violet40', 0.95);
       }
 
-      // Battleship arc: breaches at 1:52, bombs 2:18–hellAt, anti-air fire chaosAt–hellAt, flaming spiral crash & mushroom cloud at hellAt
-      songChoreo.sinisterShip = (sec >= 112.0 && sec < hellAt + 3.0);
-      songChoreo.sinisterBombs = (sec >= 137.3 && sec < hellAt);
-      songChoreo.sinisterCityFire = (sec >= chaosAt && sec < hellAt);
-      songChoreo.sinisterCrash = (sec >= hellAt && sec < hellAt + 11.0);
+      const isXephestian = (typeof currentTier !== 'undefined' && currentTier === 1);
+      songChoreo.sinisterShip = (sec >= 112.0 && sec < explosionAt + 0.2);
+      songChoreo.sinisterCrash = (sec >= hellAt && sec < explosionAt + 8.0);
+      if (isXephestian) {
+        // Tier 1 (Xephestian Mobion): ancestor ship circles Angel Island, aggressively shoots at it from 138s through hellAt, struck by brief red beam at hellAt
+        songChoreo.sinisterBombs = false;
+        songChoreo.sinisterCityFire = false;
+        songChoreo.sinisterIslandFire = (sec >= 137.3 && sec < hellAt);
+        songChoreo.sinisterRedBeam = (sec >= hellAt && sec < hellAt + 0.34);
+      } else {
+        // Tiers 2–3 (Trichonic / Xenophanic / Asmodeiach): modern dreadnought bombs cities, cities fire anti-air on Chaos reigns
+        songChoreo.sinisterBombs = (sec >= 137.3 && sec < hellAt);
+        songChoreo.sinisterCityFire = (sec >= chaosAt && sec < hellAt);
+        songChoreo.sinisterIslandFire = false;
+        songChoreo.sinisterRedBeam = false;
+      }
       return;
     }
 
-    // 4. "Don't Come Back." (Rank 16) — progressive red 0:05.0–0:19.0, sharp blackout 0:19.0–0:21.5, 20% red + massive word pulses
+    // 4. "Don't Come Back." (Rank 16) — progressive red 0:07.0–0:21.0, sharp blackout 0:21.0–0:23.5, 20% red + massive chorus word pulses
     if (trackRank === 16) {
-      if (sec < 5.0) {
+      if (sec < 7.0) {
         applyWorldTintOverlay('none', 0);
-      } else if (sec < 19.0) {
-        applyProgressiveRedTint(((sec - 5.0) / 14.0) * 0.20);
+      } else if (sec < 21.0) {
+        applyProgressiveRedTint(((sec - 7.0) / 14.0) * 0.20);
       } else {
         applyWorldTintOverlay('red20', 0);
       }
@@ -6772,8 +7127,8 @@
         dcbState.visible = true;
       }
 
-      // 0:19.0 - 0:21.5: Sharp full-screen black cut covering all UI with "Don't Come Back."
-      if (sec >= 19.0 && sec < 21.5) {
+      // 0:21.0 - 0:23.5: Sharp full-screen black cut covering all UI with "Don't Come Back."
+      if (sec >= 21.0 && sec < 23.5) {
         if (dcbBlackoutEl) dcbBlackoutEl.style.display = 'flex';
         if (dcbTrioEl) { dcbTrioEl.style.display = 'none'; dcbTrioEl.classList.remove('has-back'); }
         if (dcbSoloEl) dcbSoloEl.style.display = 'none';
@@ -6788,22 +7143,13 @@
       }
       if (dcbBlackoutEl) dcbBlackoutEl.style.display = 'none';
 
-      // Resolve current .lrc lyric line for placement inside/above/over the DCB loops
-      let activeDcbLine = '';
-      if (typeof resolveActiveLrcData === 'function' && typeof findActiveStreamCue === 'function') {
-        const lrcData = resolveActiveLrcData(media);
-        if (lrcData && lrcData.hasCues) {
-          const rA = findActiveStreamCue(lrcData.streamA, sec);
-          const rB = findActiveStreamCue(lrcData.streamB, sec);
-          if (rA && rA.activeCue && rA.activeCue.plainText) activeDcbLine = rA.activeCue.plainText;
-          else if (rB && rB.activeCue && rB.activeCue.plainText) activeDcbLine = rB.activeCue.plainText;
-        }
-      }
+      const lrcData = (typeof resolveActiveLrcData === 'function') ? resolveActiveLrcData(media) : null;
+      const loops = getResolvedDcbLoops(lrcData);
 
-      // Check the 3 DONT / COME / BACK -> TRACK / BLACK / KNACK loops
+      // Check the 3 DONT / COME / BACK -> TRACK / BLACK / KNACK loops (aligned to chorus "Don't" when .lrc is loaded)
       let matchedLoop = false;
-      for (let li = 0; li < DCB_LOOPS.length; li++) {
-        const L = DCB_LOOPS[li];
+      for (let li = 0; li < loops.length; li++) {
+        const L = loops[li];
         if (sec >= L.dont && sec < L.solo) {
           matchedLoop = true;
           const showCome = sec >= L.come;
@@ -6824,17 +7170,17 @@
             if (showBack) {
               if (sec >= L.back + 0.5) {
                 lyricPos = 'pos-above';
-                lyricText = stripDcbLeadWord(activeDcbLine, 'back');
+                lyricText = resolveDcbLoopDisplayLine(lrcData, sec, L, 'back');
               }
             } else if (showCome) {
               if (sec >= L.come + 0.5) {
                 lyricPos = 'pos-right';
-                lyricText = stripDcbLeadWord(activeDcbLine, 'come');
+                lyricText = resolveDcbLoopDisplayLine(lrcData, sec, L, 'come');
               }
             } else {
               if (sec >= L.dont + 0.5) {
                 lyricPos = 'pos-mid';
-                lyricText = stripDcbLeadWord(activeDcbLine, 'dont');
+                lyricText = resolveDcbLoopDisplayLine(lrcData, sec, L, 'dont');
               }
             }
             if (lyricPos && lyricText) {
@@ -6866,7 +7212,7 @@
             dcbSoloText.textContent = L.word;
           }
           if (dcbLoopLyricEl) {
-            const soloLine = stripDcbLeadWord(activeDcbLine, 'solo');
+            const soloLine = resolveDcbLoopDisplayLine(lrcData, sec, L, 'solo');
             if (soloLine) {
               dcbLoopLyricEl.style.display = 'block';
               dcbLoopLyricEl.className = 'pos-over';
@@ -6959,6 +7305,9 @@
         sinisterState.crashStarted = false;
         sinisterState.crashImpactDone = false;
         sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+        sinisterAncestorFlames.forEach(fl => { fl.group.visible = false; });
+        sinisterRedBeam.active = false;
+        sinisterRedBeam.group.visible = false;
         sinisterMushroom.active = false;
         sinisterMushroom.group.visible = false;
       }
@@ -6967,6 +7316,9 @@
       sinisterState.crashStarted = false;
       sinisterState.crashImpactDone = false;
       sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+      sinisterAncestorFlames.forEach(fl => { fl.group.visible = false; });
+      sinisterRedBeam.active = false;
+      sinisterRedBeam.group.visible = false;
       sinisterMushroom.active = false;
       sinisterMushroom.group.visible = false;
     }
@@ -7003,7 +7355,33 @@
       });
     }
 
-    // B. Giant Black Battleship rising, circling, igniting on "Hell is real", and spiral-crashing into the sea
+    // B. Active Battleship (Xephestian Tier-1 Ancestor Ironclad OR Modern Dreadnought on Tiers 2–3)
+    const isXephestian = (currentTier === 1);
+    const activeShipGroup = isXephestian ? sinisterAncestorShipGroup : sinisterBattleshipGroup;
+    const inactiveShipGroup = isXephestian ? sinisterBattleshipGroup : sinisterAncestorShipGroup;
+    const activeFlames = isXephestian ? sinisterAncestorFlames : sinisterShipFlames;
+    const inactiveFlames = isXephestian ? sinisterShipFlames : sinisterAncestorFlames;
+    inactiveShipGroup.visible = false;
+    inactiveFlames.forEach(fl => { fl.group.visible = false; });
+
+    // Spin ancestor mechanical rotors & pulse furnace smokestacks/gun ports
+    const aggLevel = isXephestian ? Math.max(0, Math.min(1, (sec - 138.0) / 12.0)) : 0;
+    if (isXephestian) {
+      sinisterAncestorRotors.forEach(r => {
+        r.group.rotation.x += dt * (4.2 + aggLevel * 11.5) * r.dir;
+      });
+      sinisterAncestorStacks.forEach(st => {
+        const puff = 0.72 + Math.sin(t * (9.0 + aggLevel * 11.0) + st.phase) * 0.32;
+        st.mesh.scale.set(0.85 + aggLevel * 0.45, Math.max(0.45, puff * (1.0 + aggLevel * 0.65)), 0.85 + aggLevel * 0.45);
+        st.mat.opacity = 0.42 + aggLevel * 0.38;
+      });
+      const portGlow = songChoreo.sinisterIslandFire ? (0.72 + Math.sin(t * 28.0) * 0.25) : 0.32;
+      sinisterAncestorPorts.forEach(pm => { pm.opacity = portGlow; });
+    }
+
+    const crashTotalDur = Math.max(1.2, sinisterState.explosionAt - sinisterState.hellAt);
+    const shudderEnd = Math.min(1.0, crashTotalDur * 0.32);
+
     if (songChoreo.sinisterCrash) {
       const crashElapsed = Math.max(0, sec - sinisterState.hellAt);
       if (!sinisterState.crashStarted) {
@@ -7022,48 +7400,51 @@
         sinisterState.crashHeadingX = hx;
         sinisterState.crashHeadingZ = hz;
         const targetAngle = Math.atan2(sp.z + hz * 28.0, sp.x + hx * 28.0);
-        const seaDist = currentTier === 1
-          ? Math.max(26.0, Math.hypot(sp.x, sp.z) + 18.0)
+        const seaDist = isXephestian
+          ? Math.max(30.0, Math.hypot(sp.x, sp.z) + 14.0)
           : Math.max(92.0, continentOuterR(targetAngle) + 22.0);
         sinisterState.crashTargetX = Math.cos(targetAngle) * seaDist;
         sinisterState.crashTargetZ = Math.sin(targetAngle) * seaDist;
         triggerSinisterExplosion(sp.x, sp.y + 1.8, sp.z);
-        weatherState.flashBoost = Math.max(weatherState.flashBoost, 0.58);
+        weatherState.flashBoost = Math.max(weatherState.flashBoost, isXephestian ? 0.96 : 0.58);
       }
 
-      if (crashElapsed < 2.8) {
-        sinisterBattleshipGroup.visible = true;
-        sinisterShipFlames.forEach((fl, fi) => {
+      if (crashElapsed < crashTotalDur) {
+        activeShipGroup.visible = true;
+        activeFlames.forEach((fl, fi) => {
           fl.group.visible = true;
           const flick = 0.85 + Math.sin(t * 21.0 + fl.phase) * 0.32;
-          const grow = 1.0 + Math.min(1.1, crashElapsed * 0.42);
+          const grow = 1.0 + Math.min(1.15, crashElapsed * 0.38);
           fl.group.scale.set(grow * (0.9 + flick * 0.18), grow * Math.max(0.55, flick * 1.25), grow * (0.9 + flick * 0.18));
           fl.group.rotation.y = t * 2.4 + fl.phase;
           fl.mat.opacity = 0.62 + (fi % 2) * 0.18 + flick * 0.14;
           fl.wireMat.opacity = 0.46 + flick * 0.25;
         });
-        sinisterThrusters.forEach((th, idx) => {
-          const pulse = 0.55 + Math.sin(t * 36 + idx * 1.7) * 0.42;
-          th.mesh.scale.set(1, Math.max(0.25, pulse), 1);
-          th.mat.opacity = 0.35 + Math.max(0, pulse) * 0.45;
-        });
-        bombBayMat.opacity = 0.25;
+        if (!isXephestian) {
+          sinisterThrusters.forEach((th, idx) => {
+            const pulse = 0.55 + Math.sin(t * 36 + idx * 1.7) * 0.42;
+            th.mesh.scale.set(1, Math.max(0.25, pulse), 1);
+            th.mat.opacity = 0.35 + Math.max(0, pulse) * 0.45;
+          });
+          bombBayMat.opacity = 0.25;
+        }
 
-        if (crashElapsed < 1.0) {
-          const k = crashElapsed;
+        if (crashElapsed < shudderEnd) {
+          const k = crashElapsed / Math.max(0.01, shudderEnd);
           const shake = 1.65 * (0.35 + 0.65 * k);
           const sx = sinisterState.crashX + sinisterState.crashHeadingX * (k * 8.0) + Math.sin(t * 42.0) * shake;
           const sy = sinisterState.crashY - k * 2.5 + Math.cos(t * 38.0) * shake * 0.6;
           const sz = sinisterState.crashZ + sinisterState.crashHeadingZ * (k * 8.0) + Math.cos(t * 45.0) * shake;
-          sinisterBattleshipGroup.position.set(sx, sy, sz);
-          sinisterBattleshipGroup.lookAt(
+          activeShipGroup.position.set(sx, sy, sz);
+          activeShipGroup.lookAt(
             sx + sinisterState.crashHeadingX * 14.0,
             sy - k * 6.5,
             sz + sinisterState.crashHeadingZ * 14.0
           );
-          sinisterBattleshipGroup.rotation.z += Math.sin(t * 17.0) * 0.18 + k * 0.36;
+          activeShipGroup.rotation.z += Math.sin(t * 17.0) * 0.18 + k * 0.36;
         } else {
-          const u = Math.min(1, (crashElapsed - 1.0) / 1.8);
+          const diveDur = Math.max(0.5, crashTotalDur - shudderEnd);
+          const u = Math.min(1, (crashElapsed - shudderEnd) / diveDur);
           const startX = sinisterState.crashX + sinisterState.crashHeadingX * 8.0;
           const startY = sinisterState.crashY - 2.5;
           const startZ = sinisterState.crashZ + sinisterState.crashHeadingZ * 8.0;
@@ -7071,32 +7452,34 @@
           const px = startX + (sinisterState.crashTargetX - startX) * u + Math.cos(u * Math.PI * 5.0) * spiralAmp;
           const pz = startZ + (sinisterState.crashTargetZ - startZ) * u + Math.sin(u * Math.PI * 5.0) * spiralAmp;
           const py = startY + (-11.0 - startY) * (u * u);
-          sinisterBattleshipGroup.position.set(px, py, pz);
-          sinisterBattleshipGroup.lookAt(sinisterState.crashTargetX, -24.0, sinisterState.crashTargetZ);
-          sinisterBattleshipGroup.rotation.z += u * 3.8;
+          activeShipGroup.position.set(px, py, pz);
+          activeShipGroup.lookAt(sinisterState.crashTargetX, -24.0, sinisterState.crashTargetZ);
+          activeShipGroup.rotation.z += u * 3.8;
         }
       } else {
-        sinisterBattleshipGroup.visible = false;
-        sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+        activeShipGroup.visible = false;
+        activeFlames.forEach(fl => { fl.group.visible = false; });
         if (!sinisterState.crashImpactDone) {
           sinisterState.crashImpactDone = true;
           triggerSinisterMushroom(sinisterState.crashTargetX, sinisterState.crashTargetZ);
         }
       }
     } else if (songChoreo.sinisterShip) {
-      sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+      activeFlames.forEach(fl => { fl.group.visible = false; });
       const sp = getSinisterShipPos(sec);
       const ahead = getSinisterShipPos(sec + 0.35);
-      sinisterBattleshipGroup.visible = true;
-      sinisterBattleshipGroup.position.set(sp.x, sp.y, sp.z);
-      sinisterBattleshipGroup.lookAt(ahead.x, ahead.y, ahead.z);
-      sinisterBattleshipGroup.rotation.z += 0.14 * sp.riseFrac;
-      sinisterThrusters.forEach((th, idx) => {
-        const pulse = 0.85 + Math.sin(t * 22 + idx * 1.7) * 0.22;
-        th.mesh.scale.set(1, pulse, 1);
-        th.mat.opacity = 0.65 + pulse * 0.22;
-      });
-      bombBayMat.opacity = songChoreo.sinisterBombs ? (0.55 + Math.sin(t * 14) * 0.3) : 0.25;
+      activeShipGroup.visible = true;
+      activeShipGroup.position.set(sp.x, sp.y, sp.z);
+      activeShipGroup.lookAt(ahead.x, ahead.y, ahead.z);
+      activeShipGroup.rotation.z += (0.14 + (sp.agg || 0) * 0.42) * sp.riseFrac;
+      if (!isXephestian) {
+        sinisterThrusters.forEach((th, idx) => {
+          const pulse = 0.85 + Math.sin(t * 22 + idx * 1.7) * 0.22;
+          th.mesh.scale.set(1, pulse, 1);
+          th.mat.opacity = 0.65 + pulse * 0.22;
+        });
+        bombBayMat.opacity = songChoreo.sinisterBombs ? (0.55 + Math.sin(t * 14) * 0.3) : 0.25;
+      }
 
       if (!sinisterState.breachTriggered && sp.y > -2.0) {
         sinisterState.breachTriggered = true;
@@ -7107,8 +7490,33 @@
         sinisterBreachRing.visible = true;
       }
     } else {
-      sinisterBattleshipGroup.visible = false;
-      sinisterShipFlames.forEach(fl => { fl.group.visible = false; });
+      activeShipGroup.visible = false;
+      activeFlames.forEach(fl => { fl.group.visible = false; });
+    }
+
+    // B1b. Massive Red Beam Strike (Xephestian Mobion / Tier 1 — brief blinding flash at "Hell is real")
+    if (songChoreo.sinisterRedBeam && isXephestian) {
+      const bp = Math.max(0, Math.min(1, (sec - sinisterState.hellAt) / 0.34));
+      const beamAlpha = bp < 0.2 ? 1.0 : Math.max(0, 1 - (bp - 0.2) / 0.8);
+      const bx = sinisterState.crashStarted ? sinisterState.crashX : activeShipGroup.position.x;
+      const by = sinisterState.crashStarted ? sinisterState.crashY : activeShipGroup.position.y;
+      const bz = sinisterState.crashStarted ? sinisterState.crashZ : activeShipGroup.position.z;
+      sinisterRedBeam.group.visible = true;
+      sinisterRedBeam.group.position.set(bx, by, bz);
+      const widthPulse = 1.15 - bp * 0.45;
+      sinisterRedBeam.core.scale.set(widthPulse, 1, widthPulse);
+      sinisterRedBeam.outer.scale.set(widthPulse * 1.1, 1, widthPulse * 1.1);
+      sinisterRedBeam.wire.scale.copy(sinisterRedBeam.outer.scale);
+      sinisterRedBeam.coreMat.opacity = beamAlpha * 0.98;
+      sinisterRedBeam.outerMat.opacity = beamAlpha * 0.72;
+      sinisterRedBeam.wireMat.opacity = beamAlpha * 0.90;
+      sinisterRedBeam.ring.position.y = 1.2;
+      sinisterRedBeam.ring.scale.setScalar(6.0 + bp * 26.0);
+      sinisterRedBeam.ringMat.opacity = beamAlpha * 0.92;
+      sinisterRedBeam.active = true;
+    } else if (sinisterRedBeam.active) {
+      sinisterRedBeam.active = false;
+      sinisterRedBeam.group.visible = false;
     }
 
     if (sinisterState.breachAge < 2.6) {
@@ -7119,28 +7527,56 @@
       if (p >= 1) sinisterBreachRing.visible = false;
     }
 
-    // B2. Random cities fire glowing anti-air tracers at the battleship ("Chaos reigns, make it rain")
-    if (songChoreo.sinisterCityFire && sinisterBattleshipGroup.visible) {
+    // B2. Gunfire Exchange: Xephestian ship shoots Angel Island (accelerating aggression) OR Tiers 2–3 cities fire anti-air ("Chaos reigns, make it rain")
+    if (songChoreo.sinisterIslandFire && isXephestian && activeShipGroup.visible) {
+      sinisterState.tracerCooldown -= dt;
+      if (sinisterState.tracerCooldown <= 0) {
+        // Ramps from deliberate broadside (~0.38s) down to frantic barrage (~0.07s)
+        sinisterState.tracerCooldown = Math.max(0.065, 0.38 - aggLevel * 0.30 + (Math.random() - 0.5) * 0.04);
+        const tr = sinisterTracers.find(x => !x.active);
+        if (tr) {
+          const sp = activeShipGroup.position;
+          const a = Math.random() * Math.PI * 2;
+          const ir = Math.random() * 10.5;
+          tr.active = true;
+          tr.age = 0;
+          tr.dur = 0.22 + (1 - aggLevel) * 0.14;
+          tr.sx = sp.x + (Math.random() - 0.5) * 4.5;
+          tr.sy = sp.y - 0.8 + (Math.random() - 0.5) * 1.4;
+          tr.sz = sp.z + (Math.random() - 0.5) * 4.5;
+          tr.tx = Math.cos(a) * ir;
+          tr.ty = worldState.angelY + 4.4 + Math.random() * 2.5;
+          tr.tz = Math.sin(a) * ir;
+          tr.group.position.set(tr.sx, tr.sy, tr.sz);
+          tr.group.lookAt(tr.tx, tr.ty, tr.tz);
+          tr.group.visible = true;
+          const mz = sinisterMuzzles.find(m => m.age >= m.maxAge) || sinisterMuzzles[0];
+          mz.age = 0;
+          mz.mesh.position.set(tr.sx, tr.sy, tr.sz);
+          mz.mesh.visible = true;
+          mz.mat.opacity = 0.96;
+        }
+      }
+    } else if (songChoreo.sinisterCityFire && !isXephestian && activeShipGroup.visible) {
       sinisterState.tracerCooldown -= dt;
       if (sinisterState.tracerCooldown <= 0) {
         sinisterState.tracerCooldown = 0.08 + Math.random() * 0.11;
         const tr = sinisterTracers.find(x => !x.active);
         if (tr) {
           const sources = [];
-          if (currentTier > 1 && typeof cityEventHubs === 'object' && cityEventHubs) {
+          if (typeof cityEventHubs === 'object' && cityEventHubs) {
             Object.keys(cityEventHubs).forEach(k => {
               const h = cityEventHubs[k];
               if (h && isFinite(h.x) && isFinite(h.z)) sources.push({ x: h.x, y: (h.y || 2.0) + 2.4, z: h.z });
             });
           }
-          // Include Angel Island battery (always active on Tier 1, mixes in on Tiers 2-3)
           sources.push({
             x: (Math.random() - 0.5) * 14.0,
             y: worldState.angelY + 4.8,
             z: (Math.random() - 0.5) * 14.0
           });
           const src = sources[Math.floor(Math.random() * sources.length)];
-          const shipPos = sinisterBattleshipGroup.position;
+          const shipPos = activeShipGroup.position;
           tr.active = true;
           tr.age = 0;
           tr.dur = 0.28 + Math.random() * 0.16;
@@ -7174,7 +7610,7 @@
       if (p >= 1) {
         tr.active = false;
         tr.group.visible = false;
-        if (Math.random() < 0.28) triggerSinisterExplosion(tr.tx, tr.ty, tr.tz);
+        if (Math.random() < (isXephestian ? 0.34 : 0.28)) triggerSinisterExplosion(tr.tx, tr.ty, tr.tz);
       }
     });
 
@@ -9675,11 +10111,19 @@
     return { activeCue, activeIdx: activeCue ? activeIdx : -1, nextCue };
   }
 
-  function mountCueWordSpans(containerEl, nextEl, cue, nextCue) {
+  function mountCueWordSpans(containerEl, nextEl, cue, nextCue, dcbCtx) {
     containerEl.innerHTML = '';
     const spans = [];
     const words = (cue && cue.words) ? cue.words : [];
-    const text = (cue && cue.plainText) ? cue.plainText : words.map(w => w.text).join(' ');
+    let text = (cue && cue.plainText) ? cue.plainText : words.map(w => w.text).join(' ');
+    let nextText = (nextCue && nextCue.plainText) ? nextCue.plainText : '';
+    if (dcbCtx && dcbCtx.trackRank === 16 && typeof formatDcbRegularLyricText === 'function') {
+      text = formatDcbRegularLyricText(dcbCtx.trackRank, dcbCtx.lrcData, dcbCtx.sec, text, nextText);
+      if (nextText) {
+        const nextSec = (nextCue && typeof nextCue.time === 'number') ? nextCue.time : dcbCtx.sec;
+        nextText = formatDcbRegularLyricText(dcbCtx.trackRank, dcbCtx.lrcData, nextSec, nextText, dcbCtx.afterNextText || '');
+      }
+    }
     if (text) {
       const sp = document.createElement('span');
       sp.className = 'lw lit';
@@ -9688,7 +10132,7 @@
       spans.push(sp);
     }
     if (nextEl) {
-      nextEl.textContent = (nextCue && nextCue.plainText) ? nextCue.plainText : '';
+      nextEl.textContent = nextText;
     }
     return { spans, words };
   }
@@ -9719,8 +10163,15 @@
     }
 
     const sec = media.sec;
+    let trackRank = getSinisterTrackRank(media.rawTitle);
+    if (trackRank === 999 && media.lrcTitle) trackRank = getSinisterTrackRank(media.lrcTitle);
     const resA = findActiveStreamCue(lrcData.streamA, sec);
     const resB = findActiveStreamCue(lrcData.streamB, sec);
+    const getAfterNextText = (stream, res) => {
+      if (!res || !res.nextCue || !Array.isArray(stream)) return '';
+      const ni = stream.indexOf(res.nextCue);
+      return (ni >= 0 && ni + 1 < stream.length && stream[ni + 1]) ? (stream[ni + 1].plainText || '') : '';
+    };
 
     // Split into two lyric sections STRICTLY when both singers are actively singing at the same time
     const isDualSinging = !!(resA.activeCue && resB.activeCue);
@@ -9745,26 +10196,34 @@
       const kA = `${trackId}|A|${resA.activeIdx}|${resA.nextCue ? resA.nextCue.time : -1}`;
       if (lyricViewCache.keyA !== kA) {
         lyricViewCache.keyA = kA;
-        const mA = mountCueWordSpans(lyricsCurrentA, lyricsNextA, resA.activeCue, resA.nextCue);
+        const mA = mountCueWordSpans(lyricsCurrentA, lyricsNextA, resA.activeCue, resA.nextCue, {
+          trackRank, lrcData, sec, afterNextText: getAfterNextText(lrcData.streamA, resA)
+        });
         lyricViewCache.spansA = mA.spans;
         lyricViewCache.wordsA = mA.words;
       }
       const kB = `${trackId}|B|${resB.activeIdx}|${resB.nextCue ? resB.nextCue.time : -1}`;
       if (lyricViewCache.keyB !== kB) {
         lyricViewCache.keyB = kB;
-        const mB = mountCueWordSpans(lyricsCurrentB, lyricsNextB, resB.activeCue, resB.nextCue);
+        const mB = mountCueWordSpans(lyricsCurrentB, lyricsNextB, resB.activeCue, resB.nextCue, {
+          trackRank, lrcData, sec, afterNextText: getAfterNextText(lrcData.streamB, resB)
+        });
         lyricViewCache.spansB = mB.spans;
         lyricViewCache.wordsB = mB.words;
       }
       updateWordSpanHighlights(lyricViewCache.spansA, lyricViewCache.wordsA, sec);
       updateWordSpanHighlights(lyricViewCache.spansB, lyricViewCache.wordsB, sec);
     } else {
-      const streamTag = (primaryRes === resB && resB.activeCue) ? 'Bsolo' : 'Asolo';
+      const isB = (primaryRes === resB && resB.activeCue);
+      const streamTag = isB ? 'Bsolo' : 'Asolo';
+      const activeStream = isB ? lrcData.streamB : lrcData.streamA;
       const kSolo = `${trackId}|${streamTag}|${primaryRes.activeIdx}|${primaryRes.nextCue ? primaryRes.nextCue.time : -1}`;
       if (lyricViewCache.keyA !== kSolo) {
         lyricViewCache.keyA = kSolo;
         lyricViewCache.keyB = '';
-        const mSolo = mountCueWordSpans(lyricsCurrentA, lyricsNextA, primaryRes.activeCue, primaryRes.nextCue);
+        const mSolo = mountCueWordSpans(lyricsCurrentA, lyricsNextA, primaryRes.activeCue, primaryRes.nextCue, {
+          trackRank, lrcData, sec, afterNextText: getAfterNextText(activeStream, primaryRes)
+        });
         lyricViewCache.spansA = mSolo.spans;
         lyricViewCache.wordsA = mSolo.words;
         if (lyricsCurrentB) lyricsCurrentB.innerHTML = '';
