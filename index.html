@@ -8740,13 +8740,24 @@
       .trim();
   }
 
+  const LYRIC_SHORT_WORDS = new Set([
+    'a','an','the','i','to','of','in','on','at','by','or','as','is','it','be','my','me','we','so','if','no','up','do','go','he','and','but','for','not','you','your','that','this','with','are','was','all','its','out','who','how','why'
+  ]);
+
   function estimateLyricWordWeight(word) {
-    const clean = word.replace(/[^a-zA-Z0-9]/g, '');
-    const vowelGroups = (clean.match(/[aeiouy]+/gi) || []).length;
-    let w = Math.max(0.85, vowelGroups * 0.95);
-    if (/[,;:\-—]$/.test(word)) w += 0.45;
-    else if (/[\.!\?]$/.test(word)) w += 0.55;
-    return w;
+    const clean = word.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    if (!clean) return 0.35;
+    // Strip silent trailing 'e' on multi-letter words (e.g. "home", "time", "make")
+    const phonetic = clean.length > 3 ? clean.replace(/e$/i, '') : clean;
+    const vowelGroups = (phonetic.match(/[aeiouy]+/gi) || []).length;
+    const syllables = Math.max(1, vowelGroups);
+    let w = syllables * 0.92 + Math.min(0.45, clean.length * 0.04);
+    if (LYRIC_SHORT_WORDS.has(clean) && syllables === 1) {
+      w *= 0.62;
+    }
+    if (/[,;:\-—]$/.test(word)) w += 0.25;
+    else if (/[\.!\?]$/.test(word)) w += 0.35;
+    return Math.max(0.42, w);
   }
 
   function buildCueWords(rawText, singStart, endTime) {
@@ -8777,16 +8788,27 @@
     const tokens = text.split(/\s+/).filter(Boolean);
     if (!tokens.length) return [];
     const weights = tokens.map(estimateLyricWordWeight);
+    // Reserve brief breath pauses after mid-line commas/periods so subsequent words hit closer to the real vocal entry
+    const pauses = tokens.map((tok, i) => {
+      if (i === tokens.length - 1) return 0;
+      if (/[,;:\-—]$/.test(tok)) return 0.14;
+      if (/[\.!\?]$/.test(tok)) return 0.22;
+      return 0;
+    });
     const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
-    const availDur = Math.max(0.32, endTime - singStart);
-    const naturalDur = 0.24 + totalWeight * 0.26;
-    const singDur = Math.min(availDur * 0.93, naturalDur);
+    const totalPauses = pauses.reduce((a, b) => a + b, 0);
+    const availDur = Math.max(0.28, endTime - singStart);
+    const naturalDur = 0.16 + totalWeight * 0.23 + totalPauses;
+    // Match real line length closely when next line follows soon; cap on long holds/instrumental breaks
+    const singDur = availDur <= 4.4 ? Math.min(availDur * 0.96, Math.max(availDur * 0.82, naturalDur)) : Math.min(availDur * 0.94, naturalDur);
+    const pauseScale = totalPauses > 0 ? Math.min(1, (singDur * 0.28) / totalPauses) : 0;
+    const spokenDur = Math.max(0.22, singDur - totalPauses * pauseScale);
     let cursor = singStart;
     return tokens.map((tok, i) => {
-      const dur = (weights[i] / totalWeight) * singDur;
+      const dur = (weights[i] / totalWeight) * spokenDur;
       const ws = cursor;
-      const we = cursor + Math.max(0.06, dur);
-      cursor = we;
+      const we = cursor + Math.max(0.055, dur);
+      cursor = we + pauses[i] * pauseScale;
       return { text: tok, start: ws, end: we };
     });
   }
@@ -8798,6 +8820,7 @@
   function parseLrc(text) {
     const rawLines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
     let titleTag = '';
+    let offsetSec = 0;
     const entries = [];
     let orderCounter = 0;
     for (let i = 0; i < rawLines.length; i++) {
@@ -8805,7 +8828,9 @@
       if (!line) continue;
       const tiMatch = line.match(/^\[ti:([^\]]+)\]$/i);
       if (tiMatch) { titleTag = tiMatch[1].trim(); continue; }
-      if (/^\[(ar|al|au|by|re|ve|length|offset):/i.test(line)) continue;
+      const offMatch = line.match(/^\[offset:\s*([+\-]?\d+)\s*\]$/i);
+      if (offMatch) { offsetSec = parseInt(offMatch[1], 10) / 1000; continue; }
+      if (/^\[(ar|al|au|by|re|ve|length):/i.test(line)) continue;
       const timeRegex = /\[(\d{1,2}):(\d{2})(?:[\.:](\d{1,3}))?\]/g;
       const times = [];
       let m;
@@ -8814,7 +8839,7 @@
         const secs = parseInt(m[2], 10);
         const fracStr = m[3] || '0';
         const frac = fracStr.length === 3 ? (parseInt(fracStr, 10) / 1000) : (parseInt(fracStr, 10) / Math.pow(10, fracStr.length));
-        times.push(mins * 60 + secs + frac);
+        times.push(Math.max(0, mins * 60 + secs + frac - offsetSec));
       }
       if (!times.length) continue;
       const lyricText = line.replace(timeRegex, '').trim();
