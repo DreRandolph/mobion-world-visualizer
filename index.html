@@ -126,20 +126,20 @@
     display: none;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
-    padding: 0 1vw;
+    padding: 0 1.2vw;
     overflow: hidden;
   }
   .dcb-word {
     font-family: 'Times New Roman', Georgia, serif;
     font-weight: 700;
     color: #ffffff;
-    font-size: clamp(48px, 13.8vw, 235px);
+    font-size: clamp(52px, 14.4vw, 255px);
     line-height: 0.82;
     letter-spacing: -0.04em;
     white-space: nowrap;
     visibility: hidden;
-    transform: scaleY(2.9) scaleX(0.74);
-    text-shadow: 0 0 34px rgba(255, 255, 255, 0.45), 0 10px 40px rgba(0, 0, 0, 0.88);
+    transform: scaleY(3.15) scaleX(0.75);
+    text-shadow: 0 0 36px rgba(255, 255, 255, 0.5), 0 10px 42px rgba(0, 0, 0, 0.9);
     user-select: none;
   }
   .dcb-word.left { text-align: left; justify-self: start; transform-origin: left center; }
@@ -158,86 +158,161 @@
     font-family: 'Times New Roman', Georgia, serif;
     font-weight: 700;
     color: #ffffff;
-    font-size: clamp(82px, 26vw, 430px);
+    font-size: clamp(86px, 27vw, 450px);
     line-height: 0.8;
     letter-spacing: -0.03em;
     white-space: nowrap;
-    transform: scaleY(2.45) scaleX(0.84);
-    text-shadow: 0 0 42px rgba(255, 255, 255, 0.55), 0 12px 48px rgba(0, 0, 0, 0.92);
+    transform: scaleY(2.6) scaleX(0.84);
+    text-shadow: 0 0 46px rgba(255, 255, 255, 0.6), 0 12px 50px rgba(0, 0, 0, 0.94);
     user-select: none;
   }
   #dcb-pulse-flash {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.34), rgba(220, 38, 38, 0.42) 65%, rgba(185, 28, 28, 0.58) 100%);
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.42), rgba(220, 38, 38, 0.48) 62%, rgba(185, 28, 28, 0.66) 100%);
     opacity: 0;
   }
   @keyframes dcbFlashKick {
-    0%   { opacity: 0.92; }
+    0%   { opacity: 0.95; }
     100% { opacity: 0; }
   }
   @keyframes dcbCanvasPulse {
-    0%   { transform: scale(1.045); filter: brightness(1.38) contrast(1.16); }
+    0%   { transform: scale(1.055); filter: brightness(1.45) contrast(1.18); }
     100% { transform: scale(1); filter: brightness(1) contrast(1); }
   }
+  @keyframes dcbStageKick {
+    0%   { transform: scale(1.035); }
+    100% { transform: scale(1); }
+  }
   #dcb-pulse-flash.pulsing {
-    animation: dcbFlashKick 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: dcbFlashKick 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   #canvas-container.dcb-pulsing {
-    animation: dcbCanvasPulse 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: dcbCanvasPulse 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  #dcb-stage-overlay.pulsing {
+    animation: dcbStageKick 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  /* Live Synced .lrc Lyrics Overlay */
+  /* Live Word-Synced & Dual-Singer Split .lrc Lyrics Overlay */
   #lyrics-overlay {
     position: fixed;
     left: 50%;
     bottom: calc(136px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
-    width: min(860px, calc(100vw - 36px));
+    width: min(1060px, calc(100vw - 28px));
     z-index: 9;
     pointer-events: none;
     display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    text-align: center;
-    padding: 8px 18px;
-    border-radius: 14px;
-    background: radial-gradient(ellipse at center, rgba(6, 9, 19, 0.68) 0%, rgba(6, 9, 19, 0.32) 68%, transparent 100%);
+    justify-content: center;
     transition: opacity 0.22s ease, bottom 0.28s ease;
   }
   #lyrics-overlay.visible { display: flex; }
   body.zen-mode #lyrics-overlay {
     bottom: calc(84px + env(safe-area-inset-bottom));
   }
+  .lyrics-stage {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    gap: 14px;
+  }
+  .lyrics-stage.split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lyrics-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+    padding: 9px 20px;
+    border-radius: 14px;
+    max-width: 840px;
+    width: 100%;
+    background: radial-gradient(ellipse at center, rgba(6, 9, 19, 0.74) 0%, rgba(6, 9, 19, 0.36) 72%, transparent 100%);
+    --lyric-glow: rgba(96, 165, 250, 0.9);
+  }
+  .lyrics-box.voice-b {
+    display: none;
+    --lyric-glow: rgba(244, 114, 182, 0.92);
+  }
+  .lyrics-stage.split .lyrics-box {
+    max-width: none;
+    background: rgba(7, 11, 23, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 10px 14px;
+  }
+  .lyrics-stage.split .lyrics-box.voice-a {
+    border-top: 2px solid var(--accent, #3b82f6);
+  }
+  .lyrics-stage.split .lyrics-box.voice-b {
+    display: flex;
+    border-top: 2px solid #f472b6;
+  }
   .lyrics-current {
     font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-size: clamp(16px, 2.2vw, 24px);
+    font-size: clamp(16px, 2.15vw, 24px);
     font-weight: 700;
-    line-height: 1.28;
-    color: #ffffff;
-    white-space: pre-line;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 20px var(--accent-soft);
+    line-height: 1.32;
     letter-spacing: 0.01em;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.3em;
+    row-gap: 2px;
+  }
+  .lyrics-stage.split .lyrics-current {
+    font-size: clamp(14px, 1.7vw, 20px);
+  }
+  .lw {
+    display: inline-block;
+    color: rgba(203, 213, 225, 0.34);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    transition: color 0.08s linear, transform 0.12s ease-out;
+  }
+  .lw.lit {
+    color: #ffffff;
+    text-shadow: 0 0 14px var(--lyric-glow), 0 2px 12px rgba(0, 0, 0, 0.95);
+  }
+  .lw.active {
+    background: linear-gradient(90deg, #ffffff var(--wp, 50%), rgba(203, 213, 225, 0.34) calc(var(--wp, 50%) + 10%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 10px var(--lyric-glow)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95));
+    transform: translateY(-1.5px) scale(1.045);
   }
   .lyrics-next {
     font-family: 'Inter', system-ui, sans-serif;
-    font-size: clamp(11.5px, 1.35vw, 14px);
+    font-size: clamp(11px, 1.25vw, 13.5px);
     font-weight: 500;
     line-height: 1.3;
-    color: rgba(226, 232, 240, 0.56);
-    white-space: pre-line;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    color: rgba(226, 232, 240, 0.50);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.92);
+    min-height: 1.1em;
   }
   @media (max-width: 780px) {
     #lyrics-overlay {
       bottom: calc(206px + env(safe-area-inset-bottom));
-      padding: 6px 12px;
+      width: calc(100vw - 18px);
     }
     body.zen-mode #lyrics-overlay {
       bottom: calc(96px + env(safe-area-inset-bottom));
     }
+    .lyrics-stage.split {
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .lyrics-box { padding: 6px 10px; }
   }
 
   .vignette {
@@ -1799,8 +1874,16 @@
   <div id="dcb-pulse-flash"></div>
 </div>
 <div id="lyrics-overlay" aria-live="off">
-  <div class="lyrics-current" id="lyrics-current"></div>
-  <div class="lyrics-next" id="lyrics-next"></div>
+  <div class="lyrics-stage" id="lyrics-stage">
+    <div class="lyrics-box voice-a" id="lyrics-box-a">
+      <div class="lyrics-current" id="lyrics-current-a"></div>
+      <div class="lyrics-next" id="lyrics-next-a"></div>
+    </div>
+    <div class="lyrics-box voice-b" id="lyrics-box-b">
+      <div class="lyrics-current" id="lyrics-current-b"></div>
+      <div class="lyrics-next" id="lyrics-next-b"></div>
+    </div>
+  </div>
 </div>
 <div class="vignette"></div>
 
@@ -6005,12 +6088,62 @@
     weatherState.flashBoost = Math.max(weatherState.flashBoost, 0.36);
   }
 
+  // Angel Island dedicated Party & Riot rigs (so Tier 1 Xephestian & Angel Island summit join All-City events!)
+  const angelPartyRig = (() => {
+    const grp = new THREE.Group();
+    grp.position.set(0, 5.2, 0);
+    grp.visible = false;
+    const pal = [0x38bdf8, 0xfbbf24, 0xe879f9, 0x22d3ee];
+    const spots = [];
+    for (let s = 0; s < 4; s++) {
+      const sa = (s / 4) * Math.PI * 2 + 0.35;
+      const sp = createMiniPartySpotlight(pal[s]);
+      sp.pivot.position.set(Math.cos(sa) * 5.2, 0.4, Math.sin(sa) * 5.2);
+      grp.add(sp.pivot);
+      spots.push({ pivot: sp.pivot, coneMat: sp.coneMat, wireMat: sp.wireMat, phase: s * 1.57, speed: 0.95 + (s % 2) * 0.3 });
+    }
+    angelGroup.add(grp);
+    return { group: grp, spots };
+  })();
+
+  const angelRiotRig = (() => {
+    const grp = new THREE.Group();
+    grp.position.set(0, 4.8, 0);
+    grp.visible = false;
+    const flames = [];
+    [[4.2, 2.6], [-4.4, 2.8], [3.6, -4.0], [-3.8, -3.6], [0.4, 5.2], [-0.8, -5.0]].forEach(([ox, oz], fi) => {
+      const fCol = fi % 2 === 0 ? 0xf97316 : 0xef4444;
+      const fg = new THREE.Group();
+      fg.position.set(ox, 0.2, oz);
+      const coneMat = new THREE.MeshBasicMaterial({ color: fCol, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, fog: false });
+      const fGeo = new THREE.ConeGeometry(1.05, 4.2, 5);
+      fGeo.translate(0, 2.1, 0);
+      const fMesh = new THREE.Mesh(fGeo, coneMat);
+      fMesh.renderOrder = 20;
+      const fWireMat = new THREE.LineBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+      const fWire = new THREE.LineSegments(new THREE.EdgesGeometry(fGeo, 8), fWireMat);
+      fWire.renderOrder = 20;
+      fg.add(fMesh, fWire);
+      grp.add(fg);
+      flames.push({ group: fg, coneMat, wireMat: fWireMat, phase: fi * 1.35 });
+    });
+    angelGroup.add(grp);
+    return { group: grp, flames };
+  })();
+
   function getSinisterShipPos(sec) {
     const shipElapsed = Math.max(0, sec - 112.0);
-    const orbitR = currentTier === 1 ? 26.0 : 58.0;
     const angle = -0.8 + shipElapsed * 0.195;
     const riseFrac = Math.min(1, shipElapsed / 4.2);
     const easeRise = 1 - Math.pow(1 - riseFrac, 3);
+    // Breach out of open sea outside the continent, then bank inward directly over the city ring
+    const sweepIn = 1 - Math.pow(1 - Math.min(1, shipElapsed / 6.5), 2.4);
+    let seaR = 28.0, cityBeltR = 8.5;
+    if (currentTier > 1) {
+      seaR = Math.max(84.0, continentOuterR(angle) + 12.0);
+      cityBeltR = 0.50 * continentInnerR(angle) + 0.50 * continentOuterR(angle);
+    }
+    const orbitR = seaR + (cityBeltR - seaR) * sweepIn;
     const cruiseY = currentTier === 1 ? 26.5 : 30.0;
     const y = -18.0 + (cruiseY + 18.0) * easeRise;
     return { x: Math.cos(angle) * orbitR, y, z: Math.sin(angle) * orbitR, angle, orbitR, riseFrac };
@@ -6037,6 +6170,52 @@
     sinisterState.lastBeatIdx = -999;
     sinisterState.breachTriggered = false;
     sinisterState.breachAge = 99;
+  }
+
+  // Unified Canonical Sinister Minds Track Matcher (used by both Folder Sorter & Song Choreography Engine)
+  function stripMediaExtension(rawName) {
+    return String(rawName || '').replace(/\.(mp3|wav|ogg|m4a|flac|aac|opus|webm|mp4|lrc|txt)$/i, '');
+  }
+
+  const SINISTER_MINDS_TRACK_RULES = [
+    { rank: 0,  re: /\bwelcome\s+home\b/i,          compact: 'welcomehome' },
+    { rank: 1,  re: /\bi\s+miss\s+the\s+quiet\b/i,  compact: 'imissthequiet' },
+    { rank: 2,  re: /\byou\s+must\s+answer\b/i,     compact: 'youmustanswer' },
+    { rank: 4,  re: /\bbig\s+misser\b/i,            compact: 'bigmisser' },
+    { rank: 5,  re: /\bi\s+did\s+that\b/i,          compact: 'ididthat' },
+    { rank: 6,  re: /\bmeat\s*show\b/i,             compact: 'meatshow' },
+    { rank: 7,  re: /\bbeauty\b/i,                  compact: 'beauty' },
+    { rank: 8,  re: /\bscars\b/i,                   compact: 'scars' },
+    { rank: 9,  re: /\b(?:the\s+)?fire\s+rises\b/i, compact: 'firerises' },
+    { rank: 11, re: /\bfeel\s+that\s+dread\b/i,     compact: 'feelthatdread' },
+    { rank: 12, re: /\brun\s*away\b/i,              compact: 'runaway' },
+    { rank: 13, re: /\bst\s*solis\b/i,              compact: 'stsolis' },
+    { rank: 14, re: /\bred\s+handed\b/i,            compact: 'redhanded' },
+    { rank: 15, re: /\bone\s+last\s+ask\b/i,        compact: 'onelastask' },
+    { rank: 16, re: /\b(?:don\S*\s*t?\s+)?come\s+back\b/i, compact: 'comeback' }
+  ];
+
+  function getSinisterTrackRank(rawName) {
+    const norm = stripMediaExtension(rawName)
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/['’‘`´ʼ＇]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, ' ')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!norm) return 999;
+    const compact = norm.replace(/\s+/g, '');
+
+    for (let i = 0; i < SINISTER_MINDS_TRACK_RULES.length; i++) {
+      const rule = SINISTER_MINDS_TRACK_RULES[i];
+      if (rule.re.test(norm) || compact.includes(rule.compact)) return rule.rank;
+    }
+    // Strip album title "Sinister Minds" before testing "Minds" (rank 3) and "Sinister" (rank 10)
+    const stripped = norm.replace(/\bsinister\s+minds\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const strippedCompact = compact.replace(/sinisterminds/g, '');
+    if (/\bsinister\b/.test(stripped) || strippedCompact.includes('sinister')) return 10;
+    if (/\bminds\b/.test(stripped) || strippedCompact.includes('minds')) return 3;
+    return 999;
   }
 
   const songChoreo = {
@@ -6080,7 +6259,7 @@
     if (!dcbState.visible && !dcbState.lastCueKey) return;
     dcbState.visible = false;
     dcbState.lastCueKey = '';
-    if (dcbStageEl) dcbStageEl.style.display = 'none';
+    if (dcbStageEl) { dcbStageEl.style.display = 'none'; dcbStageEl.classList.remove('pulsing'); }
     if (dcbBlackoutEl) dcbBlackoutEl.style.display = 'none';
     if (dcbTrioEl) dcbTrioEl.style.display = 'none';
     if (dcbSoloEl) { dcbSoloEl.style.display = 'none'; dcbSoloEl.style.opacity = '1'; }
@@ -6101,6 +6280,11 @@
       canvasContainerEl.classList.remove('dcb-pulsing');
       void canvasContainerEl.offsetWidth;
       canvasContainerEl.classList.add('dcb-pulsing');
+    }
+    if (dcbStageEl) {
+      dcbStageEl.classList.remove('pulsing');
+      void dcbStageEl.offsetWidth;
+      dcbStageEl.classList.add('pulsing');
     }
   }
 
@@ -6152,6 +6336,37 @@
     worldTintOverlayEl.style.webkitBackdropFilter = 'none';
   }
 
+  function getActiveMediaPlaybackState() {
+    if (usingLocalAudio) {
+      const slotIdx = getActiveAudioSlotIdx();
+      const activeLocal = getActiveLocalTrack(slotIdx);
+      const t = activeLocal ? activeLocal.track : null;
+      const sec = audioEl.currentTime || 0;
+      const playing = isPlaying && !audioEl.paused;
+      const active = playing || (!!t && sec > 0.05);
+      return {
+        playing,
+        active,
+        sec,
+        rawTitle: (t && (t.rawFileName || t.name)) || (songProfile && songProfile.title) || '',
+        lrcTitle: (t && t.lrcTitle) || '',
+        localTrack: t
+      };
+    }
+    let sec = 0;
+    let ytTitle = (songProfile && songProfile.title) ? songProfile.title : '';
+    if (ytReady && ytPlayer) {
+      if (typeof ytPlayer.getCurrentTime === 'function') sec = ytPlayer.getCurrentTime() || 0;
+      if (typeof ytPlayer.getVideoData === 'function') {
+        const vd = ytPlayer.getVideoData();
+        if (vd && vd.title) ytTitle = vd.title;
+      }
+    }
+    const playing = !!ytPlayingState;
+    const active = playing || (ytReady && sec > 0.05 && hasLoadedYtMedia());
+    return { playing, active, sec, rawTitle: ytTitle, lrcTitle: '', localTrack: null };
+  }
+
   function evaluateSongChoreography() {
     songChoreo.rainOverride = null;
     songChoreo.overlayMode = 'none';
@@ -6163,41 +6378,29 @@
     songChoreo.sinisterShip = false;
     songChoreo.sinisterBombs = false;
 
-    const playing = usingLocalAudio ? (isPlaying && !audioEl.paused) : ytPlayingState;
-    if (!playing) {
+    const media = getActiveMediaPlaybackState();
+    if (!media.active) {
       hideDcbStage();
       applyWorldTintOverlay('none', false);
       return;
     }
 
-    let rawTitle = (songProfile && songProfile.title) ? songProfile.title : '';
-    if (!usingLocalAudio && ytReady && ytPlayer && typeof ytPlayer.getVideoData === 'function') {
-      const vd = ytPlayer.getVideoData();
-      if (vd && vd.title) rawTitle = vd.title;
-    }
-    const title = String(rawTitle || '')
-      .replace(/\.[^.]+$/, '')
-      .replace(/[_\-]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .toLowerCase();
-
-    let sec = 0;
-    if (usingLocalAudio) {
-      sec = audioEl.currentTime || 0;
-    } else if (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
-      sec = ytPlayer.getCurrentTime() || 0;
+    const sec = media.sec;
+    let trackRank = getSinisterTrackRank(media.rawTitle);
+    if (trackRank === 999 && media.lrcTitle) {
+      trackRank = getSinisterTrackRank(media.lrcTitle);
     }
 
-    // 1. "Welcome Home" — steady ~25% rain intensity
-    if (/\bwelcome\s+home\b/.test(title)) {
+    // 1. "Welcome Home" (Rank 0) — steady ~25% rain intensity
+    if (trackRank === 0) {
       hideDcbStage();
       songChoreo.rainOverride = 0.25;
       applyWorldTintOverlay('none', false);
       return;
     }
 
-    // 2. "I Miss The Quiet" — 5% blue baseline, smooth (<0.5s) transitions into 20% blue & out of grayscale, sharp grayscale cuts
-    if (/\bi\s+miss\s+the\s+quiet\b/.test(title)) {
+    // 2. "I Miss The Quiet" (Rank 1) — 5% blue baseline, smooth (<0.5s) transitions into 20% blue & out of grayscale, sharp grayscale cuts
+    if (trackRank === 1) {
       hideDcbStage();
       const inIntenseBlue =
         (sec >= 54 && sec < 68) ||    // 0:54 - 1:08 (sharp cutoff at 1:08)
@@ -6231,8 +6434,8 @@
       return;
     }
 
-    // 3. "Sinister" (exclude album title "Sinister Minds") — 111 BPM storm, massive waves, thunderclouds, black battleship & bombings
-    if (/\bsinister\b/.test(title) && !/\bsinister\s+minds\b/.test(title)) {
+    // 3. "Sinister" (Rank 10) — 111 BPM storm, massive waves, thunderclouds, black battleship & bombings
+    if (trackRank === 10) {
       hideDcbStage();
       songChoreo.sinisterActive = true;
       songChoreo.sinisterSec = sec;
@@ -6271,8 +6474,8 @@
       return;
     }
 
-    // 4. "Don't Come Back" — progressive red 0:06–0:20, sharp blackout 0:20–0:22.5, 20% red + massive word pulses
-    if (/\bdon['’]?t\s+come\s+back\b/.test(title)) {
+    // 4. "Don't Come Back." (Rank 16) — progressive red 0:06–0:20, sharp blackout 0:20–0:22.5, 20% red + massive word pulses
+    if (trackRank === 16) {
       if (sec < 6.0) {
         applyWorldTintOverlay('none', false);
       } else if (sec < 20.0) {
@@ -6312,7 +6515,7 @@
           const cueKey = `L${li}_${showBack ? 'BACK' : (showCome ? 'COME' : 'DONT')}`;
           if (dcbState.lastCueKey !== cueKey) {
             dcbState.lastCueKey = cueKey;
-            triggerDcbPulse();
+            if (media.playing) triggerDcbPulse();
           }
           break;
         } else if (sec >= L.solo && sec < L.solo + 2.0) {
@@ -6329,7 +6532,7 @@
           const cueKey = `L${li}_SOLO`;
           if (dcbState.lastCueKey !== cueKey) {
             dcbState.lastCueKey = cueKey;
-            triggerDcbPulse();
+            if (media.playing) triggerDcbPulse();
           }
           break;
         }
@@ -6353,6 +6556,32 @@
   }
 
   function updateSinisterFX(dt, t) {
+    // Animate Angel Island dedicated party & riot rigs for All-City song choreography (works on Tier 1 & Tiers 2–3!)
+    if (songChoreo.allCityParty) {
+      angelPartyRig.group.visible = true;
+      angelPartyRig.spots.forEach(sp => {
+        sp.pivot.rotation.x = Math.sin(t * sp.speed + sp.phase) * 0.34;
+        sp.pivot.rotation.z = Math.cos(t * sp.speed * 0.85 + sp.phase) * 0.34;
+        sp.coneMat.opacity = 0.22 + smoothedSongEnergy * 0.22;
+        sp.wireMat.opacity = 0.38 + smoothedSongEnergy * 0.32;
+      });
+    } else {
+      angelPartyRig.group.visible = false;
+    }
+
+    if (songChoreo.allCityRiot) {
+      angelRiotRig.group.visible = true;
+      angelRiotRig.flames.forEach(fl => {
+        const flick = 0.75 + Math.sin(t * 14.5 + fl.phase) * 0.24;
+        fl.group.scale.set(0.9 + flick * 0.22, Math.max(0.4, flick * 1.15), 0.9 + flick * 0.22);
+        fl.group.rotation.y = t * 1.8 + fl.phase;
+        fl.coneMat.opacity = 0.32 + flick * 0.16;
+        fl.wireMat.opacity = 0.56 + flick * 0.26;
+      });
+    } else {
+      angelRiotRig.group.visible = false;
+    }
+
     // Smooth ocean violence & 111 BPM 4-beat wave phase
     sinisterOceanLevel += (songChoreo.seaViolence - sinisterOceanLevel) * Math.min(1, dt * 2.2);
     if (songChoreo.sinisterActive) {
@@ -6404,14 +6633,13 @@
       });
     }
 
-    // B. Giant Black Battleship rising from the sea & circling the island (1:52–2:35)
+    // B. Giant Black Battleship rising from the sea & circling directly over the cities (1:52–2:35)
     if (songChoreo.sinisterShip) {
       const sp = getSinisterShipPos(sec);
       const ahead = getSinisterShipPos(sec + 0.35);
       sinisterBattleshipGroup.visible = true;
       sinisterBattleshipGroup.position.set(sp.x, sp.y, sp.z);
       sinisterBattleshipGroup.lookAt(ahead.x, ahead.y, ahead.z);
-      // Slight menacing inward bank once airborne
       sinisterBattleshipGroup.rotation.z += 0.14 * sp.riseFrac;
       sinisterThrusters.forEach((th, idx) => {
         const pulse = 0.85 + Math.sin(t * 22 + idx * 1.7) * 0.22;
@@ -6420,7 +6648,6 @@
       });
       bombBayMat.opacity = songChoreo.sinisterBombs ? (0.55 + Math.sin(t * 14) * 0.3) : 0.25;
 
-      // Trigger ocean breach shockwave ring as it breaks the surface
       if (!sinisterState.breachTriggered && sp.y > -2.0) {
         sinisterState.breachTriggered = true;
         sinisterState.breachAge = 0;
@@ -6441,7 +6668,7 @@
       if (p >= 1) sinisterBreachRing.visible = false;
     }
 
-    // C. 4-Beat Bomb Drops (2:18–2:35) — timed so each bomb lands & explodes ON every 4-beat mark
+    // C. 4-Beat Bomb Drops Directly Beneath the Battleship (2:18–2:35) — landing & detonating on the city every 4 beats
     const FALL_DUR = 0.62;
     const BOMB_START = 138.0;
     const BOMB_END = 155.0;
@@ -6453,19 +6680,14 @@
         const bomb = sinisterBombs.find(b => !b.active) || sinisterBombs[0];
         const shipNow = getSinisterShipPos(sec);
         const shipAtHit = getSinisterShipPos(tImpact);
-        let tx = shipAtHit.x, ty = 1.5, tz = shipAtHit.z;
+        // Drop right under the battleship with slight forward momentum so it impacts the city directly beneath it
+        let tx = shipNow.x + (shipAtHit.x - shipNow.x) * 0.45;
+        let tz = shipNow.z + (shipAtHit.z - shipNow.z) * 0.45;
+        let ty = 1.5;
         if (currentTier > 1) {
-          // Pick the closest mainland city hub to the battleship's impact position
-          let bestDist = Infinity;
-          Object.keys(cityEventHubs).forEach(ck => {
-            const h = cityEventHubs[ck];
-            const dist = Math.hypot(h.x - shipAtHit.x, h.z - shipAtHit.z);
-            if (dist < bestDist) { bestDist = dist; tx = h.x; ty = h.y + 0.6; tz = h.z; }
-          });
+          ty = Math.max(1.2, getGroundYAtXZ(tx, tz) + 0.55);
         } else {
-          // Tier 1: hit Angel Island
-          const a = shipAtHit.angle;
-          tx = Math.cos(a) * 6.5; ty = 13.5; tz = Math.sin(a) * 6.5;
+          ty = Math.max(4.5, worldState.angelY + 4.8);
         }
         bomb.active = true;
         bomb.age = 0;
@@ -6537,6 +6759,7 @@
 
     // 1. MULTI-LEVEL RAIN & THUNDERSTORM UPDATE (All 4 stages + Song Choreography override)
     if (songChoreo.rainOverride !== null) {
+      weatherState.level = 0;
       weatherState.lightningLife = 0;
       weatherState.flashBoost = Math.max(0, weatherState.flashBoost - dt * 3);
       lightningLines.visible = false;
@@ -6572,7 +6795,7 @@
     const targetWeatherInt = songChoreo.rainOverride !== null
       ? songChoreo.rainOverride
       : (weatherState.level === 0 ? 0 : (weatherState.level === 1 ? 0.34 : (weatherState.level === 2 ? 0.68 : 1.0)));
-    const weatherLerpRate = songChoreo.rainOverride !== null ? 1.5 : 0.75;
+    const weatherLerpRate = songChoreo.rainOverride !== null ? 2.4 : 0.75;
     weatherState.smoothIntensity += (targetWeatherInt - weatherState.smoothIntensity) * Math.min(1, dt * weatherLerpRate);
     weatherOceanChop = weatherState.smoothIntensity;
 
@@ -8506,52 +8729,10 @@
     if (len > 0 && usingLocalAudio) { currentTrackIdx = (currentTrackIdx + 1) % len; loadTrackDisplay(); }
   });
 
-  // Canonical Sinister Minds (Churgney Gurgney) Official Tracklist Order (17 tracks incl. St. Solis)
-  const SINISTER_MINDS_TRACK_RULES = [
-    { rank: 0,  re: /\bwelcome\s+home\b/i,         compact: 'welcomehome' },
-    { rank: 1,  re: /\bi\s+miss\s+the\s+quiet\b/i, compact: 'imissthequiet' },
-    { rank: 2,  re: /\byou\s+must\s+answer\b/i,    compact: 'youmustanswer' },
-    { rank: 4,  re: /\bbig\s+misser\b/i,           compact: 'bigmisser' },
-    { rank: 5,  re: /\bi\s+did\s+that\b/i,         compact: 'ididthat' },
-    { rank: 6,  re: /\bmeat\s*show\b/i,            compact: 'meatshow' },
-    { rank: 7,  re: /\bbeauty\b/i,                 compact: 'beauty' },
-    { rank: 8,  re: /\bscars\b/i,                  compact: 'scars' },
-    { rank: 9,  re: /\b(?:the\s+)?fire\s+rises\b/i,compact: 'firerises' },
-    { rank: 11, re: /\bfeel\s+that\s+dread\b/i,    compact: 'feelthatdread' },
-    { rank: 12, re: /\brun\s*away\b/i,             compact: 'runaway' },
-    { rank: 13, re: /\bst\s*solis\b/i,             compact: 'stsolis' },
-    { rank: 14, re: /\bred\s+handed\b/i,           compact: 'redhanded' },
-    { rank: 15, re: /\bone\s+last\s+ask\b/i,       compact: 'onelastask' },
-    { rank: 16, re: /\bdont\s+come\s+back\b/i,     compact: 'dontcomeback' }
-  ];
-
-  function getSinisterTrackRank(rawName) {
-    const norm = String(rawName || '')
-      .replace(/\.[^.]+$/, '')
-      .replace(/([a-z])([A-Z])/g, '$1 $2')
-      .replace(/['’`]/g, '')
-      .replace(/[^a-zA-Z0-9]+/g, ' ')
-      .toLowerCase()
-      .trim();
-    const compact = norm.replace(/\s+/g, '');
-
-    for (let i = 0; i < SINISTER_MINDS_TRACK_RULES.length; i++) {
-      const rule = SINISTER_MINDS_TRACK_RULES[i];
-      if (rule.re.test(norm) || compact.includes(rule.compact)) return rule.rank;
-    }
-    // Strip album title "Sinister Minds" before testing "Minds" (rank 3) and "Sinister" (rank 10)
-    const stripped = norm.replace(/\bsinister\s+minds\b/g, ' ').replace(/\s+/g, ' ').trim();
-    const strippedCompact = compact.replace(/sinisterminds/g, '');
-    if (/\bsinister\b/.test(stripped) || strippedCompact.includes('sinister')) return 10;
-    if (/\bminds\b/.test(stripped) || strippedCompact.includes('minds')) return 3;
-    return 999;
-  }
-
   function normalizeTrackMatchKey(rawName) {
-    return String(rawName || '')
-      .replace(/\.[^.]+$/, '')
+    return stripMediaExtension(rawName)
       .replace(/([a-z])([A-Z])/g, '$1 $2')
-      .replace(/['’`]/g, '')
+      .replace(/['’‘`´ʼ＇]/g, '')
       .replace(/^\s*\d+\s*[\.\-_)\]]+\s*/, '')
       .replace(/\s*[\(\[](?:feat\.?|ft\.?|official|lyric|audio|video|hd|hq)[^\)\]]*[\)\]]/gi, '')
       .toLowerCase()
@@ -8559,15 +8740,72 @@
       .trim();
   }
 
+  function estimateLyricWordWeight(word) {
+    const clean = word.replace(/[^a-zA-Z0-9]/g, '');
+    const vowelGroups = (clean.match(/[aeiouy]+/gi) || []).length;
+    let w = Math.max(0.85, vowelGroups * 0.95);
+    if (/[,;:\-—]$/.test(word)) w += 0.45;
+    else if (/[\.!\?]$/.test(word)) w += 0.55;
+    return w;
+  }
+
+  function buildCueWords(rawText, singStart, endTime) {
+    const text = String(rawText || '').trim();
+    if (!text) return [];
+    // Check for Enhanced LRC inline word timestamps: <mm:ss.xx>word
+    const enhRegex = /<(\d{1,2}):(\d{2})(?:[\.:](\d{1,3}))?>\s*([^<]+)/g;
+    const enhWords = [];
+    let em;
+    while ((em = enhRegex.exec(text)) !== null) {
+      const mins = parseInt(em[1], 10);
+      const secs = parseInt(em[2], 10);
+      const fStr = em[3] || '0';
+      const frac = fStr.length === 3 ? (parseInt(fStr, 10) / 1000) : (parseInt(fStr, 10) / Math.pow(10, fStr.length));
+      const t0 = mins * 60 + secs + frac;
+      const chunkTokens = em[4].trim().split(/\s+/).filter(Boolean);
+      chunkTokens.forEach((tok, idx) => enhWords.push({ text: tok, start: t0 + idx * 0.14, end: 0 }));
+    }
+    if (enhWords.length > 0) {
+      for (let i = 0; i < enhWords.length; i++) {
+        enhWords[i].end = (i + 1 < enhWords.length)
+          ? Math.max(enhWords[i].start + 0.08, enhWords[i + 1].start)
+          : Math.max(enhWords[i].start + 0.28, Math.min(endTime, enhWords[i].start + 0.8));
+      }
+      return enhWords;
+    }
+
+    const tokens = text.split(/\s+/).filter(Boolean);
+    if (!tokens.length) return [];
+    const weights = tokens.map(estimateLyricWordWeight);
+    const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+    const availDur = Math.max(0.32, endTime - singStart);
+    const naturalDur = 0.24 + totalWeight * 0.26;
+    const singDur = Math.min(availDur * 0.93, naturalDur);
+    let cursor = singStart;
+    return tokens.map((tok, i) => {
+      const dur = (weights[i] / totalWeight) * singDur;
+      const ws = cursor;
+      const we = cursor + Math.max(0.06, dur);
+      cursor = we;
+      return { text: tok, start: ws, end: we };
+    });
+  }
+
+  function stripOuterParens(s) {
+    return String(s || '').trim().replace(/^\(\s*/, '').replace(/\s*\)$/, '').trim();
+  }
+
   function parseLrc(text) {
     const rawLines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
     let titleTag = '';
     const entries = [];
+    let orderCounter = 0;
     for (let i = 0; i < rawLines.length; i++) {
       const line = rawLines[i].trim();
       if (!line) continue;
       const tiMatch = line.match(/^\[ti:([^\]]+)\]$/i);
       if (tiMatch) { titleTag = tiMatch[1].trim(); continue; }
+      if (/^\[(ar|al|au|by|re|ve|length|offset):/i.test(line)) continue;
       const timeRegex = /\[(\d{1,2}):(\d{2})(?:[\.:](\d{1,3}))?\]/g;
       const times = [];
       let m;
@@ -8580,77 +8818,373 @@
       }
       if (!times.length) continue;
       const lyricText = line.replace(timeRegex, '').trim();
-      times.forEach(tSec => entries.push({ time: tSec, text: lyricText }));
+      times.forEach(tSec => entries.push({ time: tSec, text: lyricText, order: orderCounter++ }));
     }
-    entries.sort((a, b) => a.time - b.time);
-    // Merge simultaneous timestamps (e.g. dual vocals in I Did That) into stacked lines
-    const merged = [];
+    entries.sort((a, b) => (a.time - b.time) || (a.order - b.order));
+
+    // Route lines into Voice A (streamA) and Voice B (streamB — active ONLY when two people sing concurrently!)
+    const streamA = [];
+    const streamB = [];
+    let openA = null;
+    let openB = null;
+    let inOpenParenBlock = false;
+    let openParenStream = 'A';
+
+    function closeOpenA(atTime) {
+      if (openA && openA.endTime === null) openA.endTime = Math.max(openA.time + 0.25, atTime);
+      openA = null;
+    }
+    function closeOpenB(atTime) {
+      if (openB && openB.endTime === null) openB.endTime = Math.max(openB.time + 0.25, atTime);
+      openB = null;
+    }
+    function pushA(time, txt, singOffset = 0) {
+      const clean = String(txt || '').trim();
+      if (!clean) return;
+      closeOpenA(time);
+      openA = { time, displayStart: time, singStart: time + singOffset, endTime: null, text: clean, words: [] };
+      streamA.push(openA);
+    }
+    function pushB(time, txt, displayStart, singOffset = 0) {
+      const clean = String(txt || '').trim();
+      if (!clean) return;
+      closeOpenB(time);
+      openB = {
+        time,
+        displayStart: displayStart !== undefined ? displayStart : time,
+        singStart: time + singOffset,
+        endTime: null,
+        text: clean,
+        words: []
+      };
+      streamB.push(openB);
+    }
+
     for (let i = 0; i < entries.length; i++) {
       const cur = entries[i];
-      const prev = merged.length ? merged[merged.length - 1] : null;
-      if (prev && Math.abs(cur.time - prev.time) < 0.025) {
-        if (cur.text) prev.text = prev.text ? `${prev.text}\n${cur.text}` : cur.text;
-      } else {
-        merged.push({ time: cur.time, text: cur.text });
+      const raw = cur.text;
+      const t = cur.time;
+
+      // Blank timestamp line = explicit vocal break
+      if (!raw) {
+        closeOpenA(t);
+        closeOpenB(t);
+        inOpenParenBlock = false;
+        continue;
       }
+
+      // Explicit v1: / v2: speaker tags
+      const vTag = raw.match(/^(?:v([12])\s*:|\[v([12])\])\s*(.+)$/i);
+      if (vTag) {
+        const vNum = (vTag[1] || vTag[2]) === '2' ? 2 : 1;
+        const body = vTag[3].trim();
+        if (vNum === 2) pushB(t, body, (openA && Math.abs(t - openA.time) < 0.36) ? openA.time : t, 0);
+        else pushA(t, body, 0);
+        continue;
+      }
+
+      // Multi-line unclosed parenthetical continuation: e.g. "(Don't you know..." -> "That'll keep you coming back?)"
+      if (inOpenParenBlock) {
+        const closesHere = raw.includes(')');
+        const cleaned = stripOuterParens(raw);
+        if (openParenStream === 'B') pushB(t, cleaned, t, 0);
+        else pushA(t, cleaned, 0);
+        if (closesHere) inOpenParenBlock = false;
+        continue;
+      }
+
+      // Pure parenthetical line (closed "(...)" or unclosed "(..." continuing onto next line)
+      const isClosedPureParen = /^\([^()]+\)$/.test(raw);
+      const isUnclosedPureParen = /^\([^()]+$/.test(raw);
+      if (isClosedPureParen || isUnclosedPureParen) {
+        const cleaned = stripOuterParens(raw);
+        const nextEntry = (i + 1 < entries.length) ? entries[i + 1] : null;
+        const hasConcurrentA =
+          (openA !== null && (t - openA.time) < 5.5) ||
+          (nextEntry && nextEntry.text && !/^\(/.test(nextEntry.text) && Math.abs(nextEntry.time - t) < 0.36);
+
+        if (hasConcurrentA) {
+          const dispStart = (openA && Math.abs(t - openA.time) < 0.36) ? openA.time : t;
+          pushB(t, cleaned, dispStart, 0);
+          if (isUnclosedPureParen) { inOpenParenBlock = true; openParenStream = 'B'; }
+        } else {
+          // Solo parenthetical ad-lib (e.g. "(Here we go)" during an instrumental break) -> keep single box!
+          closeOpenB(t);
+          pushA(t, raw, 0);
+          if (isUnclosedPureParen) { inOpenParenBlock = true; openParenStream = 'A'; }
+        }
+        continue;
+      }
+
+      // Simultaneous non-parenthetical dual line at the exact same timestamp
+      if (openA !== null && Math.abs(t - openA.time) < 0.22) {
+        pushB(t, raw, openA.time, 0);
+        continue;
+      }
+
+      // Slash-separated dual vocal on one line: "Voice 1 line / Voice 2 line"
+      const slashParts = raw.split(/\s+\/\s+/);
+      if (slashParts.length === 2 && slashParts[0].trim().split(/\s+/).length >= 2 && slashParts[1].trim().split(/\s+/).length >= 2) {
+        pushA(t, slashParts[0], 0);
+        pushB(t, slashParts[1], t, 0.1);
+        continue;
+      }
+
+      // Mixed line with primary vocal + inline parenthetical secondary vocal: "Main line (Counter vocal)"
+      const trailingParen = raw.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+      const leadingParen = !trailingParen ? raw.match(/^\(([^()]+)\)\s*(.+)$/) : null;
+      if (trailingParen && trailingParen[1].trim()) {
+        const mainTxt = trailingParen[1].trim();
+        const subTxt = trailingParen[2].trim();
+        const subWordCount = subTxt.split(/\s+/).filter(Boolean).length;
+        pushA(t, mainTxt, 0);
+        // Short ad-libs ("Ay", "Hold it down", "I did that") light up slightly after main phrase starts; full counter-lines start immediately
+        const vocalDelay = subWordCount <= 3 ? 0.42 : 0.14;
+        pushB(t, subTxt, t, vocalDelay);
+        continue;
+      }
+      if (leadingParen && leadingParen[2].trim()) {
+        const subTxt = leadingParen[1].trim();
+        const mainTxt = leadingParen[2].trim();
+        pushA(t, mainTxt, 0.18);
+        pushB(t, subTxt, t, 0);
+        continue;
+      }
+
+      // Standard solo Voice A line: close any finished Voice B cue unless Voice B also enters on the next line at this timestamp
+      const nextSameTime = (i + 1 < entries.length) && entries[i + 1].text && Math.abs(entries[i + 1].time - t) < 0.36;
+      if (!nextSameTime) {
+        closeOpenB(t);
+      }
+      pushA(t, raw, 0);
     }
-    return { cues: merged, titleTag };
+
+    // Finalize open endTimes and pre-compute word-by-word karaoke timings
+    const finalizeStream = (stream) => {
+      for (let i = 0; i < stream.length; i++) {
+        const c = stream[i];
+        if (c.endTime === null) {
+          c.endTime = (i + 1 < stream.length) ? stream[i + 1].time : (c.time + 5.0);
+        }
+        if (i + 1 < stream.length && c.endTime > stream[i + 1].displayStart) {
+          c.endTime = stream[i + 1].displayStart;
+        }
+        c.endTime = Math.max(c.time + 0.3, c.endTime);
+        c.words = buildCueWords(c.text, c.singStart, c.endTime);
+        c.plainText = c.words.map(w => w.text).join(' ');
+      }
+    };
+    finalizeStream(streamA);
+    finalizeStream(streamB);
+
+    return {
+      streamA,
+      streamB,
+      hasCues: streamA.length > 0 || streamB.length > 0,
+      titleTag
+    };
   }
 
-  // Live Synced Lyrics Overlay Engine
+  // Global LRC library (stores built-in fallbacks + user-loaded .lrc files so both Local Audio and YouTube can display synced lyrics!)
+  const lrcGlobalByKey = new Map();
+  const lrcGlobalByRank = new Map();
+
+  function registerParsedLrc(parsed, fileOrTitleName) {
+    if (!parsed || !parsed.hasCues) return;
+    const k1 = normalizeTrackMatchKey(fileOrTitleName);
+    if (k1) lrcGlobalByKey.set(k1, parsed);
+    if (parsed.titleTag) {
+      const k2 = normalizeTrackMatchKey(parsed.titleTag);
+      if (k2) lrcGlobalByKey.set(k2, parsed);
+    }
+    const r1 = getSinisterTrackRank(fileOrTitleName);
+    if (r1 < 999) lrcGlobalByRank.set(r1, parsed);
+    else if (parsed.titleTag) {
+      const r2 = getSinisterTrackRank(parsed.titleTag);
+      if (r2 < 999) lrcGlobalByRank.set(r2, parsed);
+    }
+  }
+
+  // Built-in synced .lrc fallbacks provided by user (overridden automatically if user loads custom .lrc in folder)
+  const BUILTIN_LRC_TEXTS = [
+    `[ti:I Did That]\n[00:21.74] It keeps me up at night, oh\n[00:23.74] Doing what I do best\n[00:25.94] Impatient all inside that wide open head, oh\n[00:30.29] The thing that brought you here, you\n[00:32.55] You haven't got a clue\n[00:34.62] I'll hint that it can't take its eyes off of you\n[00:37.97] Could it be\n[00:39.23] You find yourself in here with no way out?\n[00:47.73] Give up the ghost and get what's long overdue\n[00:51.84] Captively captivated, capturing you\n[00:56.16] Can't turn away unless I say that you can, oh\n[01:00.38] Don't you fret, I've been your friend\n[01:04.10] I did it\n[01:05.88] I did that\n[01:08.13] I did that\n[01:10.23] I did that\n[01:12.38] I did that\n[01:13.48] I hope that you can feel my\n[01:15.70] Breathing right down your neck now\n[01:17.70] Are you intent to steal my un-beating heart?\n[01:21.16] I'll tell you\n[01:22.23] Our fun that never ends\n[01:24.16] A shame that I have to send you\n[01:26.42] Careening through the course and right back to the start\n[01:29.86] You're here within\n[01:31.26] My trap of empty madness all without\n[01:39.29] Give up the ghost and get what's long overdue\n[01:43.77] Captively captivated, capturing you\n[01:48.06] Can't turn away unless I say that you can, oh\n[01:52.37] Don't you fret\n[01:55.66] I've been your friend\n[01:59.62] I did it\n[02:01.82] I did that\n[02:04.36] I did that (Ay)\n[02:06.45] I did that (Hold it down)\n[02:08.79] I did that (Hold it down)\n[02:10.66] Yo, you already know who it is, it's big Bendo\n[02:12.29] Check it, one, two\n[02:14.13] Caught in the grasp of complacency (I can skate, circulate,)\n[02:15.69] It's a place that we know all too well (Tribulate all your life)\n[02:18.14] But we hate to leave it (Hate to leave it)\n[02:20.28] You can deign to leave-\n[02:21.06] But don't wait for me (Can you tell me how you want it)\n[02:22.33] I can find my way out on my own\n[02:22.47] (Far too late, hide your fate, maculate what I find)\n[02:23.67] (Don't you know, there's always just a little bit of something\n[02:25.55] That'll keep you coming back?)\n[02:26.57] I can't find my way out on my\n[02:28.87] I can't find my way out on my own\n[02:28.87] (In you, know it's true, don't hold it tight)\n[02:30.47] 'Cause there's a million little criteria biting at my mind\n[02:33.12] Like, who's gonna tell me why I'll never make it out the mines?\n[02:33.30] (No, I can't find my way out on my own)\n[02:35.33] Like, who's gonna show me why I'll never spread my wings and fly?\n[02:37.56] Like a bird from the nest, baby, I just need to rest\n[02:39.75] But there's a hell of a lot more incentive to live on\n[02:41.89] There's a hell of a lot more intention to kick ennui to the curb\n[02:41.89] (Maybe I can find my way out)\n[02:44.82] Disregard what you heard\n[02:46.15] The still water's disturbed\n[02:47.20] Let an old house burn (I did that)\n[02:53.19] This last and final game, you're\n[02:55.17] You're stuck so fervent playing\n[02:57.53] I know it's crystal clear that push comes to shove\n[03:00.73] I'm saying\n[03:01.72] You'll meet with my desire\n[03:04.01] And you'll know what to do\n[03:06.20] Entwined in dance and chaos, stronger by your love\n[03:09.41] You know I win\n[03:10.73] Control is lost and gone, I'm on you now\n[03:19.18] Give up the ghost and get what's long overdue\n[03:23.35] Captively captivated, capturing you\n[03:27.42] Can't turn away unless I say that you can, oh\n[03:31.63] The stage is set to never end\n[03:35.78] You won't forget what's 'round the bend\n[03:39.79] So don't you fret, I've been your friend\n[03:47.91] I did it\n[03:50.24] `,
+    `[ti:No Matter What]\n[00:27.75] You said you'd let it go, all buried and dead\n[00:29.89] You emptied out your heart\n[00:32.12] Never let a thought in your head\n[00:33.97] That opens up the scars\n[00:36.37] The memories are all that inspire\n[00:38.55] Severs to your ties\n[00:40.27] But now the shine is in your eyes\n[00:42.10] And now I'm leering at your lies\n[00:44.77] Would say it's for the best\n[00:46.33] But you don't know better\n[00:48.80] No patience left to test\n[00:50.57] These souls need a setter\n[00:53.55] And there it is\n[00:54.62] Forget your ill-gotten gains\n[00:56.30] To see that this is what you missed\n[00:58.65] Bigger than any one thing that you could suffer\n[01:01.91] You try to cover\n[01:03.07] But it continues to stain\n[01:04.51] No matter what, this blot won't ever fade away\n[01:13.67] \n[01:29.66] Divide the faith from fear, and what do I find\n[01:31.98] But fuel for something more?\n[01:34.29] In the spite of all that was deemed\n[01:36.17] As worth the silent war\n[01:38.30] A reverie, a face for the fact\n[01:40.33] That faith was never kind\n[01:42.11] But when the sun is come to rise\n[01:44.21] It's only me you'll recognize\n[01:47.08] Stood in the vantablack\n[01:48.50] With nary a martyr\n[01:50.85] Just try to take it back\n[01:52.55] I'll only fight harder\n[01:55.65] And could it be\n[01:56.75] That in the crumbling quakes\n[01:58.38] You'll try to see through the debris\n[02:00.52] And make a mountain to mull upon your ire\n[02:03.82] While under fire\n[02:05.13] You carve your own feet of clay\n[02:06.58] No matter what\n[02:07.93] Your "c'est la vie['s]" naïveté\n[02:15.73] \n[02:27.10] (Here we go)\n[02:28.78] \n[02:53.22] Prolonged in tomorrow's strain\n[02:56.43] Upon this coat righteous, I wear it tattered\n[03:00.68] Oh, I show my own hand\n[03:02.67] And you make of me an enemy\n[03:04.85] To say no more of what was your latter\n[03:09.89] Endowed in anomaly\n[03:13.03] But no, I was never how you thought I'd be\n[03:17.27] I know what you're like\n[03:19.26] I still hold it tight\n[03:21.45] Alas, we'll be there in time\n[03:24.13] Now come and bring it to light\n[03:26.75] And there it is\n[03:27.84] Beget this worthwhile wane\n[03:29.30] Where I desist, so long ago\n[03:31.76] To purge the pleasure from pain\n[03:33.47] And through the weather\n[03:34.81] To fly forever\n[03:36.08] I make the board mine to break\n[03:37.75] No matter what\n[03:39.01] This rook was never meant for play\n[03:43.13] And so it is\n[03:44.11] Eclipsing all that you were\n[03:45.97] From the abyss, you let it out\n[03:48.49] On that you'll sit there to stir\n[03:50.09] And in the quiet, you can't deride it\n[03:52.49] Among your wastrel decay\n[03:54.12] No matter what\n[03:55.43] What matters now is mine to say\n[04:05.98] The loom of thought\n[04:08.85] Entwined within your heart\n[04:13.34] Threads through the veins of the damned\n[04:18.80] Conjoined at the hands\n[04:23.49] And it winds\n[04:27.32] And it weaves\n[04:31.38] All it binds\n[04:35.25] All it bleeds, now\n[04:38.02] `
+  ];
+  BUILTIN_LRC_TEXTS.forEach(raw => {
+    const parsed = parseLrc(raw);
+    if (parsed.titleTag) registerParsedLrc(parsed, parsed.titleTag);
+  });
+
+  function resolveActiveLrcData(media) {
+    if (media.localTrack && media.localTrack.lrcData && media.localTrack.lrcData.hasCues) {
+      return media.localTrack.lrcData;
+    }
+    const key = normalizeTrackMatchKey(media.rawTitle);
+    if (key && lrcGlobalByKey.has(key)) return lrcGlobalByKey.get(key);
+    const rank = getSinisterTrackRank(media.rawTitle);
+    if (rank < 999 && lrcGlobalByRank.has(rank)) return lrcGlobalByRank.get(rank);
+    return null;
+  }
+
+  // Live Word-Synced & Dual-Singer Split Lyrics Overlay Engine
   const lyricsOverlayEl = document.getElementById('lyrics-overlay');
-  const lyricsCurrentEl = document.getElementById('lyrics-current');
-  const lyricsNextEl = document.getElementById('lyrics-next');
+  const lyricsStageEl = document.getElementById('lyrics-stage');
+  const lyricsCurrentA = document.getElementById('lyrics-current-a');
+  const lyricsNextA = document.getElementById('lyrics-next-a');
+  const lyricsCurrentB = document.getElementById('lyrics-current-b');
+  const lyricsNextB = document.getElementById('lyrics-next-b');
   const lyricsToggleBtn = document.getElementById('lyrics-toggle-btn');
   let lyricsEnabled = true;
-  let lastLyricsRenderKey = '';
+
+  const lyricViewCache = {
+    hidden: true,
+    split: false,
+    keyA: '',
+    keyB: '',
+    spansA: [],
+    wordsA: [],
+    spansB: [],
+    wordsB: []
+  };
 
   function hideLyricsOverlay() {
-    if (lastLyricsRenderKey === 'HIDDEN') return;
-    lastLyricsRenderKey = 'HIDDEN';
+    if (lyricViewCache.hidden) return;
+    lyricViewCache.hidden = true;
+    lyricViewCache.keyA = '';
+    lyricViewCache.keyB = '';
+    lyricViewCache.spansA = [];
+    lyricViewCache.spansB = [];
     if (lyricsOverlayEl) lyricsOverlayEl.classList.remove('visible');
-    if (lyricsCurrentEl) lyricsCurrentEl.textContent = '';
-    if (lyricsNextEl) lyricsNextEl.textContent = '';
+    if (lyricsStageEl) lyricsStageEl.classList.remove('split');
+    if (lyricsCurrentA) lyricsCurrentA.innerHTML = '';
+    if (lyricsNextA) lyricsNextA.textContent = '';
+    if (lyricsCurrentB) lyricsCurrentB.innerHTML = '';
+    if (lyricsNextB) lyricsNextB.textContent = '';
+  }
+
+  function findActiveStreamCue(stream, sec) {
+    let activeIdx = -1;
+    for (let i = 0; i < stream.length; i++) {
+      if (sec >= stream[i].displayStart) activeIdx = i;
+      else break;
+    }
+    const activeCue = (activeIdx >= 0 && sec < stream[activeIdx].endTime) ? stream[activeIdx] : null;
+    const nextIdx = activeCue ? (activeIdx + 1) : (activeIdx + 1);
+    const nextCue = (nextIdx >= 0 && nextIdx < stream.length && (stream[nextIdx].displayStart - sec) < 8.5)
+      ? stream[nextIdx]
+      : null;
+    return { activeCue, activeIdx: activeCue ? activeIdx : -1, nextCue };
+  }
+
+  function mountCueWordSpans(containerEl, nextEl, cue, nextCue) {
+    containerEl.innerHTML = '';
+    const spans = [];
+    const words = (cue && cue.words) ? cue.words : [];
+    for (let i = 0; i < words.length; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'lw';
+      sp.textContent = words[i].text;
+      containerEl.appendChild(sp);
+      spans.push(sp);
+    }
+    if (nextEl) {
+      nextEl.textContent = (nextCue && nextCue.plainText) ? nextCue.plainText : '';
+    }
+    return { spans, words };
+  }
+
+  function updateWordSpanHighlights(spans, words, sec) {
+    for (let i = 0; i < spans.length; i++) {
+      const w = words[i];
+      const sp = spans[i];
+      if (!w || !sp) continue;
+      if (sec >= w.end) {
+        if (sp.className !== 'lw lit') sp.className = 'lw lit';
+      } else if (sec >= w.start) {
+        if (sp.className !== 'lw active') sp.className = 'lw active';
+        const pct = Math.max(0, Math.min(100, ((sec - w.start) / Math.max(0.05, w.end - w.start)) * 100));
+        sp.style.setProperty('--wp', `${pct.toFixed(1)}%`);
+      } else {
+        if (sp.className !== 'lw') sp.className = 'lw';
+      }
+    }
   }
 
   function updateSyncedLyrics() {
-    if (!lyricsEnabled || !usingLocalAudio || !isPlaying || audioEl.paused) {
+    if (!lyricsEnabled) {
       hideLyricsOverlay();
       return;
     }
-    // Never overlap Don't Come Back's full-screen blackout or massive word loops
+    // Never overlap Don't Come Back's full-screen blackout or massive DONT COME BACK / TRACK / BLACK / KNACK pulses
     if (dcbState && dcbState.visible && dcbState.lastCueKey && dcbState.lastCueKey !== 'IDLE') {
       hideLyricsOverlay();
       return;
     }
-    const slotIdx = getActiveAudioSlotIdx();
-    const activeLocal = getActiveLocalTrack(slotIdx);
-    const cues = activeLocal && activeLocal.track && activeLocal.track.lrcCues;
-    if (!cues || !cues.length) {
+    const media = getActiveMediaPlaybackState();
+    if (!media.active) {
       hideLyricsOverlay();
       return;
     }
-    const sec = audioEl.currentTime || 0;
-    let activeIdx = -1;
-    for (let i = 0; i < cues.length; i++) {
-      if (sec >= cues[i].time) activeIdx = i;
-      else break;
-    }
-    const curText = activeIdx >= 0 ? cues[activeIdx].text : '';
-    let nextText = '';
-    for (let j = activeIdx + 1; j < cues.length; j++) {
-      if (cues[j].text) { nextText = cues[j].text; break; }
-    }
-    if (!curText && !nextText) {
+    const lrcData = resolveActiveLrcData(media);
+    if (!lrcData || !lrcData.hasCues) {
       hideLyricsOverlay();
       return;
     }
-    const renderKey = `${slotIdx}:${activeLocal.origIdx}:${activeIdx}`;
-    if (renderKey === lastLyricsRenderKey) return;
-    lastLyricsRenderKey = renderKey;
-    if (lyricsOverlayEl) lyricsOverlayEl.classList.add('visible');
-    if (lyricsCurrentEl) lyricsCurrentEl.textContent = curText || '· · ·';
-    if (lyricsNextEl) lyricsNextEl.textContent = nextText;
+
+    const sec = media.sec;
+    const resA = findActiveStreamCue(lrcData.streamA, sec);
+    const resB = findActiveStreamCue(lrcData.streamB, sec);
+
+    // Split into two lyric sections STRICTLY when both singers are actively singing at the same time
+    const isDualSinging = !!(resA.activeCue && resB.activeCue);
+    const primaryRes = resA.activeCue ? resA : (resB.activeCue ? resB : resA);
+
+    if (!primaryRes.activeCue && !primaryRes.nextCue) {
+      hideLyricsOverlay();
+      return;
+    }
+
+    if (lyricViewCache.hidden) {
+      lyricViewCache.hidden = false;
+      if (lyricsOverlayEl) lyricsOverlayEl.classList.add('visible');
+    }
+    if (lyricViewCache.split !== isDualSinging) {
+      lyricViewCache.split = isDualSinging;
+      if (lyricsStageEl) lyricsStageEl.classList.toggle('split', isDualSinging);
+    }
+
+    const trackId = media.rawTitle;
+    if (isDualSinging) {
+      const kA = `${trackId}|A|${resA.activeIdx}|${resA.nextCue ? resA.nextCue.time : -1}`;
+      if (lyricViewCache.keyA !== kA) {
+        lyricViewCache.keyA = kA;
+        const mA = mountCueWordSpans(lyricsCurrentA, lyricsNextA, resA.activeCue, resA.nextCue);
+        lyricViewCache.spansA = mA.spans;
+        lyricViewCache.wordsA = mA.words;
+      }
+      const kB = `${trackId}|B|${resB.activeIdx}|${resB.nextCue ? resB.nextCue.time : -1}`;
+      if (lyricViewCache.keyB !== kB) {
+        lyricViewCache.keyB = kB;
+        const mB = mountCueWordSpans(lyricsCurrentB, lyricsNextB, resB.activeCue, resB.nextCue);
+        lyricViewCache.spansB = mB.spans;
+        lyricViewCache.wordsB = mB.words;
+      }
+      updateWordSpanHighlights(lyricViewCache.spansA, lyricViewCache.wordsA, sec);
+      updateWordSpanHighlights(lyricViewCache.spansB, lyricViewCache.wordsB, sec);
+    } else {
+      const streamTag = (primaryRes === resB && resB.activeCue) ? 'Bsolo' : 'Asolo';
+      const kSolo = `${trackId}|${streamTag}|${primaryRes.activeIdx}|${primaryRes.nextCue ? primaryRes.nextCue.time : -1}`;
+      if (lyricViewCache.keyA !== kSolo) {
+        lyricViewCache.keyA = kSolo;
+        lyricViewCache.keyB = '';
+        const mSolo = mountCueWordSpans(lyricsCurrentA, lyricsNextA, primaryRes.activeCue, primaryRes.nextCue);
+        lyricViewCache.spansA = mSolo.spans;
+        lyricViewCache.wordsA = mSolo.words;
+        if (lyricsCurrentB) lyricsCurrentB.innerHTML = '';
+        if (lyricsNextB) lyricsNextB.textContent = '';
+      }
+      updateWordSpanHighlights(lyricViewCache.spansA, lyricViewCache.wordsA, sec);
+    }
   }
 
   if (lyricsToggleBtn) {
@@ -8678,7 +9212,7 @@
       const name = f.name || '';
       if (/\.lrc$/i.test(name)) {
         lrcFiles.push(f);
-      } else if ((f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|flac)$/i.test(name)) {
+      } else if ((f.type && f.type.startsWith('audio/')) || /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(name)) {
         audioFiles.push(f);
       }
     });
@@ -8693,7 +9227,7 @@
     const slotIdx = getActiveAudioSlotIdx();
     const isSinisterSlot = slotIdx === CROSS_ISLAND_ALBUMS.sinister_minds.localSlot;
 
-    // Parse all .lrc files in the selection/folder
+    // Parse all .lrc files in the selection/folder & register globally
     const lrcByKey = new Map();
     const lrcByRank = new Map();
     for (let i = 0; i < lrcFiles.length; i++) {
@@ -8701,18 +9235,19 @@
         const lf = lrcFiles[i];
         const raw = await lf.text();
         const parsed = parseLrc(raw);
-        if (!parsed.cues.length) continue;
+        if (!parsed.hasCues) continue;
+        registerParsedLrc(parsed, lf.name);
         const k1 = normalizeTrackMatchKey(lf.name);
-        if (k1) lrcByKey.set(k1, parsed.cues);
+        if (k1) lrcByKey.set(k1, parsed);
         if (parsed.titleTag) {
           const k2 = normalizeTrackMatchKey(parsed.titleTag);
-          if (k2) lrcByKey.set(k2, parsed.cues);
+          if (k2) lrcByKey.set(k2, parsed);
         }
         const rank = getSinisterTrackRank(lf.name);
-        if (rank < 999) lrcByRank.set(rank, parsed.cues);
+        if (rank < 999) lrcByRank.set(rank, parsed);
         else if (parsed.titleTag) {
           const r2 = getSinisterTrackRank(parsed.titleTag);
-          if (r2 < 999) lrcByRank.set(r2, parsed.cues);
+          if (r2 < 999) lrcByRank.set(r2, parsed);
         }
       } catch (_) {}
     }
@@ -8725,39 +9260,48 @@
 
     let added = 0;
     audioFiles.forEach(f => {
-      const cleanName = f.name.replace(/\.[^.]+$/, '');
-      const rank = getSinisterTrackRank(cleanName);
+      const cleanName = stripMediaExtension(f.name);
+      const rank = getSinisterTrackRank(f.name);
       localTracks[slotIdx].push({
         name: cleanName,
+        rawFileName: f.name,
         url: URL.createObjectURL(f),
         rank,
-        lrcCues: null
+        lrcTitle: '',
+        lrcData: null
       });
       added++;
     });
 
-    // Pair .lrc files to all tracks in the active slot (works even if .lrc files are dropped separately!)
+    // Pair .lrc files (plus built-in fallbacks) to all tracks in the active slot
     let pairedLrcCount = 0;
     localTracks[slotIdx].forEach(t => {
-      const key = normalizeTrackMatchKey(t.name);
-      const rank = typeof t.rank === 'number' ? t.rank : getSinisterTrackRank(t.name);
-      const matched = lrcByKey.get(key) || (isSinisterSlot && rank < 999 ? lrcByRank.get(rank) : null);
-      if (matched) t.lrcCues = matched;
-      if (t.lrcCues && t.lrcCues.length) pairedLrcCount++;
+      const key = normalizeTrackMatchKey(t.rawFileName || t.name);
+      const rank = getSinisterTrackRank(t.rawFileName || t.name);
+      t.rank = rank;
+      const matched =
+        lrcByKey.get(key) ||
+        (isSinisterSlot && rank < 999 ? lrcByRank.get(rank) : null) ||
+        lrcGlobalByKey.get(key) ||
+        (isSinisterSlot && rank < 999 ? lrcGlobalByRank.get(rank) : null);
+      if (matched) {
+        t.lrcData = matched;
+        if (matched.titleTag) t.lrcTitle = matched.titleTag;
+      }
+      if (t.lrcData && t.lrcData.hasCues) pairedLrcCount++;
     });
 
     // Always sort Sinister Minds tracks into the exact official 17-track album order!
     if ((isSinisterSlot || matchedSinisterCount >= 2) && localTracks[slotIdx].length > 1) {
       localTracks[slotIdx].sort((a, b) => {
-        const ra = getSinisterTrackRank(a.name);
-        const rb = getSinisterTrackRank(b.name);
+        const ra = getSinisterTrackRank(a.rawFileName || a.name);
+        const rb = getSinisterTrackRank(b.rawFileName || b.name);
         if (ra !== rb) return ra - rb;
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
       });
     }
 
     if (added > 0) {
-      // Ensure folder load queues strictly in official album order (turn Shuffle off if it was on)
       if (opts.replaceExisting || forceSinister) {
         ytShuffleOn = false;
         const shBtn = document.getElementById('shuffle-btn');
@@ -8771,14 +9315,16 @@
       rebuildLocalPlayOrder(slotIdx, ytShuffleOn);
       currentTrackIdx = (opts.replaceExisting || isSinisterSlot || ytShuffleOn) ? 0 : (localTracks[slotIdx].length - added);
       isPlaying = true;
-      lastLyricsRenderKey = '';
+      lyricViewCache.keyA = '';
+      lyricViewCache.keyB = '';
       loadTrackDisplay();
       if (opts.closeDrawerOnSuccess) openDrawer(false);
       const lrcNote = pairedLrcCount > 0 ? ` + ${pairedLrcCount} .lrc lyrics` : '';
       const orderNote = isSinisterSlot ? ' in album order' : '';
       showToast(`Loaded ${added} track${added > 1 ? 's' : ''}${lrcNote}${orderNote}`);
     } else if (lrcFiles.length > 0) {
-      lastLyricsRenderKey = '';
+      lyricViewCache.keyA = '';
+      lyricViewCache.keyB = '';
       renderLocalTrackList();
       showToast(`Paired ${pairedLrcCount} .lrc lyric file${pairedLrcCount === 1 ? '' : 's'}`);
     }
@@ -8855,7 +9401,7 @@
       nameSpan.textContent = `${idx + 1}. ${t.name}`;
       const rightMeta = document.createElement('span');
       rightMeta.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-shrink:0;';
-      if (t.lrcCues && t.lrcCues.length) {
+      if (t.lrcData && t.lrcData.hasCues) {
         const lrcTag = document.createElement('span');
         lrcTag.style.cssText = 'font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;background:rgba(59,130,246,0.22);border:1px solid rgba(59,130,246,0.5);color:#93c5fd;';
         lrcTag.textContent = 'LRC';
@@ -8872,7 +9418,8 @@
         const posInOrder = order.indexOf(idx);
         currentTrackIdx = posInOrder >= 0 ? posInOrder : idx;
         isPlaying = true;
-        lastLyricsRenderKey = '';
+        lyricViewCache.keyA = '';
+        lyricViewCache.keyB = '';
         loadTrackDisplay();
       });
       listEl.appendChild(row);
