@@ -6175,7 +6175,11 @@
       const vd = ytPlayer.getVideoData();
       if (vd && vd.title) rawTitle = vd.title;
     }
-    const title = String(rawTitle || '').toLowerCase();
+    const title = String(rawTitle || '')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[_\-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
 
     let sec = 0;
     if (usingLocalAudio) {
@@ -8504,38 +8508,50 @@
 
   // Canonical Sinister Minds (Churgney Gurgney) Official Tracklist Order (17 tracks incl. St. Solis)
   const SINISTER_MINDS_TRACK_RULES = [
-    { rank: 0,  re: /\bwelcome\s+home\b/i },
-    { rank: 1,  re: /\bi\s+miss\s+the\s+quiet\b/i },
-    { rank: 2,  re: /\byou\s+must\s+answer\b/i },
-    { rank: 4,  re: /\bbig\s+misser\b/i },
-    { rank: 5,  re: /\bi\s+did\s+that\b/i },
-    { rank: 6,  re: /\bmeat\s*show\b/i },
-    { rank: 7,  re: /\bbeauty\b/i },
-    { rank: 8,  re: /\bscars\b/i },
-    { rank: 9,  re: /\b(?:the\s+)?fire\s+rises\b/i },
-    { rank: 11, re: /\bfeel\s+that\s+dread\b/i },
-    { rank: 12, re: /\brun\s*away\b/i },
-    { rank: 13, re: /\bst\.?\s*solis\b/i },
-    { rank: 14, re: /\bred[\s\-]+handed\b/i },
-    { rank: 15, re: /\bone\s+last\s+ask\b/i },
-    { rank: 16, re: /\bdon['’]?t\s+come\s+back\b/i }
+    { rank: 0,  re: /\bwelcome\s+home\b/i,         compact: 'welcomehome' },
+    { rank: 1,  re: /\bi\s+miss\s+the\s+quiet\b/i, compact: 'imissthequiet' },
+    { rank: 2,  re: /\byou\s+must\s+answer\b/i,    compact: 'youmustanswer' },
+    { rank: 4,  re: /\bbig\s+misser\b/i,           compact: 'bigmisser' },
+    { rank: 5,  re: /\bi\s+did\s+that\b/i,         compact: 'ididthat' },
+    { rank: 6,  re: /\bmeat\s*show\b/i,            compact: 'meatshow' },
+    { rank: 7,  re: /\bbeauty\b/i,                 compact: 'beauty' },
+    { rank: 8,  re: /\bscars\b/i,                  compact: 'scars' },
+    { rank: 9,  re: /\b(?:the\s+)?fire\s+rises\b/i,compact: 'firerises' },
+    { rank: 11, re: /\bfeel\s+that\s+dread\b/i,    compact: 'feelthatdread' },
+    { rank: 12, re: /\brun\s*away\b/i,             compact: 'runaway' },
+    { rank: 13, re: /\bst\s*solis\b/i,             compact: 'stsolis' },
+    { rank: 14, re: /\bred\s+handed\b/i,           compact: 'redhanded' },
+    { rank: 15, re: /\bone\s+last\s+ask\b/i,       compact: 'onelastask' },
+    { rank: 16, re: /\bdont\s+come\s+back\b/i,     compact: 'dontcomeback' }
   ];
 
   function getSinisterTrackRank(rawName) {
-    const str = String(rawName || '').replace(/\.[^.]+$/, '');
+    const norm = String(rawName || '')
+      .replace(/\.[^.]+$/, '')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/['’`]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, ' ')
+      .toLowerCase()
+      .trim();
+    const compact = norm.replace(/\s+/g, '');
+
     for (let i = 0; i < SINISTER_MINDS_TRACK_RULES.length; i++) {
-      if (SINISTER_MINDS_TRACK_RULES[i].re.test(str)) return SINISTER_MINDS_TRACK_RULES[i].rank;
+      const rule = SINISTER_MINDS_TRACK_RULES[i];
+      if (rule.re.test(norm) || compact.includes(rule.compact)) return rule.rank;
     }
     // Strip album title "Sinister Minds" before testing "Minds" (rank 3) and "Sinister" (rank 10)
-    const stripped = str.replace(/\bsinister\s+minds\b/gi, ' ');
-    if (/\bsinister\b/i.test(stripped)) return 10;
-    if (/\bminds\b/i.test(stripped)) return 3;
+    const stripped = norm.replace(/\bsinister\s+minds\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const strippedCompact = compact.replace(/sinisterminds/g, '');
+    if (/\bsinister\b/.test(stripped) || strippedCompact.includes('sinister')) return 10;
+    if (/\bminds\b/.test(stripped) || strippedCompact.includes('minds')) return 3;
     return 999;
   }
 
   function normalizeTrackMatchKey(rawName) {
     return String(rawName || '')
       .replace(/\.[^.]+$/, '')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/['’`]/g, '')
       .replace(/^\s*\d+\s*[\.\-_)\]]+\s*/, '')
       .replace(/\s*[\(\[](?:feat\.?|ft\.?|official|lyric|audio|video|hd|hq)[^\)\]]*[\)\]]/gi, '')
       .toLowerCase()
@@ -8656,14 +8672,6 @@
     const fileArr = Array.from(files || []);
     if (!fileArr.length) return;
 
-    const forceSinister = !!opts.forceSinister;
-    if (forceSinister) {
-      activeAlbumId = 'sinister_minds';
-      syncAlbumPillUI();
-    }
-    const slotIdx = getActiveAudioSlotIdx();
-    const isSinisterSlot = slotIdx === CROSS_ISLAND_ALBUMS.sinister_minds.localSlot;
-
     const audioFiles = [];
     const lrcFiles = [];
     fileArr.forEach(f => {
@@ -8674,6 +8682,16 @@
         audioFiles.push(f);
       }
     });
+
+    // Auto-detect Sinister Minds album if 2+ loaded audio files match canonical Sinister Minds tracks
+    const matchedSinisterCount = audioFiles.reduce((acc, f) => acc + (getSinisterTrackRank(f.name) < 999 ? 1 : 0), 0);
+    const forceSinister = !!opts.forceSinister || matchedSinisterCount >= 2;
+    if (forceSinister) {
+      activeAlbumId = 'sinister_minds';
+      syncAlbumPillUI();
+    }
+    const slotIdx = getActiveAudioSlotIdx();
+    const isSinisterSlot = slotIdx === CROSS_ISLAND_ALBUMS.sinister_minds.localSlot;
 
     // Parse all .lrc files in the selection/folder
     const lrcByKey = new Map();
@@ -8728,17 +8746,26 @@
       if (t.lrcCues && t.lrcCues.length) pairedLrcCount++;
     });
 
-    // Always sort Sinister Minds tracks into the official 17-track album order!
-    if (isSinisterSlot && localTracks[slotIdx].length > 1) {
+    // Always sort Sinister Minds tracks into the exact official 17-track album order!
+    if ((isSinisterSlot || matchedSinisterCount >= 2) && localTracks[slotIdx].length > 1) {
       localTracks[slotIdx].sort((a, b) => {
-        const ra = typeof a.rank === 'number' ? a.rank : getSinisterTrackRank(a.name);
-        const rb = typeof b.rank === 'number' ? b.rank : getSinisterTrackRank(b.name);
+        const ra = getSinisterTrackRank(a.name);
+        const rb = getSinisterTrackRank(b.name);
         if (ra !== rb) return ra - rb;
         return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
       });
     }
 
     if (added > 0) {
+      // Ensure folder load queues strictly in official album order (turn Shuffle off if it was on)
+      if (opts.replaceExisting || forceSinister) {
+        ytShuffleOn = false;
+        const shBtn = document.getElementById('shuffle-btn');
+        if (shBtn) {
+          shBtn.classList.remove('active-ctrl');
+          shBtn.setAttribute('aria-pressed', 'false');
+        }
+      }
       usingLocalAudio = true;
       ytPlayingState = false;
       rebuildLocalPlayOrder(slotIdx, ytShuffleOn);
